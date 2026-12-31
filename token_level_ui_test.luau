@@ -32,7 +32,23 @@ local state=table.clone(defaults);state.priority_tokens={Ticket=true,["Mythic Eg
 check(Levels.display(state,"Ticket")==5 and Levels.display(state,"Sticker")==10 and Levels.display(state,"Token Link")==10)
 check(Levels.display(state,"Gold Egg")==0)
 check(Pref.display(state,"Ticket")==50 and Pref.display(state,"Sticker")==100 and Pref.display(state,"Token Link")==100)
-check(Pref.display(state,"Gold Egg")==0)
+check(Pref.display(state,"Gold Egg")==1,"legacy zero becomes one only in draft")
+-- Even a previously stored positive but hidden value is a displayed zero.
+local unchecked={priority_tokens={}}
+for _,list in {Duped,Tokens.Ability,Tokens.Loot,Tokens.Treats} do
+	for _,token in list do
+		local name=token.Name
+		unchecked[Levels.key(name)]=8
+		check(Levels.display(unchecked,name)==0 and Pref.display(unchecked,name)==1,"old visible 0 -> draft 1: "..name)
+		check(unchecked[Pref.key(name)]==nil and unchecked[Pref.enabledKey(name)]==nil,"projection did not edit settings")
+	end
+end
+unchecked[Pref.key("Gold Egg")]=7
+check(Pref.display(unchecked,"Gold Egg")==7,"explicit new seven on legacy-off row stays seven")
+unchecked[Pref.enabledKey("Gold Egg")]=Pref.Disabled
+check(Pref.get(unchecked,"Gold Egg")==7 and Pref.display(unchecked,"Gold Egg")==0,"explicit draft off remains off")
+unchecked[Pref.key("Gold Egg")]=nil
+check(Pref.get(unchecked,"Gold Egg")==1 and Pref.display(unchecked,"Gold Egg")==0,"explicit draft off with unentered score remains off")
 check(Pref.ReservedCategory>Pref.Max and Levels.rank(state,"Ticket",{Ticket=true})>10,"separate reserved bounds; legacy untouched")
 state[Levels.key("Ticket")]=7
 check(Pref.display(state,"Ticket")==70,"old seven projects to seventy")
@@ -88,12 +104,20 @@ press("LootDisable All");check(not state.priority_tokens.Ticket and sliders.Tick
 press("LootReset");check(state.priority_tokens.Ticket and sliders.Ticket.value==5 and state[Levels.key("Mythic Egg")]==5)
 sliders.Sticker:change(3);check(sliders.Sticker.value==3 and state[Levels.key("Sticker")]==3)
 config.Set(Levels.key("Ticket"),7);check(sliders.Ticket.value==7)
+sliders["Gold Egg"]:change(8)
+sliders["Gold Egg"]:change(0)
+check(Levels.display(state,"Gold Egg")==0 and state[Levels.key("Gold Egg")]==8)
 local legacyState=table.clone(state.priority_tokens)
 local multiBefore=multiCreates
 local oldTicket=sliders.Ticket
 press("Manual 1–100 draft")
 check(modal.title=="Priority Tokens: manual draft" and multiCreates==multiBefore,"draft separate, no legacy reset/undo")
 check(sliders.Ticket.max==100 and sliders.Ticket.min==0 and sliders.Ticket.value==70)
+check(sliders["Gold Egg"].value==1 and not state.priority_tokens["Gold Egg"] and state[Levels.key("Gold Egg")]==8,"UI old zero -> 1 without writing old settings")
+sliders["Gold Egg"]:change(0)
+check(sliders["Gold Egg"].value==0 and state[Pref.key("Gold Egg")]==1 and state[Pref.enabledKey("Gold Egg")]==Pref.Disabled,"user can still explicitly turn draft off")
+sliders["Gold Egg"]:change(1)
+check(sliders["Gold Egg"].value==1 and not state.priority_tokens["Gold Egg"],"draft enabling does not enable existing game setting")
 check(sliders.Sticker.min==1 and sliders.Sticker.value==30 and sliders["Token Link"].value==20)
 oldTicket:change(9);check(state[Levels.key("Ticket")]==7,"old modal callback ignores stale events")
 sliders.Ticket:change(7);check(state[Pref.key("Ticket")]==7 and sliders.Ticket.value==7)
@@ -126,11 +150,13 @@ local fakeFiles={}
 local files=luau.load("local require,task,isfile,readfile=...\n"..read("src/features/config/files.luau"))(
  function(k)if k=="@s/state" then return cstate elseif k=="@s/core/config" then return configReal elseif k=="@s/features/config/autoload" then return{}elseif k=="@s/movement/field" then return{FieldNames={}}elseif k=="@s/services" then return services end;error(k)end,
  ctask,function(path)return fakeFiles[path]~=nil end,function(path)return assert(fakeFiles[path])end)
-local old={priority_tokens={Ticket=true},[Levels.key("Ticket")]=7,[Levels.key("Sticker")]=4}
+local old={priority_tokens={Ticket=true},[Levels.key("Ticket")]=7,[Levels.key("Sticker")]=4,[Levels.key("Gold Egg")]=8}
 fakeFiles["atlas/legacy.json"]=serde.encode("json",old)
 check(files.LoadConfig("legacy"));check(cstate.ActiveConfig=="legacy")
 check(Levels.display(configReal.State,"Ticket")==7 and Pref.display(configReal.State,"Ticket")==70 and Pref.display(configReal.State,"Sticker")==40)
-check(Pref.display(configReal.State,"Gold Egg")==0 and configReal.State[Pref.key("Ticket")]==0,"no destructive migration")
+check(Pref.display(configReal.State,"Gold Egg")==1 and Levels.display(configReal.State,"Gold Egg")==0 and Levels.get(configReal.State,"Gold Egg")==8 and configReal.State[Pref.key("Gold Egg")]==0 and configReal.State[Pref.key("Ticket")]==0,"read-only migration of legacy zero")
+local projected=serde.decode("json",configReal.Export(true))
+check(projected[Levels.key("Gold Egg")]==8 and projected[Pref.key("Gold Egg")]==nil and not projected.priority_tokens["Gold Egg"],"opening the draft cannot rewrite exported old hidden score or checkbox")
 configReal.Set(Pref.key("Ticket"),7,true);configReal.Set(Pref.enabledKey("Ticket"),1,true)
 configReal.Set(Pref.key("Sticker"),1,true);configReal.Set(Pref.key("Token Link"),100,true)
 configReal.Set(Pref.enabledKey("Gold Egg"),1,true)
@@ -140,9 +166,15 @@ check(decoded.priority_tokens.Ticket and not decoded.priority_tokens["Gold Egg"]
 check(decoded[Pref.key("Token Link")]==100,"explicit default stored against sentinel")
 fakeFiles["atlas/new.json"]=saved;fakeFiles["atlas/empty.json"]="{}"
 check(files.LoadConfig("empty"));check(Pref.get(configReal.State,"Ticket")==50 and Pref.display(configReal.State,"Sticker")==100)
-check(files.LoadConfig("new"));check(Pref.display(configReal.State,"Ticket")==7 and Pref.display(configReal.State,"Sticker")==1 and Pref.display(configReal.State,"Gold Egg")==50)
+check(files.LoadConfig("new"));check(Pref.display(configReal.State,"Ticket")==7 and Pref.display(configReal.State,"Sticker")==1 and Pref.display(configReal.State,"Gold Egg")==1)
 check(files.LoadConfig("legacy"));check(Pref.display(configReal.State,"Ticket")==70 and Pref.display(configReal.State,"Sticker")==40)
 check(files.ImportJSON(saved,"restored"));check(Pref.display(configReal.State,"Ticket")==7,"explicit new 7 after re-import")
+configReal.Set(Pref.key("Gold Egg"),7,true);configReal.Set(Pref.enabledKey("Gold Egg"),Pref.Inherit,true)
+check(Pref.display(configReal.State,"Gold Egg")==7 and Levels.display(configReal.State,"Gold Egg")==0,"explicit new value on legacy-off row")
+configReal.Set(Pref.enabledKey("Gold Egg"),Pref.Disabled,true)
+local disabled= configReal.Export(true)
+check(files.LoadConfig("legacy"));check(Pref.display(configReal.State,"Gold Egg")==1,"old profile still starts at one")
+check(files.ImportJSON(disabled,"draft-off"));check(Pref.display(configReal.State,"Gold Egg")==0 and Pref.get(configReal.State,"Gold Egg")==7 and Levels.get(configReal.State,"Gold Egg")==8,"explicit draft off and new value survived profile switch")
 configReal.Set(Pref.key("Ticket"),50,true);configReal.Set(Pref.enabledKey("Ticket"),Pref.Disabled,true)
 local reset=configReal.Export(true);local decodedReset=serde.decode("json",reset)
 check(decodedReset[Pref.key("Ticket")]==50 and decodedReset[Pref.enabledKey("Ticket")]==2 and decodedReset[Levels.key("Ticket")]==7,"reset numeric and disabled explicit durable")

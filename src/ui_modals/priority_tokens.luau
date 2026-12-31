@@ -93,6 +93,7 @@ local function open(library: Types.UI, draft: boolean)
 		note.TextWrapped = true
 		note.Size = UDim2.new(1, -8, 0, 32)
 		CreateLabel(box, "0 = draft off | 1 = low | 100 = highest")
+		CreateLabel(box, "Unset draft: old x10; old off becomes 1")
 	else
 		CreateLabel(box, "0 = off | 1 = low | 10 = highest")
 	end

@@ -45,9 +45,10 @@ function M.get(config, name)
 	if M.isInput(value, true) then
 		return value
 	end
-	-- Non-destructive projection of the separately stored 1–10 value.
-	-- Never scale by numeric size alone, and never write back on load/open.
-	return Legacy.get(config, name) * 10
+	-- Project the old *displayed* value: a previously unchecked row displayed
+	-- zero regardless of its hidden retained number. Unset draft rows begin at 1.
+	-- Never scale a stored v2 value, or write back on load/open.
+	return math.max(M.Min, Legacy.display(config, name) * 10)
 end
 
 function M.enabled(config, name)
@@ -55,7 +56,9 @@ function M.enabled(config, name)
 	local flag = config[M.enabledKey(name)]
 	if flag == M.Enabled then return true end
 	if flag == M.Disabled then return false end
-	return type(config.priority_tokens) == "table" and config.priority_tokens[name] == true
+	-- An unset draft starts enabled, including previously unchecked legacy rows.
+	-- Explicit draft Disabled remains off; legacy checkboxes are not changed.
+	return true
 end
 
 function M.display(config, name)
