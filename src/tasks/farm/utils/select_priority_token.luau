@@ -28,7 +28,9 @@ return function(context)
 	local id, nearest, nearestd
 
 	const bucket_sticker = field.Sticker
-	for i, pos in bucket_sticker do
+	local stickerScore = Levels.score(StateConfig, "Sticker")
+ for i, pos in bucket_sticker do
+ if stickerScore == 0 then break end
 		if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
 			continue
 		end
@@ -57,11 +59,11 @@ return function(context)
 	end
 
 	-- Preserve the special RBC / boss-loot behavior. Ordinary farming compares
-	-- Sticker's configurable (default 10) level against other reachable loot.
+	-- Sticker's configurable (default 100) level against other reachable loot.
 	if nearest and id and (context.RbcAdaptive or context.LootOnly) then
-		return { pos = nearest, id = id, bucket = id_bucket, level = Levels.get(StateConfig, "Sticker") }
+		return { pos = nearest, id = id, bucket = id_bucket, level = stickerScore }
 	end
-	local bestLevel = if nearest then Levels.get(StateConfig, "Sticker") else 0
+	local bestLevel = if nearest then stickerScore else 0
 	local adaptive = context.RbcAdaptive
 	local bestScore = math.huge
 	const loot_only = context.LootOnly

@@ -76,7 +76,12 @@ conf[Levels.key("Ticket")]=2;conf[Levels.key("Mythic Egg")]=10
 check(selector({}) and selected[2]==3,"far level 10 beats near level 2")
 items.TokensIdMap[3].End=0.2;check(selector({}) and selected[2]==2,"expired high-level token loses")
 items.TokensIdMap[3].End=20;conf[Levels.key("Ticket")]=10;check(selector({}) and selected[2]==2,"equal level prefers nearest")
+conf[Levels.liveKey("Ticket")]=79;conf[Levels.liveKey("Mythic Egg")]=80
+check(selector({}) and selected[2]==3,"80 beats a closer 79")
+conf[Levels.liveKey("Ticket")]=100
+check(selector({}) and selected[2]==2,"100 wins")
 items.TaskPrioTokens["Mythic Egg"]=true;check(selector({}) and selected[2]==3,"task-required item remains ahead")
+conf[Levels.liveKey("Ticket")]=nil;conf[Levels.liveKey("Mythic Egg")]=nil
 items.TaskPrioTokens["Mythic Egg"]=nil;buckets.PriorityToken[3]=nil
 buckets.ItemToken[2]=pos(1);check(selector({LootOnly=true}) and selected[2]==2)
 -- Both real task entry points compare Link with the named token candidates.

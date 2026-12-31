@@ -54,7 +54,7 @@ const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists),
 				for _, token in list do
 					local name = token.Name
 					if mode == "reset" then
-						Config.Set(Levels.key(name), Levels.default(name))
+						Config.Set(Levels.liveKey(name), Levels.default(name)*10)
 						updated[name] = if token.Default then true else nil
 					else
 						updated[name] = if mode == "enable" then true else nil
@@ -81,7 +81,7 @@ local function open(library: Types.UI, draft: boolean)
 	const function live() return modal_instance == instance end
 	const box = modal.Box
 	const search = box.TextBox
-	local mode = CreateButton(box, if draft then "Back to current 1–10 priorities" else "Manual 1–100 draft")
+	local mode = CreateButton(box, if draft then "Back to active 0–100 priorities" else "Manual 1–100 draft")
 	mode.Activated:Connect(function()
 		if not live() then return end
 		modal_instance = nil
@@ -95,7 +95,7 @@ local function open(library: Types.UI, draft: boolean)
 		CreateLabel(box, "0 = draft off | 1 = low | 100 = highest")
 		CreateLabel(box, "Unset draft: old x10; old off becomes 1")
 	else
-		CreateLabel(box, "0 = off | 1 = low | 10 = highest")
+		CreateLabel(box, "0 = off | 1 = low | 100 = highest")
 	end
 
 	const rows: { [GuiObject]: string } = {}
@@ -112,12 +112,12 @@ local function open(library: Types.UI, draft: boolean)
 	end
 
 	const function add_level(parent: Instance, name: string, icon: string?, special: boolean?)
-		const key = if draft then Preferences.key(name) else Levels.key(name)
+		const key = if draft then Preferences.key(name) else Levels.liveKey(name)
 		const view_id = key .. "_view"
 		const function display()
-			return if draft then Preferences.display(Config.State, name) else Levels.display(Config.State, name)
+			return if draft then Preferences.display(Config.State, name) else Levels.current(Config.State, name)
 		end
-		const slider = CreateSlider(parent, name, view_id, if special then 1 else 0, if draft then Preferences.Max else 10,
+		const slider = CreateSlider(parent, name, view_id, if draft and special then 1 else 0, 100,
 			display(), function(_id, value)
 				if not live() then return end
 				if draft then
@@ -127,7 +127,8 @@ local function open(library: Types.UI, draft: boolean)
 					return
 				end
 
-				if value > 0 then Config.Set(key, value) end
+				if not Preferences.isInput(value, false) then return end
+ if special or value > 0 then Config.Set(key, value) end
 				if not special then
 					const updated = table.clone(Config.State.priority_tokens)
 					updated[name] = if value > 0 then true else nil
@@ -151,6 +152,7 @@ local function open(library: Types.UI, draft: boolean)
 		rows[slider] = string.lower(name)
 		updates[name] = render
 		table.insert(cleanup, Config.Subscribe(key, render))
+ if not draft then table.insert(cleanup,Config.Subscribe(Levels.key(name),render)) end
 		if draft then
 			table.insert(cleanup, Config.Subscribe(Preferences.legacyKey(name), render))
 			if not special then table.insert(cleanup, Config.Subscribe(Preferences.enabledKey(name), render)) end

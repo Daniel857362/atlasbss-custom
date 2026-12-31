@@ -14,7 +14,7 @@ return function(context)
 	const field = if field_name then Bucket[field_name] else nil
 	const bucket = if field then field.TokenLink else nil
 
-	if not bucket then
+	if not bucket or Levels.score(StateConfig, "Token Link")==0 then
 		return nil
 	end
 
@@ -54,5 +54,5 @@ return function(context)
 		nearestd = distance
 	end
 
-	return if nearest and id then { pos = nearest, id = id, bucket = bucket, level = Levels.get(StateConfig, "Token Link") } else nil
+	return if nearest and id then { pos = nearest, id = id, bucket = bucket, level = Levels.score(StateConfig, "Token Link") } else nil
 end

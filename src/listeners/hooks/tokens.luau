@@ -130,7 +130,8 @@ const function on_event(name: string, t: unknown): ...unknown
 			-- Do not interrupt conversion, trips, precise/quest work, buffs, or danger handling.
 			local task_name = if bucket1 == field_bucket.TokenLink then "token_link"
 				elseif bucket1 == field_bucket.PriorityToken then "prio_token" else nil
-			if new_token and task_name and State.Root and canInterrupt(
+			if rainbow and Levels.score(StateConfig,"Sticker")==0 or task_name=="token_link" and Levels.score(StateConfig,"Token Link")==0 then task_name=nil end
+ if new_token and task_name and State.Root and canInterrupt(
 				State, StateConfig, Manager, field, pos, dur, task_name, FindField(State.Root.Position), paused()
 			) then
 				Manager.CancelTask2(task_name)

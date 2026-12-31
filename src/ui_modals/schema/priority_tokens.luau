@@ -11,6 +11,7 @@ const controls = {}
 -- Retain all original values because existing profiles and the legacy engine
 -- still use them. A separate editor key uses 0 as the uninitialized sentinel.
 const function add_level(name: string)
+ table.insert(controls, UI.Slider(name .. " (active)", Legacy.liveKey(name), -1, 100, -1))
 	table.insert(controls, UI.Slider(name, Legacy.key(name), 1, 10, Legacy.default(name)))
 	table.insert(
 		controls,

@@ -17,10 +17,24 @@ function Levels.enabled(config, name, taskPriority)
 	return name ~= nil and ((type(config.priority_tokens) == "table" and config.priority_tokens[name] == true)
 		or (taskPriority and taskPriority[name] == true))
 end
+-- Old profiles keep their 1-10 keys. Only explicit edits write the new scale.
+function Levels.liveKey(name)
+ return "priority_token_score_" .. string.lower(name):gsub("[^%w]+", "_")
+end
+function Levels.score(config,name)
+ local value=name and config[Levels.liveKey(name)]
+ if type(value)=="number" and value>=0 and value<=100 and value%1==0 then
+  if value>0 or name=="Sticker" or name=="Token Link" then return value end
+ end
+ return Levels.get(config,name)*10
+end
+function Levels.current(config,name)
+ return if name=="Sticker" or name=="Token Link" or Levels.enabled(config,name) then Levels.score(config,name) else 0
+end
 function Levels.rank(config, name, taskPriority)
 	-- Explicit job token requests must remain above optional user loot.
-	if name and taskPriority and taskPriority[name] then return 11 end
-	return Levels.get(config, name)
+	if name and taskPriority and taskPriority[name] then return 101 end
+	return Levels.score(config, name)
 end
 function Levels.display(config, name)
 	return if name == "Sticker" or name == "Token Link" or Levels.enabled(config, name) then Levels.get(config, name) else 0

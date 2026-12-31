@@ -48,7 +48,7 @@ function M.get(config, name)
 	-- Project the old *displayed* value: a previously unchecked row displayed
 	-- zero regardless of its hidden retained number. Unset draft rows begin at 1.
 	-- Never scale a stored v2 value, or write back on load/open.
-	return math.max(M.Min, Legacy.display(config, name) * 10)
+	return math.max(M.Min, Legacy.current(config, name))
 end
 
 function M.enabled(config, name)

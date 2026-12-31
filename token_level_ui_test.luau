@@ -11,7 +11,7 @@ local defaults,keys,legacyCount,prefCount,flagCount={},{},0,0,0
 local builder={Tab=function(_,_,x)return x end,Folder=function(_,x)return x end,
  Slider=function(_,id,min,max,default)
    check(not keys[id],"duplicate config key");keys[id]=true;defaults[id]=default
-   if id:find("^priority_token_level_") then check(min==1 and max==10);legacyCount+=1
+   if id:find("^priority_token_score_") then check(min==-1 and max==100 and default==-1) elseif id:find("^priority_token_level_") then check(min==1 and max==10);legacyCount+=1
    elseif id:find("^priority_token_preference_v2_enabled_") then check(min==0 and max==2 and default==0);flagCount+=1
    else check(min==0 and max==100 and default==0);prefCount+=1 end
    return {}
@@ -93,49 +93,49 @@ end
 local open=luau.load("local require,Instance,UDim2,Vector2,Enum=...\n"..read("src/ui_modals/priority_tokens.luau"))(req,fakeInstance,fakeUDim,fakeVector,{FillDirection={Horizontal=1}})
 local function press(id)assert(buttons[id],id).Activated:fire()end
 open({})
-check(sliders.Ticket.min==0 and sliders.Ticket.max==10 and sliders.Ticket.value==5,"original active editor unchanged")
-check(sliders.Sticker.min==1 and sliders.Sticker.value==10 and sliders["Token Link"].max==10)
-sliders["Token Link"]:change(2);check(state[Levels.key("Token Link")]==2 and sliders["Token Link"].value==2)
-sliders.Ticket:change(10);check(state[Levels.key("Ticket")]==10 and state.priority_tokens.Ticket)
-sliders["Mythic Egg"]:change(7);check(state[Levels.key("Mythic Egg")]==7)
-sliders.Ticket:change(0);check(not state.priority_tokens.Ticket and state[Levels.key("Ticket")]==10)
+check(sliders.Ticket.min==0 and sliders.Ticket.max==100 and sliders.Ticket.value==50,"active 0-100 editor")
+check(sliders.Sticker.min==0 and sliders.Sticker.value==100 and sliders["Token Link"].max==100)
+sliders.Sticker:change(0);check(Levels.current(state,"Sticker")==0);sliders["Token Link"]:change(2);check(state[Levels.liveKey("Token Link")]==2 and sliders["Token Link"].value==2)
+sliders.Ticket:change(10);check(state[Levels.liveKey("Ticket")]==10 and state.priority_tokens.Ticket)
+sliders["Mythic Egg"]:change(7);check(state[Levels.liveKey("Mythic Egg")]==7)
+sliders.Ticket:change(0);check(not state.priority_tokens.Ticket and state[Levels.liveKey("Ticket")]==10)
 press("LootEnable All");check(state.priority_tokens.Ticket and sliders.Ticket.value==10 and sliders["Mythic Egg"].value==7)
 press("LootDisable All");check(not state.priority_tokens.Ticket and sliders.Ticket.value==0)
-press("LootReset");check(state.priority_tokens.Ticket and sliders.Ticket.value==5 and state[Levels.key("Mythic Egg")]==5)
-sliders.Sticker:change(3);check(sliders.Sticker.value==3 and state[Levels.key("Sticker")]==3)
-config.Set(Levels.key("Ticket"),7);check(sliders.Ticket.value==7)
+press("LootReset");check(state.priority_tokens.Ticket and sliders.Ticket.value==50 and state[Levels.liveKey("Mythic Egg")]==50)
+sliders.Sticker:change(3);check(sliders.Sticker.value==3 and state[Levels.liveKey("Sticker")]==3)
+config.Set(Levels.liveKey("Ticket"),7);check(sliders.Ticket.value==7)
 sliders["Gold Egg"]:change(8)
 sliders["Gold Egg"]:change(0)
-check(Levels.display(state,"Gold Egg")==0 and state[Levels.key("Gold Egg")]==8)
+check(Levels.display(state,"Gold Egg")==0 and state[Levels.liveKey("Gold Egg")]==8)
 local legacyState=table.clone(state.priority_tokens)
 local multiBefore=multiCreates
 local oldTicket=sliders.Ticket
 press("Manual 1–100 draft")
 check(modal.title=="Priority Tokens: manual draft" and multiCreates==multiBefore,"draft separate, no legacy reset/undo")
-check(sliders.Ticket.max==100 and sliders.Ticket.min==0 and sliders.Ticket.value==70)
-check(sliders["Gold Egg"].value==1 and not state.priority_tokens["Gold Egg"] and state[Levels.key("Gold Egg")]==8,"UI old zero -> 1 without writing old settings")
+check(sliders.Ticket.max==100 and sliders.Ticket.min==0 and sliders.Ticket.value==7)
+check(sliders["Gold Egg"].value==1 and not state.priority_tokens["Gold Egg"] and state[Levels.liveKey("Gold Egg")]==8,"UI old zero -> 1 without writing old settings")
 sliders["Gold Egg"]:change(0)
 check(sliders["Gold Egg"].value==0 and state[Pref.key("Gold Egg")]==1 and state[Pref.enabledKey("Gold Egg")]==Pref.Disabled,"user can still explicitly turn draft off")
 sliders["Gold Egg"]:change(1)
 check(sliders["Gold Egg"].value==1 and not state.priority_tokens["Gold Egg"],"draft enabling does not enable existing game setting")
-check(sliders.Sticker.min==1 and sliders.Sticker.value==30 and sliders["Token Link"].value==20)
-oldTicket:change(9);check(state[Levels.key("Ticket")]==7,"old modal callback ignores stale events")
+check(sliders.Sticker.min==1 and sliders.Sticker.value==3 and sliders["Token Link"].value==2)
+oldTicket:change(9);check(state[Levels.liveKey("Ticket")]==7,"old modal callback ignores stale events")
 sliders.Ticket:change(7);check(state[Pref.key("Ticket")]==7 and sliders.Ticket.value==7)
-sliders["Token Link"]:change(1);check(state[Pref.key("Token Link")]==1 and state[Levels.key("Token Link")]==2)
+sliders["Token Link"]:change(1);check(state[Pref.key("Token Link")]==1 and state[Levels.liveKey("Token Link")]==2)
 sliders.Sticker:change(100);sliders.Sticker:change(0);check(state[Pref.key("Sticker")]==100 and sliders.Sticker.value==100,"special cannot turn off")
 sliders.Ticket:change(0)
 check(state[Pref.key("Ticket")]==7 and state[Pref.enabledKey("Ticket")]==Pref.Disabled and sliders.Ticket.value==0)
-check(state.priority_tokens.Ticket==legacyState.Ticket and state[Levels.key("Ticket")]==7)
+check(state.priority_tokens.Ticket==legacyState.Ticket and state[Levels.liveKey("Ticket")]==7)
 press("LootEnable All");check(sliders.Ticket.value==7 and state.priority_tokens.Ticket==legacyState.Ticket)
 press("LootDisable All");check(sliders.Ticket.value==0 and state.priority_tokens.Ticket==legacyState.Ticket)
-press("LootReset");check(state[Pref.key("Ticket")]==50 and state[Levels.key("Ticket")]==7 and state.priority_tokens.Ticket==legacyState.Ticket)
+press("LootReset");check(state[Pref.key("Ticket")]==50 and state[Levels.liveKey("Ticket")]==7 and state.priority_tokens.Ticket==legacyState.Ticket)
 for k,v in legacyState do check(state.priority_tokens[k]==v,"draft kept active selection map") end
 for k,v in state.priority_tokens do check(legacyState[k]==v,"draft did not enable other active selections") end
-press("Back to current 1–10 priorities")
-check(sliders.Ticket.max==10 and sliders.Ticket.value==7 and sliders.Sticker.value==3 and sliders["Token Link"].value==2)
+press("Back to active 0–100 priorities")
+check(sliders.Ticket.max==100 and sliders.Ticket.value==7 and sliders.Sticker.value==3 and sliders["Token Link"].value==2)
 press("Manual 1–100 draft");check(sliders.Ticket.max==100 and sliders.Ticket.value==50 and sliders.Sticker.value==100)
 open({});for _,list in listeners do check(#list==0,"subscriptions cleaned on close") end
-open({});check(sliders.Ticket.max==10 and sliders.Ticket.value==7)
+open({});check(sliders.Ticket.max==100 and sliders.Ticket.value==7)
 open({});for _,list in listeners do check(#list==0,"legacy subscriptions cleaned")end
 
 -- Actual configuration schema and import/export with mocked services. No user files.
@@ -186,3 +186,11 @@ check(files.ImportJSON('{"priority_token_level_ticket":999,"priority_token_level
 check(Levels.display(configReal.State,"Ticket")==10 and Levels.display(configReal.State,"Sticker")==1,"legacy clamp preserved")
 check(Pref.display(configReal.State,"Ticket")==100 and Pref.display(configReal.State,"Sticker")==10)
 print("Token level UI/config checks: "..n.." passed")
+
+configReal.Set(Levels.liveKey("Ticket"),7,true)
+configReal.Set(Levels.liveKey("Sticker"),0,true)
+local live=configReal.Export(true)
+check(files.ImportJSON(live,"live"))
+check(Levels.score(configReal.State,"Ticket")==7 and Levels.score(configReal.State,"Sticker")==0)
+check(Levels.rank({}, "Ticket", {Ticket=true})==101)
+print("PASS active profile scale and special zero")
