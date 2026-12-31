@@ -85,6 +85,12 @@ const function Harvest(planters: { Types.Planter }): boolean
 		return false
 	end
 
+	-- Protected single-use planters (Sticker, Ticket, Festive) may still be growing.
+	-- Do not start a new cycle until the previous cycle's planters have left the field.
+	if last and #planters > 0 then
+		current_cycle = nil
+	end
+
 	const config = Harvesting.GetConfig(`planters_cycles_cycle{current}_`)
 	for _, planter in planters do
 		if

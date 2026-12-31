@@ -106,12 +106,16 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 	}),
 	UI.NavBar("Items", {
 		UI.Folder("Stickers", {
-			UI.Switch("Auto Sticker Stacker", "stacker", false),
-			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", true),
+			UI.Switch("Auto Sticker Stacker", "stacker", false, {
+				Confirm = "Donate selected unstacked stickers permanently to the Sticker Stack?",
+			}),
+			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", false, {
+				Confirm = "Spend 25 tickets per Sticker Stack activation if no selected unstacked sticker is available?",
+			}),
 			UI.Button("Configure Stickers", "sticker_stacker_open"),
 
 			UI.Switch("Auto Discard Stickers", "stacker_discard", false, {
-				Confirm = "Permanently discard unplaced stickers selected in Configure Stickers (Discard)?",
+				Confirm = "Permanently discard selected unplaced stickers (except types reserved for stacking)? Re-enable each session.",
 			}),
 			UI.Button("Configure Stickers (Discard)", "sticker_discard_open"),
 

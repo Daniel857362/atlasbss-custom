@@ -150,16 +150,8 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 		end
 	end, { Width = 150 })
 
-	for name, data in StickerTypes do
-		if
-			data.CosmeticType ~= "Sticker"
-			or data.Test
-			or data.System
-			or data.HiddenFromIndex
-			or string.find(name, "Star Sign", 1, true)
-		then
-			continue
-		end
+	for _, name in names do
+		const data = StickerTypes[name]
 
 		const button = Instance.new("ImageButton")
 		button.BackgroundTransparency = 1
