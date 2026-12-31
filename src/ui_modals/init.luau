@@ -8,6 +8,7 @@ return {
 	DupedTokens = require("@s/ui_modals/duped_tokens"),
 	PriorityTokens = require("@s/ui_modals/priority_tokens"),
 	RbcBeePriorities = require("@s/ui_modals/rbc_bee_priorities"),
+	CombatAmulet = require("@s/ui_modals/combat_amulet"),
 	FarmPriorities = require("@s/ui_modals/farm_priorities"),
 
 	Materials = require("@s/ui_modals/materials"),

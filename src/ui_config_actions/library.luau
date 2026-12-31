@@ -40,6 +40,17 @@ return function(library: Types.UI)
 		Modals.RbcBeePriorities(library)
 	end)
 
+	-- Manual comparison only; intentionally independent of all Auto Amulet/Keep Old switches.
+	OnChange("amulet_kb_open", function()
+		Modals.CombatAmulet(library, "kb")
+	end)
+	OnChange("amulet_snail_open", function()
+		Modals.CombatAmulet(library, "snail")
+	end)
+	OnChange("amulet_ant_open", function()
+		Modals.CombatAmulet(library, "ant")
+	end)
+
 	OnChange("farm_priorities_open", function()
 		Modals.FarmPriorities(library)
 	end)
