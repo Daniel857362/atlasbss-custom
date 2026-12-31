@@ -5,7 +5,10 @@ const Levels = require("@s/utils/token_levels")
 
 const names: { string } = {}
 const default: { [string]: boolean? } = {}
-const controls = { UI.Slider("Sticker", Levels.key("Sticker"), 1, 10, Levels.default("Sticker")) }
+const controls = {
+	UI.Slider("Sticker", Levels.key("Sticker"), 1, 10, Levels.default("Sticker")),
+	UI.Slider("Token Link", Levels.key("Token Link"), 1, 10, Levels.default("Token Link")),
+}
 
 for _, list in { DupedTokens, Tokens.Ability, Tokens.Loot, Tokens.Treats } do
 	for _, token in list do

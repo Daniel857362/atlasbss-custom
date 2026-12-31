@@ -38,9 +38,17 @@ conf.autofarm=false;check(not eligible());conf.autofarm=true;conf.stop_everythin
 -- Run the real selector with mocked game state, not a duplicate implementation.
 local buckets={Sticker={},PriorityToken={},ItemToken={},BuffToken={},TokenLink={},Token={},TreatToken={}}
 local items={Field={["Rose Field"]=buckets},TokensIdMap={},TaskPrioTokens={}}
-local selected,selector
+local selected,selector,linkSelector
+local registered={}
+local selectorManager={EnabledTasks={},Add=function(n,fn) registered[n]=fn end}
+local moduleCache={}
+local fakeClock={clock=function() return 0 end}
+local fakeWorkspace={GetServerTimeNow=function() return 0 end}
 local function req(k)
- if k=="@s/core/manager" then return {EnabledTasks={},Add=function(n,fn) selector=fn end}
+ if k=="@s/core/manager" then return selectorManager
+ elseif k:find("@s/tasks/farm/utils/",1,true)==1 and (k:find("select_",1,true) or k:find("collect_priority_tokens",1,true)) then
+  if not moduleCache[k] then moduleCache[k]=luau.load("local require,os,workspace=...\n"..read("src/"..k:sub(4)..".luau"))(req,fakeClock,fakeWorkspace) end
+  return moduleCache[k]
  elseif k=="@s/state" then return state
  elseif k=="@s/utils/token_levels" then return Levels
  elseif k=="@s/core/config" then return {State=conf}
@@ -51,7 +59,9 @@ local function req(k)
  elseif k=="@s/listeners/state" then return {Items=items}
  else error(k) end
 end
-luau.load("local require,os,workspace=...\n"..read("src/tasks/farm/tokens/prio_token.luau"))(req,{clock=function() return 0 end},{GetServerTimeNow=function() return 0 end})
+luau.load("local require=...\n"..read("src/tasks/farm/tokens/prio_token.luau"))(req)
+luau.load("local require=...\n"..read("src/tasks/farm/tokens/token_link.luau"))(req)
+selector,linkSelector=registered.prio_token,registered.token_link
 buckets.Sticker[1]=pos(15);buckets.PriorityToken[1]=pos(15);buckets.PriorityToken[2]=pos(1);items.TokensIdMap[1]={End=20};items.TokensIdMap[2]={End=20}
 check(selector({}) and selected[1]==buckets.Sticker and selected[2]==1,"sticker precedes closer loot")
 items.TokensIdMap[1].End=0.1;check(selector({}) and selected[2]==2,"expired sticker cannot win")
@@ -69,6 +79,29 @@ items.TokensIdMap[3].End=20;conf[Levels.key("Ticket")]=10;check(selector({}) and
 items.TaskPrioTokens["Mythic Egg"]=true;check(selector({}) and selected[2]==3,"task-required item remains ahead")
 items.TaskPrioTokens["Mythic Egg"]=nil;buckets.PriorityToken[3]=nil
 buckets.ItemToken[2]=pos(1);check(selector({LootOnly=true}) and selected[2]==2)
+-- Both real task entry points compare Link with the named token candidates.
+buckets.TokenLink[40]=pos(3);items.TokensIdMap[40]={End=20};conf[Levels.key("Ticket")]=7
+conf[Levels.key("Token Link")]=1;check(linkSelector({}) and selected[2]==2,"low link defers to higher loot")
+check(selector({}) and selected[2]==2,"same result if priority slot comes first")
+conf[Levels.key("Token Link")]=10;check(linkSelector({}) and selected[2]==40,"higher link wins")
+check(selector({}) and selected[2]==40,"link wins even if custom priority task is earlier")
+conf[Levels.key("Token Link")]=7;check(linkSelector({}) and selected[2]==40,"equal level retains Link precedence")
+items.TokensIdMap[40].End=0.1;check(linkSelector({}) and selected[2]==2,"expired link loses")
+items.TokensIdMap[40].End=20;buckets.TokenLink[40]=pos(3,8);check(selector({}) and selected[2]==2,"unreachable high link loses")
+buckets.TokenLink[40]=pos(3);check(selector({IgnoreTokenLink=true}) and selected[2]==2);check(linkSelector({IgnorePrio=true}) and selected[2]==40)
+selectorManager.EnabledTasks.token_link=false;check(selector({}) and selected[2]==2);selectorManager.EnabledTasks.token_link=true
+selectorManager.EnabledTasks.prio_token=false;conf[Levels.key("Token Link")]=1;check(linkSelector({}) and selected[2]==40);selectorManager.EnabledTasks.prio_token=true
+for _,flag in {"LootOnly","RbcAdaptive","RbcConvert","BossGuard","Avoid","XFlame","Precise","ComboField","NoField","NoFarm","Passive","ActiveQuest","SkipConvert","LootTreats"} do
+ local c={[flag]=true}; check(linkSelector(c) and selected[2]==40,"special Link independent: "..flag)
+ -- Adaptive selector needs its separate scoring fixture; Link isolation suffices here.
+ if flag~="RbcAdaptive" then check(selector(c) and selected[2]==2,"special loot independent: "..flag) end
+end
+for _,job in {"mobs","windy","windy_loot","mondo","vicious","quests","rbc","planters"} do
+ state.Task1.Name=job;check(linkSelector({}) and selected[2]==40,"job maintains separate Link: "..job);check(selector({}) and selected[2]==2,"job maintains separate loot: "..job)
+end
+state.Task1.Name="set_field";check(linkSelector({FarmSource="quests"}) and selected[2]==40)
+check(linkSelector({FieldRetry=true}) and selected[2]==40);check(linkSelector({Gumdrops=true}) and selected[2]==40)
+buckets.TokenLink[40]=nil;items.TokensIdMap[40]=nil
 -- Exercise real token hook classification and one-shot cancellation in isolation.
 local event, cancels = nil,0
 man.CancelTask2=function(name) cancels+=1;ctx.Cancelled2=true end

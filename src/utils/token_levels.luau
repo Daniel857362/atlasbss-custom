@@ -4,7 +4,7 @@ function Levels.key(name)
 	return "priority_token_level_" .. string.lower(name):gsub("[^%w]+", "_")
 end
 function Levels.default(name)
-	return if name == "Sticker" then 10 else 5
+	return if name == "Sticker" or name == "Token Link" then 10 else 5
 end
 function Levels.get(config, name)
 	local value = name and config[Levels.key(name)]
@@ -23,7 +23,7 @@ function Levels.rank(config, name, taskPriority)
 	return Levels.get(config, name)
 end
 function Levels.display(config, name)
-	return if name == "Sticker" or Levels.enabled(config, name) then Levels.get(config, name) else 0
+	return if name == "Sticker" or name == "Token Link" or Levels.enabled(config, name) then Levels.get(config, name) else 0
 end
 -- Reclassify only present, unexpired observations, never resurrect a removed token.
 function Levels.refresh(items, config, now)

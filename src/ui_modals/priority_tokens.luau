@@ -94,6 +94,7 @@ return function(library: Types.UI)
 	const special = CreateFolder(nil, "Special Loot", box, nil, { Enabled = true })
 	special.Instance.BackgroundColor3 = Utils.ModalTabsBackColor
 	add_level(special.Box, "Sticker", nil, true)
+	add_level(special.Box, "Token Link", "1629547638", true)
 	for _, data in folders do
 		const folder = CreateFolder(nil, data.Title, box, nil, { Enabled = true })
 		folder.Instance.BackgroundColor3 = Utils.ModalTabsBackColor

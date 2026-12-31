@@ -649,6 +649,7 @@ export type StateConfig = {
 	petals_periwinkle: boolean,
 	petals_periwinkle_prio: number,
 	priority_token_level_sticker: number,
+	priority_token_level_token_link: number,
 	priority_token_level_inspire: number,
 	priority_token_level_scratch: number,
 	priority_token_level_festive_mark: number,
