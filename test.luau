@@ -1,8 +1,13 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local timer = fs.readFile("src/startup/3.combat.luau")
-local status =
-	luau.load(timer:sub(timer:find("const function status"), timer:find("Tasks.Add", 1, true) - 1) .. "return status")()
+local labels = require("./src/features/mob_timer_labels")
+local parseCountdown = require("./src/features/mob_timer_core").ParseCountdown
+local status = luau.load(
+	"local MobLabels, parseCountdown = ...\n"
+		.. timer:sub(timer:find("const function status"), timer:find("Tasks.Add", 1, true) - 1)
+		.. "return status"
+)(labels, parseCountdown)
 local node = {
 	Visible = false,
 	Text = "Crab: 01:23",

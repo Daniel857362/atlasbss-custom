@@ -41,4 +41,20 @@ function M.Text(records, name, available, format)
 	end
 	return (if partial then "Known min " else "") .. format(remaining)
 end
+-- Boss timer display only: retain the game's wording for valid positive
+-- countdowns; a visible invalid or zero timer is not a confirmed Ready state.
+function M.BossText(visible, text, parseCountdown)
+	if visible == false then
+		return "Ready ✅"
+	end
+	if visible ~= true or type(text) ~= "string" then
+		return "Unavailable"
+	end
+	local cleaned = string.gsub(text, "^[^:0-9]+:%s*", "")
+	local remaining = parseCountdown(cleaned)
+	if type(remaining) ~= "number" or remaining ~= remaining or remaining <= 0 or remaining >= math.huge then
+		return "Unavailable"
+	end
+	return cleaned
+end
 return M

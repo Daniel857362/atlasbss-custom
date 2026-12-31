@@ -2,6 +2,7 @@ const Config = require("@s/core/config")
 const Tasks = require("@s/core/tasks")
 local MobTimers = require("@s/features/mob_timers")
 local MobLabels = require("@s/features/mob_timer_labels")
+local parseCountdown = require("@s/features/mob_timer_core").ParseCountdown
 local available = require("@s/features/field_available")
 local format = require("@s/utils/format").FormatTime
 
@@ -23,11 +24,7 @@ const function status(spawners: Instance?, name: string): string
 	if not label or not label:IsA("TextLabel") then
 		return "Unavailable"
 	end
-	if not label.Visible then
-		return "Ready ✅"
-	end
-	const text = string.gsub(label.Text, "^[^:0-9]+:%s*", "")
-	return if text ~= "" then text else "Unavailable"
+	return MobLabels.BossText(label.Visible, label.Text, parseCountdown)
 end
 
 Tasks.Add("boss_timers", function()

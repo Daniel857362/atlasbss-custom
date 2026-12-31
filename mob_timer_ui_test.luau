@@ -48,6 +48,7 @@ local deps = {
 		end,
 	},
 	["@s/features/mob_timer_labels"] = M,
+	["@s/features/mob_timer_core"] = require("./src/features/mob_timer_core"),
 	["@s/features/field_available"] = allowed,
 	["@s/utils/format"] = { FormatTime = format },
 }
