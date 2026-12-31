@@ -57,7 +57,11 @@ const function get_time_left(planter: Types.Planter): number?
 			return nil
 		end
 
-		return math.max(config.Hours * 3600 - (os.time() - started), 0)
+		local left = math.max(config.Hours * 3600 - (os.time() - started), 0)
+		if left == 0 and Harvesting.FullyGrownOnly[planter.Type] and planter.GrowthPercent < 1 then
+			return nil
+		end
+		return left
 	end
 
 	const config = get_config(planter)

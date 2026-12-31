@@ -105,13 +105,21 @@ A timer display **does not imply an implemented auto-kill task**. At the time of
 - Nectar, cycle and manual planter modes, with planting, harvest and retry handling.
 - Separate allowed planter selection and quest-specific planter settings.
 - Reporting shows the five nectar timers and active planter growth percentages and fields when data is available.
+- Sticker, Ticket and Festive planters are protected until fully grown. Cycles wait for remaining previous-cycle planters even when a time or percentage threshold has passed. Manual mode supports independent planting and harvesting.
 - The presence of 14 planter icons does not imply implementation of every possible planter optimization.
 
 ### Toys and other activities
 
 - Configurable toy handling, Field Boosters and selected Memory Match games are present.
 - Wind Shrine logic and item-use settings remain separate from quest-specific donation limits.
-- Badge farming, sticker-related tasks and other inherited controls may still be placeholders. See [Current limitations](#current-limitations).
+- Badge farming and other inherited controls may still be placeholders. See [Current limitations](#current-limitations).
+
+### Stickers
+
+- **Auto Sticker Stacker** uses only selected, unplaced, eligible stickers that the game reports as donatable. Optional 25-ticket activation is off by default. A confirmed server cooldown transition is required before another attempt.
+- **Auto Discard Stickers** acts only on the explicit discard list of unplaced ordinary stickers. Protected/system stickers, Star Signs and types selected for stacking are excluded. The discard switch must be confirmed again after a profile load or allowlist edit; it is not saved as enabled. Missing confirmation stops the task instead of retrying automatically.
+- Sticker Printer retains its existing egg selection. Hidden wall-sticker collection is not implemented: the live collectible interface is not established, and dropped sticker tokens are a separate mechanic.
+- The new sticker actions are mock-tested, not verified in the live game. Review the selected types and use expendable test items if you choose to verify them.
 
 ## Scoring and quality assessment
 
@@ -195,7 +203,7 @@ Graph delivery requires Send Session Honey and the graph settings to be active. 
 
 - Automated Coconut Crab, King Beetle, Tunnel Bear, Commando Chick and normal-mob kill tasks; cooldown labels are available for the relevant bosses.
 - Ant Challenge, automatic crafting, automated amulet selection, automatic Dapper Shop buying, badge farming and other inherited placeholder tasks.
-- Advanced Robo Bear Challenge features listed above.
+- Advanced Robo Bear Challenge features listed above, hidden wall-sticker collection and monthly planter rewards.
 - Automatic reporting of per-boss / per-mob kill totals, cross-session farm statistics by field and persistent Dashboard history.
 - Full inline custom emoji for Discord across arbitrary servers. The locally attached report PNG is already independent of server emoji slots.
 - Complete in-game regression testing, live webhook/PNG delivery and real challenge performance.
@@ -225,14 +233,14 @@ Additional local tests:
 | `lune run guard_test.luau` | Low-health boss distance logic. |
 | `lune run face_test.luau` | Facing behavior. |
 | `lune run field_return_test.luau` | Field recovery and task interaction. |
+| `lune run sticker_test.luau` | Sticker selections, spend/discard guards, confirmation, and Sticker Planter cycle/manual regressions using mocks. |
 
 These tests don't replace live game or Discord verification. Keep private user settings and webhook credentials outside the repository.
 
 ## Credits and license
 
-- Original project: [Chris12089 / Atlas BSS](https://github.com/Chris12089/atlasbss), with contributions from upstream [PR #73](https://github.com/Chris12089/atlasbss/pull/73) and [PR #76](https://github.com/Chris12089/atlasbss/pull/76).
+- Original project: [Chris12089 / Atlas BSS](https://github.com/Chris12089/atlasbss), with contributions from upstream [PR #73](https://github.com/Chris12089/atlasbss/pull/73) and [PR #76](https://github.com/Chris12089/atlasbss/pull/76). Sticker adapter interfaces informed by the AGPL-licensed [upstream PR #46](https://github.com/Chris12089/atlasbss/pull/46).
 - Original script credit: chris12089. Original Dashboard credit: rosegoldisntgay.
 - This is an unofficial modified fork (2026-12-31). All original copyright notices and [AGPL-3.0-only license](LICENSE) are retained.
 - Graph label masks derived from Lato Bold are distributed under the SIL Open Font License; see [Lato-OFL.txt](Lato-OFL.txt).
 - Game names, artwork and icons remain the property of their respective rights holders. Their presence does not imply official affiliation.
-

@@ -23,10 +23,8 @@ const function Check(): string?
 		end
 	end
 
-	if not can_harvest_any then
-		return "You must enable at least one planter to harvest"
-	elseif not can_plant_any then
-		return "You must enable at least one planter to plant"
+	if not can_harvest_any and not can_plant_any then
+		return "You must enable at least one planter to plant or harvest"
 	end
 	return nil
 end

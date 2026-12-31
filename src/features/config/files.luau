@@ -217,6 +217,11 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 			new = import
 		end
 
+		-- Permanent discard must be re-armed from the UI, never by loading a profile.
+		if id == "stacker_discard" then
+			new = false
+		end
+
 		if Config.Set(id, new, true) then
 			table.insert(changed, {
 				Id = id,

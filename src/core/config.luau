@@ -119,7 +119,11 @@ const function Export(include_private: boolean?): string
 	for id, default in Defaults do
 		const current = StateConfig[id]
 
-		if (include_private or not IsPrivate(id)) and not values_equal(current, default) then
+		if
+			id ~= "stacker_discard"
+			and (include_private or not IsPrivate(id))
+			and not values_equal(current, default)
+		then
 			config[id] = current
 		end
 	end
