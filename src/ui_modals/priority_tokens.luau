@@ -1,6 +1,7 @@
 const Types = require("@s/types")
 const Config = require("@s/core/config")
 const Levels = require("@s/utils/token_levels")
+const Preferences = require("@s/utils/token_preference_editor")
 const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
 const CreateButton = require("@s/library/elements/button")
@@ -19,7 +20,13 @@ const folders = {
 }
 local modal_instance: Frame?
 
-const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists), commit)
+-- Explicit draft edits only: never write the legacy selection map or numeric keys.
+local function set_draft_enabled(name, enabled)
+	Config.Set(Preferences.key(name), Preferences.get(Config.State, name))
+	Config.Set(Preferences.enabledKey(name), if enabled then Preferences.Enabled else Preferences.Disabled)
+end
+
+const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists), commit, draft: boolean, live)
 	const row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
 	row.Size = UDim2.new(1, 0, 0, 20)
@@ -27,6 +34,21 @@ const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists),
 	row.Parent = parent
 	const function add(title: string, mode: string)
 		CreateButton(row, title).Activated:Connect(function()
+			if not live() then return end
+			if draft then
+				for _, list in lists do
+					for _, token in list do
+						local name = token.Name
+						if mode == "reset" then
+							Config.Set(Preferences.key(name), Preferences.default(name))
+							Config.Set(Preferences.enabledKey(name), if token.Default then Preferences.Enabled else Preferences.Disabled)
+						else
+							set_draft_enabled(name, mode == "enable")
+						end
+					end
+				end
+				return
+			end
 			const updated = table.clone(Config.State.priority_tokens)
 			for _, list in lists do
 				for _, token in list do
@@ -47,31 +69,63 @@ const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists),
 	add("Reset", "reset")
 end
 
-return function(library: Types.UI)
-	if modal_instance then
-		modal_instance:Destroy()
-		modal_instance = nil
-		return
-	end
-	const modal = CreateModal(library.Screen, library.Main, "Priority Tokens", Vector2.new(340, 230))
-	modal_instance = modal.Instance
+local function open(library: Types.UI, draft: boolean)
+	const modal = CreateModal(
+		library.Screen,
+		library.Main,
+		if draft then "Priority Tokens: manual draft" else "Priority Tokens",
+		Vector2.new(340, 230)
+	)
+	local instance = modal.Instance
+	modal_instance = instance
+	const function live() return modal_instance == instance end
 	const box = modal.Box
 	const search = box.TextBox
-	CreateLabel(box, "0 = off | 1 = low | 10 = highest")
+	local mode = CreateButton(box, if draft then "Back to current 1–10 priorities" else "Manual 1–100 draft")
+	mode.Activated:Connect(function()
+		if not live() then return end
+		modal_instance = nil
+		instance:Destroy()
+		open(library, not draft)
+	end)
+	if draft then
+		local note = CreateLabel(box, "Manual draft only. Game priorities & selection unchanged.")
+		note.TextWrapped = true
+		note.Size = UDim2.new(1, -8, 0, 32)
+		CreateLabel(box, "0 = draft off | 1 = low | 100 = highest")
+	else
+		CreateLabel(box, "0 = off | 1 = low | 10 = highest")
+	end
+
 	const rows: { [GuiObject]: string } = {}
 	const updates: { [string]: () -> () } = {}
 	const cleanup = {}
 	const names = {}
 	for _, data in folders do for _, list in data.Lists do for _, token in list do table.insert(names,token.Name) end end end
-	const actions = MultiActions(box,"priority_tokens",function() return names end,
-		function() return Config.State.priority_tokens end,
-		function(value) Config.Set("priority_tokens",value) end,false)
+
+	local actions
+	if not draft then
+		actions = MultiActions(box,"priority_tokens",function() return names end,
+			function() return Config.State.priority_tokens end,
+			function(value) Config.Set("priority_tokens",value) end,false)
+	end
 
 	const function add_level(parent: Instance, name: string, icon: string?, special: boolean?)
-		const key = Levels.key(name)
+		const key = if draft then Preferences.key(name) else Levels.key(name)
 		const view_id = key .. "_view"
-		const slider = CreateSlider(parent, name, view_id, if special then 1 else 0, 10,
-			Levels.display(Config.State, name), function(_id, value)
+		const function display()
+			return if draft then Preferences.display(Config.State, name) else Levels.display(Config.State, name)
+		end
+		const slider = CreateSlider(parent, name, view_id, if special then 1 else 0, if draft then Preferences.Max else 10,
+			display(), function(_id, value)
+				if not live() then return end
+				if draft then
+					if not Preferences.isInput(value, special) then return end
+					if value > 0 then Config.Set(key, value) end
+					if not special then set_draft_enabled(name, value > 0) end
+					return
+				end
+
 				if value > 0 then Config.Set(key, value) end
 				if not special then
 					const updated = table.clone(Config.State.priority_tokens)
@@ -89,12 +143,17 @@ return function(library: Types.UI)
 			slider.Title.Position = UDim2.new(0, 22, 0.5, -10)
 		end
 		const function render()
+			if not live() then return end
 			local update = Config.GetUpdateEvent(view_id)
-			if update then update(Levels.display(Config.State, name)) end
+			if update then update(display()) end
 		end
 		rows[slider] = string.lower(name)
 		updates[name] = render
 		table.insert(cleanup, Config.Subscribe(key, render))
+		if draft then
+			table.insert(cleanup, Config.Subscribe(Preferences.legacyKey(name), render))
+			if not special then table.insert(cleanup, Config.Subscribe(Preferences.enabledKey(name), render)) end
+		end
 	end
 
 	const special = CreateFolder(nil, "Special Loot", box, nil, { Enabled = true })
@@ -104,7 +163,7 @@ return function(library: Types.UI)
 	for _, data in folders do
 		const folder = CreateFolder(nil, data.Title, box, nil, { Enabled = true })
 		folder.Instance.BackgroundColor3 = Utils.ModalTabsBackColor
-		create_buttons(folder.Box, data.Lists, actions.Commit)
+		create_buttons(folder.Box, data.Lists, if actions then actions.Commit else nil, draft, live)
 		for _, list in data.Lists do
 			for _, token in list do
 				add_level(folder.Box, token.Name, if data.Icons then token.Icon else nil)
@@ -112,17 +171,29 @@ return function(library: Types.UI)
 		end
 	end
 	search:GetPropertyChangedSignal("Text"):Connect(function()
+		if not live() then return end
 		local text = string.lower(search.Text)
 		for row, name in rows do
 			ShowIf.SetVisible(row, string.find(name, text, 1, true) ~= nil, false)
 		end
 	end)
 	table.insert(cleanup, Config.Subscribe("priority_tokens", function()
-		actions.External()
+		if not live() then return end
+		if actions then actions.External() end
 		for _, render in updates do render() end
 	end))
-	modal.Instance.Destroying:Once(function()
-		modal_instance = nil
+	instance.Destroying:Once(function()
+		if modal_instance == instance then modal_instance = nil end
 		for _, stop in cleanup do stop() end
 	end)
+end
+
+return function(library: Types.UI)
+	if modal_instance then
+		local previous = modal_instance
+		modal_instance = nil
+		previous:Destroy()
+		return
+	end
+	open(library, false)
 end
