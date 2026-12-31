@@ -1,3 +1,4 @@
+local Settings=require("@s/core/config").State
 const State = require("@s/state")
 const Services = require("@s/services")
 
@@ -27,13 +28,14 @@ const function claimhive(i: number): boolean
 				task.wait(1)
 			end
 
+			if Settings.stop_everything then return false end
 			table.clear(State.Context)
 			const platform = hive.Platform.Value
 
 			if platform and Move(hive.patharrow.Base.Position, `Hive{i}`) then
 				const text, color = Button("Hives", true, Player, platform)
 
-				if text == "Claim Hive" and color ~= "Red" then
+				if not Settings.stop_everything and text == "Claim Hive" and color ~= "Red" then
 					Button("Hives", nil, Player, platform)
 
 					WaitWhile(function()
@@ -63,6 +65,7 @@ return function()
 	end
 
 	while not Player:FindFirstChild("Honeycomb") and RunService.Heartbeat:Wait() do
+		if Settings.stop_everything then continue end
 		if hive_num and claimhive(hive_num) then
 			break
 		end

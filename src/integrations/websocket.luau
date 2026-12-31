@@ -164,10 +164,12 @@ const function Refresh()
 	Tasks.Cancel("websocket")
 	Close()
 
-	if StateConfig.enable_websocket then
+	if StateConfig.enable_websocket and not StateConfig.stop_everything then
 		Tasks.Add("websocket", connect)
 	end
 end
+
+require("@s/core/config").Subscribe("stop_everything", Refresh)
 
 return {
 	Close = Close,

@@ -13,6 +13,9 @@ export type ConfigEvents = {
 
 -- src/core/config.types.luau
 export type StateConfig = {
+	stop_everything: boolean,
+	field_check: boolean,
+	field_check_seconds: number,
 	dev_draw_paths: boolean,
 	field: string,
 	autofarm: boolean,
@@ -3701,6 +3704,7 @@ export type TaskCancelKey = "Cancelled" | "Cancelled2"
 export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
 	Avoid: AvoidMap?,
+	FieldRetry: boolean?,
 	BossGuard: { body: BasePart, r: number, snail: boolean, center: Vector3, size: Vector3 }?,
 	Origin: Vector3?,
 	Range: number?,

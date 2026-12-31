@@ -270,7 +270,7 @@ const function face()
 				end
 			end
 		else
-			if was_locked and not paused() then
+			if was_locked and (StateConfig.stop_everything or not paused()) then
 				ShiftLock(false)
 			end
 			was_locked = false

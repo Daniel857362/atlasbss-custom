@@ -151,7 +151,7 @@ const function on_changed(err: string?)
 		return
 	end
 
-	if gave_up or Tasks.Get("rejoin") then
+	if StateConfig.stop_everything or gave_up or Tasks.Get("rejoin") then
 		return
 	end
 

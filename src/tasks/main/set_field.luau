@@ -1,12 +1,17 @@
+local Watch = require("@s/features/field_check")
 const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").State
 const Field = require("@s/movement/field")
 const State = require("@s/state")
 
-Manager.Add("set_field", function()
+Manager.Add("set_field", function(context)
 	const field = StateConfig.field
 
-	if field ~= State.FieldName then
+	local retry = StateConfig.field_check and Watch.consume(StateConfig, Field.Find(State.Root.Position))
+	if retry then
+		context.FieldRetry = true
+	end
+	if retry or field ~= State.FieldName or (StateConfig.field_check and State.FarmingFieldName ~= field) then
 		Field.Set(field, true, true)
 	end
 

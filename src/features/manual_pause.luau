@@ -46,5 +46,5 @@ listeners.Add(
 	end)
 )
 return function()
-	return config.manual_pause and (next(held) ~= nil or os.clock() < deadline)
+	return config.stop_everything or (config.manual_pause and (next(held) ~= nil or os.clock() < deadline))
 end

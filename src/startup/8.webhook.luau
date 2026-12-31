@@ -173,6 +173,7 @@ local function send(graph, test)
 			body = Services.HttpService:JSONEncode(payload)
 			mime = "application/json"
 		end
+		if S.stop_everything and not test then return "Paused" end
 		local res = (request or http_request)({
 			Url = url,
 			Method = "POST",
@@ -201,7 +202,7 @@ Tasks.Add("discord_reports", function()
 		local now = os.clock()
 		if now - last >= 60 * math.clamp(tonumber(S.webhook_interval) or 3, 1, 60) then
 			last = now
-			if S.webhook then
+			if S.webhook and not S.stop_everything then
 				send(false, false)
 			end
 		end
@@ -212,7 +213,7 @@ Tasks.Add("atlas_chart", function()
 	local last = os.clock()
 	while true do
 		pcall(capture)
-		if S.webhook and S.webhook_graph and S.webhook_session then
+		if not S.stop_everything and S.webhook and S.webhook_graph and S.webhook_session then
 			if os.clock() - last >= 60 * math.clamp(tonumber(S.webhook_chart_interval) or 60, 1, 120) then
 				last = os.clock()
 				task.spawn(send, true, false)

@@ -1,6 +1,19 @@
 const UI = require("@s/ui_schema/builder")
 
 return UI.Tab("Home", "rbxassetid://10723415903", {
+	UI.Folder("Global Controls", {
+		UI.Switch("Stop Everything", "stop_everything", false),
+		UI.Switch("Check Field", "field_check", false),
+		UI.Slider(
+			"Check Interval (seconds)",
+			"field_check_seconds",
+			2,
+			30,
+			10,
+			{ Indent = true, ShowIf = { Id = "field_check" } }
+		),
+		UI.Label("Field Check: Off", "field_check_status"),
+	}, { Enabled = true }),
 	UI.Folder("Home", {
 		UI.Label("Uptime: 00:00:00", "uptime"),
 		UI.Label("Server Uptime: 00:00:00", "server_uptime"),

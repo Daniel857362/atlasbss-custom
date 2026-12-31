@@ -190,5 +190,5 @@ end
 
 return {
 	Farm = Farm,
-	Start = Start,
+	Start = function() require("@s/features/home_control")(Start) end,
 }

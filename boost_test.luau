@@ -85,6 +85,7 @@ local function load(path)
 		return assert(mods[k], k)
 	end, world)
 end
+mods["@s/features/field_check"] = load("features/field_check")
 mods["@s/features/boost_field"] = load("features/boost_field")
 for _, name in { "field_boost", "guiding", "boosters", "set_field" } do
 	load("tasks/main/" .. name)

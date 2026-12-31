@@ -1,3 +1,4 @@
+local Settings=require("@s/core/config").State
 const State = require("@s/state")
 const Context = State.Context
 
@@ -23,7 +24,7 @@ const function HorizontalDistanceSquared(from: Vector3, to: Vector3): number
 end
 
 const function Stopped(humanoid: Humanoid): boolean
-	return humanoid.Health == 0 or Context.Cancelled == true
+	return Settings.stop_everything or humanoid.Health == 0 or Context.Cancelled == true
 end
 
 const function Jump()
