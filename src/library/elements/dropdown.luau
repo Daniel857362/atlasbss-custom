@@ -6,6 +6,7 @@ const TweenService = Services.TweenService
 
 const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
+const MultiActions = require("@s/library/elements/multi_actions")
 const AddCorner = Utils.AddCorner
 const AddPadding = Utils.AddPadding
 const AddListLayout = Utils.AddListLayout
@@ -276,6 +277,7 @@ return function(
 	local is_open = false
 	local search_query = ""
 	local current_value = if clear then nil else initial_value
+	local multi_actions
 
 	const option_buttons: { TextButton } = {}
 	const search_labels: { string } = {}
@@ -348,6 +350,7 @@ return function(
 		is_open = open
 
 		if not open then
+			if multi_actions then multi_actions.Clear() end
 			search_query = ""
 			search_box.Text = ""
 
@@ -366,11 +369,17 @@ return function(
 		list.Size = UDim2.new(1, 0, 0, list_height)
 		update_scroll(content_height, list_height)
 
-		list.Position = UDim2.fromOffset(0, if has_search then 28 else 0)
+		const search_height = if has_search then 28 else 0
+		const actions_height = if multi_actions then 28 else 0
+		if multi_actions then
+			multi_actions.Row.Position = UDim2.fromOffset(4, search_height + 4)
+			multi_actions.Row.Visible = open
+		end
+		list.Position = UDim2.fromOffset(0, search_height + actions_height)
 		search_box.Visible = open and has_search
 		list.Visible = open
 
-		const open_box_height = (if has_search then 28 else 0) + list_height
+		const open_box_height = search_height + actions_height + list_height
 		box.Size = UDim2.new(1, 0, 0, if open then open_box_height else 0)
 
 		-- stylua: ignore start
@@ -395,13 +404,19 @@ return function(
 		end
 	end
 
+	if multiple and not clear then
+		multi_actions = MultiActions(box, id, function() return choices end, function() return current_value end,
+			function(value) set_value(value, true) end, blacklist)
+		multi_actions.Row.Visible = false
+	end
+
 	const function select_option(value: string)
 		const selected = is_selected(value)
 
 		if multiple then
 			const next_value = if type(current_value) == "table" then table.clone(current_value) else {}
 			next_value[value] = if blacklist == selected then true else nil
-			set_value(next_value, true)
+			if multi_actions then multi_actions.Commit(next_value) else set_value(next_value, true) end
 		else
 			set_open(false)
 
@@ -529,7 +544,7 @@ return function(
 			render()
 		end
 
-		if #choices > 0 then
+		if #choices > 0 or multi_actions then
 			apply_filter()
 			set_open(true)
 		end
@@ -537,14 +552,18 @@ return function(
 
 	const events_map = Config.GetEvents(id)
 
-	events_map.Update = function(new_value)
+	const update = function(new_value)
 		if not clear then
+			if multi_actions then multi_actions.External() end
 			set_value(new_value)
 		end
 	end
-	events_map.DropdownClose = function()
-		set_open(false)
-	end
+	const close = function() set_open(false) end
+	events_map.Update, events_map.DropdownClose = update, close
+	instance.Destroying:Once(function()
+		if events_map.Update == update then events_map.Update = nil end
+		if events_map.DropdownClose == close then events_map.DropdownClose = nil end
+	end)
 
 	instance.Parent = parent
 	return instance

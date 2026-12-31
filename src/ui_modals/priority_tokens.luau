@@ -4,6 +4,7 @@ const Levels = require("@s/utils/token_levels")
 const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
 const CreateButton = require("@s/library/elements/button")
+const MultiActions = require("@s/library/elements/multi_actions")
 const CreateModal = require("@s/library/elements/modal")
 const CreateFolder = require("@s/library/elements/folder")
 const CreateSlider = require("@s/library/elements/slider")
@@ -18,7 +19,7 @@ const folders = {
 }
 local modal_instance: Frame?
 
-const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists))
+const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists), commit)
 	const row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
 	row.Size = UDim2.new(1, 0, 0, 20)
@@ -38,7 +39,7 @@ const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists))
 					end
 				end
 			end
-			Config.Set("priority_tokens", updated)
+			commit(updated)
 		end)
 	end
 	add("Enable All", "enable")
@@ -60,6 +61,11 @@ return function(library: Types.UI)
 	const rows: { [GuiObject]: string } = {}
 	const updates: { [string]: () -> () } = {}
 	const cleanup = {}
+	const names = {}
+	for _, data in folders do for _, list in data.Lists do for _, token in list do table.insert(names,token.Name) end end end
+	const actions = MultiActions(box,"priority_tokens",function() return names end,
+		function() return Config.State.priority_tokens end,
+		function(value) Config.Set("priority_tokens",value) end,false)
 
 	const function add_level(parent: Instance, name: string, icon: string?, special: boolean?)
 		const key = Levels.key(name)
@@ -70,7 +76,7 @@ return function(library: Types.UI)
 				if not special then
 					const updated = table.clone(Config.State.priority_tokens)
 					updated[name] = if value > 0 then true else nil
-					Config.Set("priority_tokens", updated)
+					actions.Commit(updated)
 				end
 			end, { Step = 1, Scale = true, Release = true })
 		if icon then
@@ -98,7 +104,7 @@ return function(library: Types.UI)
 	for _, data in folders do
 		const folder = CreateFolder(nil, data.Title, box, nil, { Enabled = true })
 		folder.Instance.BackgroundColor3 = Utils.ModalTabsBackColor
-		create_buttons(folder.Box, data.Lists)
+		create_buttons(folder.Box, data.Lists, actions.Commit)
 		for _, list in data.Lists do
 			for _, token in list do
 				add_level(folder.Box, token.Name, if data.Icons then token.Icon else nil)
@@ -112,6 +118,7 @@ return function(library: Types.UI)
 		end
 	end)
 	table.insert(cleanup, Config.Subscribe("priority_tokens", function()
+		actions.External()
 		for _, render in updates do render() end
 	end))
 	modal.Instance.Destroying:Once(function()

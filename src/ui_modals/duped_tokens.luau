@@ -2,6 +2,7 @@ const Types = require("@s/types")
 const Config = require("@s/core/config")
 const CreateModal = require("@s/library/elements/modal")
 const CreateSwitch = require("@s/library/elements/switch")
+const MultiActions = require("@s/library/elements/multi_actions")
 
 const DupedTokens = require("@s/utils/constants/priority/duped")
 local modal_instance: Frame?
@@ -19,6 +20,11 @@ return function(library: Types.UI)
 
 	const box = modal.Box
 	const search = box.TextBox
+	const names = {}
+	for _, token in DupedTokens do table.insert(names, token.Name) end
+	const actions = MultiActions(box, "duped_tokens_wl", function() return names end,
+		function() return Config.State.duped_tokens_wl end,
+		function(value) Config.Set("duped_tokens_wl", value) end, false)
 
 	const switches: { [GuiObject]: string } = {}
 	const updates: { [string]: (Types.ConfigValue) -> () } = {}
@@ -31,7 +37,7 @@ return function(library: Types.UI)
 		const switch = CreateSwitch(box, name, id, enabled, function(_id, value)
 			const updated = table.clone(Config.State.duped_tokens_wl)
 			updated[name] = if value then true else nil
-			Config.Set("duped_tokens_wl", updated)
+			actions.Commit(updated)
 		end)
 
 		updates[name] = Config.GetUpdateEvent(id)
@@ -47,6 +53,7 @@ return function(library: Types.UI)
 	end)
 
 	const unsubscribe = Config.Subscribe("duped_tokens_wl", function(value)
+		actions.External()
 		if type(value) == "table" then
 			for name, update in updates do
 				update(value[name] == true)

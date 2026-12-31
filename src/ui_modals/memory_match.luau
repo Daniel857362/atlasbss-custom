@@ -11,6 +11,7 @@ const Utils = require("@s/library/utils")
 const CreateModal = require("@s/library/elements/modal")
 const CreateFolder = require("@s/library/elements/folder")
 const CreateSwitch = require("@s/library/elements/switch")
+const MultiActions = require("@s/library/elements/multi_actions")
 
 const map = {
 	Basic = "Memory Match",
@@ -71,6 +72,11 @@ return function(library: Types.UI)
 
 		const id = `memorymatch_bl_{name}`
 		const saved = Config.Values[id]
+		const names = {}
+		for _, pool in data.Pool do table.insert(names,pool.Name) end
+		const actions = MultiActions(folder_box,id,function() return names end,
+			function() return Config.Values[id] end,
+			function(value) Config.Set(id,value) end,true,"Allow All")
 		const updates: { [string]: (Types.ConfigValue) -> () } = {}
 
 		for _, pool in data.Pool do
@@ -84,7 +90,7 @@ return function(library: Types.UI)
 
 				const updated = table.clone(config)
 				updated[item_name] = if value then true else nil
-				Config.Set(id, updated)
+				actions.Commit(updated)
 			end)
 
 			const cat = pool.Prize.Category
@@ -113,6 +119,7 @@ return function(library: Types.UI)
 		end
 
 		const unsubscribe = Config.Subscribe(id, function(value)
+			actions.External()
 			if type(value) == "table" then
 				for item_name, update in updates do
 					update(value[item_name] == true)

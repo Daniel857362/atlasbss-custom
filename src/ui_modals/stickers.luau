@@ -5,6 +5,7 @@ const StickerTypes = require("@s/remotes").StickerTypes
 const Utils = require("@s/library/utils")
 const CreateModal = require("@s/library/elements/modal")
 const CreateDropdown = require("@s/library/elements/dropdown")
+const MultiActions = require("@s/library/elements/multi_actions")
 
 const Services = require("@s/services")
 const TextService = Services.TextService
@@ -150,6 +151,9 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 		end
 	end, { Width = 150 })
 
+	const actions = MultiActions(box,id,function() return names end,
+		function() return Config.Values[id] end,
+		function(value) Config.Set(id,value) end,false)
 	for _, name in names do
 		const data = StickerTypes[name]
 
@@ -202,7 +206,7 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 
 			const value = table.clone(enabled)
 			value[name] = not value[name] or nil
-			Config.Set(id, value)
+			actions.Commit(value)
 		end)
 	end
 
@@ -211,7 +215,10 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 		update()
 	end)
 
-	const unsubscribe = Config.Subscribe(id, update)
+	const unsubscribe = Config.Subscribe(id, function()
+		actions.External()
+		update()
+	end)
 	update()
 
 	modal.Instance.Destroying:Once(function()
