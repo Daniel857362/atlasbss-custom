@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Combat — личный журнал</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#15191f;color:#eef3f8}
+[hidden]{display:none!important}*{box-sizing:border-box}body{max-width:1120px;margin:auto;padding:20px}a{color:#93cdff}h1{font-size:clamp(23px,5vw,36px);margin:.5rem 0}h2{font-size:1.24rem;margin:.5rem 0}h3{font-size:1.05rem}
+section{padding:16px;border:1px solid #495568;border-radius:10px;background:#1f2631;margin:14px 0}
+.note{background:#302b24;border-color:#976d33}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+label{display:block;color:#b9c9dc}input,select,textarea,button{font:inherit;border:1px solid #62758b;border-radius:5px;color:#eef3f8;background:#17202a;padding:8px;min-width:0}
+input:not([type=checkbox]),select,textarea{width:100%;margin:4px 0 7px}input,select,button{min-height:44px}
+input[type=checkbox]{min-height:0;accent-color:#86c7ff}button{cursor:pointer;background:#304e6c;margin:4px 8px 4px 0}
+:focus-visible{outline:2px solid #a8d7ff;outline-offset:2px}p{margin:.5rem 0 1rem}
+.muted{color:#b0becf;font-size:.92rem}.output{white-space:pre-wrap;overflow-wrap:anywhere;background:#151a22;padding:12px;border-radius:6px;min-height:60px}
+.stat{display:grid;grid-template-columns:minmax(128px,2fr) minmax(100px,1fr) minmax(100px,1fr) minmax(85px,1fr) minmax(120px,1fr) auto;gap:7px;align-items:end;margin:8px 0}
+textarea{min-height:125px;resize:vertical;font:13px/1.45 Consolas,monospace}
+.error{color:#fcbbbb}.warning{color:#ffcd83}
+@media(max-width:720px){body{padding:12px}.stat{grid-template-columns:1fr 1fr}.stat label:first-child{grid-column:span 2}}
+</style></head>
+<body>
+<h1>Combat: личный журнал и сравнение амулетов</h1>
+<p class="muted">Автономно • исходный аудит Combat: 452e8f4</p>
+<p class="note"><b>Только введённые вручную наблюдения.</b> Журнал не подключается к Roblox, не определяет респавн, не выполняет бой, уклонение, вызов, покупку, замену амулета или другие действия. Остаток кулдауна — лишь расчёт от подтверждённого наблюдения, если вы явно указали, что он идёт по обычному времени. После истечения нужно самостоятельно проверить состояние; убийство без видимого времени не запускает таймер. Не используйте приложение во время выполнения необратимых действий.</p>
+<section><h2>1. Записать наблюдение</h2>
+<div class="grid">
+<label>Цель <select id="target"></select></label>
+<label>Поле / точка (для обычных мобов обязательно)<input id="scope" maxlength="80" placeholder="Например, название поля"></label>
+<label>Фактическое наблюдение <select id="kind">
+<option value="unknown">Состояние неизвестно</option><option value="visible">Видел живую цель</option>
+<option value="not-observed">Цель не обнаружена</option><option value="defeat">Подтвердил убийство</option>
+<option value="cooldown">Видел остаток кулдауна</option></select></label>
+<label>Время наблюдения (местное) <input id="at" type="datetime-local" step="1"></label>
+</div>
+<div class="grid" id="cooldownBox" hidden>
+<label>Видимый остаток, секунд<input id="seconds" type="number" step="1" min="1"></label>
+<label>Основа времени<select id="basis">
+<option value="unknown">Не уверен / игровое время: не вычитать время</option>
+<option value="wall">Подтверждаю отсчёт по обычному времени</option></select></label></div>
+<p class="muted" id="targetHelp"></p>
+<label>Краткая заметка <input id="note" maxlength="300" placeholder="Только фактическое наблюдение"></label>
+<label><input id="confirmed" type="checkbox"> Я лично подтверждаю эти данные.</label>
+<button id="record" type="button">Записать</button><button id="now" type="button">Подставить текущее время</button>
+<p id="notice" role="status" class="muted"></p>
+</section>
+<section>
+<h2>2. Последние наблюдения по каждой цели и точке</h2>
+<p class="muted">Одно поле и другое поле не перезаписывают друг друга. Для неизвестных или событийных целей нет предполагаемого таймера. Отображается последнее наблюдение, не текущее подтверждение сервера.</p>
+<button id="refresh" type="button">Пересчитать по текущему времени</button>
+<div class="output" id="latest" role="status" aria-live="polite">Нет данных.</div>
+<h3>Ручной счётчик убийств за день UTC</h3>
+<label>Дата UTC <input id="day" type="date"></label>
+<div class="output" id="daily">Нет подтверждённых наблюдений.</div>
+</section>
+<section>
+<h2>3. Ручное сравнение амулетов одного типа</h2>
+<p class="muted">Внесите полные характеристики обоих видимых амулетов одного типа, в одинаковых единицах. Направление «лучше больше / меньше» задаёте вы. Если характеристики дают разнонаправленный результат, решение только за вами. Отсутствующие параметры не считаются нулём. Пассивы и эффекты вне числовых строк не оцениваются.</p>
+<label>Тип <select id="amulet"></select></label>
+<div id="stats"></div>
+<button id="statAdd" type="button">Добавить характеристику</button>
+<label><input type="checkbox" id="amuletConfirmed"> Один тип, одинаковые единицы, все существенные свойства и эффекты учтены или одинаковы.</label>
+<button id="compare" type="button">Сравнить</button>
+<div class="output" id="comparison">Введите значения.</div>
+<p class="muted">Для отдельного Cog Amulet существует <a href="../rbc/cog.html">офлайн-компаратор RBC</a>. Не сравнивайте разные типы друг с другом.</p>
+</section>
+<section>
+<h2>4. Чеклист недостающих функций Atlas Combat</h2>
+<ul>
+<li>Основные Auto Kill Tunnel Bear / King Beetle / Coconut Crab и Ant Challenge: файлы задач-заглушки. Auto Avoid Mobs: TODO и пустая задача. Наблюдайте фактическое состояние, а не только переключатель.</li>
+<li>Wait/Farm Baby Love, настройки амулетов King Beetle/Shell/Ant и кнопки Configure, Cloud Vials, Crab Oil, Auto Buy Ant Pass, Snowbear / Robo Party: активные обработчики не подтверждены в проверенном коде.</li>
+<li>Commando Chick автоматизация скрыта в комментарии UI. Boss Timers/обычные таймеры, Vicious/Windy, Mondo и Stump Snail имеют часть логики; наличие кода не означает подтверждённую работу на сервере.</li>
+<li>Whitelist Stingers / Star Saw применяется не во всех заявленных контекстах; ежедневные счётчики Vicious/Windy не подтверждают игровой дневной лимит или награду.</li>
+</ul>
+<p>Запишите факт, дату, поле и наблюдение в журнале. Не используйте скрытые игровые интерфейсы для проверки. Для официальной интеграции необходимы документированный разрешённый интерфейс разработчика, достоверный источник таймера/состояния и подтверждённый результат операций. Сам журнал этого не предоставляет.</p>
+</section>
+<section>
+<h2>5. Сохранить / восстановить журнал</h2>
+<p class="muted">Скопируйте JSON в свой файл. Автосохранения нет. Импорт проверяет весь вручную составленный журнал; ошибочный ввод не стирает текущие записи. Не вводите секреты или аккаунты.</p>
+<button id="export" type="button">Сформировать JSON</button>
+<textarea id="json" aria-label="JSON журнала" spellcheck="false"></textarea>
+<label><input id="replace" type="checkbox"> Заменить текущий журнал проверенным импортом.</label>
+<button id="import" type="button">Импортировать</button>
+<p id="importNotice" role="status" class="muted"></p>
+</section>
+<script src="journal.js"></script><script src="ui.js"></script>
+</body></html>
