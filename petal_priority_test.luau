@@ -40,6 +40,7 @@ local field = {
 local function noop() end
 local farmed
 local deps = {
+	["@s/core/action_pace"] = { ordinary = function() return false end },
 	["@s/types"] = {}, ["@s/core/manager"] = manager, ["@s/state"] = State,
 	["@s/core/config"] = Config,
 	["@s/features/quests"] = { State = Q, Refresh = noop, Reset = resetQuest },

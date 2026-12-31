@@ -55,6 +55,7 @@ local modules = {
 	["@s/features/manual_pause"] = function()
 		return false
 	end,
+	["@s/core/action_pace"] = { ordinary = function() return false end },
 	["@s/features/face_step"] = luau.load(fs.readFile("src/features/face_step.luau"))(),
 }
 local toggle = luau.load(
