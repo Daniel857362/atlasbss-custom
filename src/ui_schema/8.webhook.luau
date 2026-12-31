@@ -9,6 +9,9 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	}, { Enabled = true }),
 
 	UI.Folder("Webhook Settings", {
+		UI.Switch("Send Honey Per Hour", "webhook_hour", false),
+		UI.Switch("Send Session Honey", "webhook_session", false),
+		UI.Switch("Send Uptime", "webhook_uptime", false),
 		UI.Switch("Send Balloon Pollen", "webhook_balloon", true),
 		UI.Switch("Send Nectars", "webhook_nectars", true),
 		UI.Switch("Send Planters", "webhook_planters", true),

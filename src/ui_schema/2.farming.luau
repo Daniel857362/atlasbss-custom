@@ -107,6 +107,15 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Farm Blooms", "blooms", false, { Settings = "blooms_open" }),
 			UI.Switch("Farm Petals", "petals", true, { Settings = "petals_open" }),
 			UI.Switch("Farm Lobs", "lobs", true, { Settings = "lobs_open" }),
+			UI.Switch("Lob Bounce", "lob_bounce", false, { Indent = true, ShowIf = { Id = "lobs" } }),
+			UI.Slider(
+				"Bounce delay (seconds)",
+				"lob_delay",
+				0,
+				5,
+				1,
+				{ Step = 0.25, Indent = true, ShowIf = { Id = "lob_bounce" } }
+			),
 
 			UI.Switch("Farm Fuzz Bombs", "fuzz_bombs", false),
 			UI.Switch("Farm Leaves", "leaves", false),

@@ -6,93 +6,44 @@ local State = require("@s/state")
 local Tasks = require("@s/core/tasks")
 local number = require("@s/utils/format").FormatNum
 local nectar = require("@s/features/planters").GetNectarHours
-local planter = require("@s/features/planters/timer")
-local items = require("@s/listeners/state").Items
-local honey = Services.LocalPlayer.CoreStats.Honey
-local start = honey.Value
-local history = { start }
-local function count(t)
-	if type(t) ~= "table" then
-		return "n/a"
+local Planters = require("@s/features/planters")
+local Field = require("@s/movement/field")
+local makeReport = require("@s/integrations/discord_report")
+local base = table.clone(R.Cache().Eggs or {})
+local history = { 0 }
+local function trend()
+	local lo, hi = math.min(unpack(history)), math.max(unpack(history))
+	local bars = { "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█" }
+	local row = ""
+	for _, v in history do
+		row ..= bars[1 + math.floor(7 * (v - lo) / math.max(1, hi - lo))]
 	end
-	local n = 0
-	for _ in t do
-		n += 1
-	end
-	return tostring(n)
+	return row .. " (1 min/sample)"
 end
 local function report(graph)
-	local d = R.Cache()
-	local lines = { "Honey  " .. number(honey.Value) .. "   /   Δ " .. number(honey.Value - start) }
-	if graph then
-		local lo, hi = math.min(unpack(history)), math.max(unpack(history))
-		local bars = { "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█" }
-		local row = ""
-		for _, v in history do
-			row ..= bars[1 + math.floor(7 * (v - lo) / math.max(1, hi - lo))]
-		end
-		return lines[1] .. "\n" .. row .. "  (1 min/sample)"
-	end
-	local function add(key, title, fn)
-		if S["webhook_" .. key] then
-			local ok, v = pcall(fn)
-			table.insert(lines, title .. "  " .. (ok and v or "n/a"))
-		end
-	end
-	add("balloon", "Balloon", function()
-		return number(d.HiveBalloon and d.HiveBalloon.Pollen or 0)
-	end)
-	add("nectars", "Nectar", function()
-		local a = {}
-		for _, n in { "Comforting", "Invigorating", "Motivating", "Refreshing", "Satisfying" } do
-			table.insert(a, string.format("%s %.1fh", n, nectar(n)))
-		end
-		return table.concat(a, ", ")
-	end)
-	add("planters", "Planters", function()
-		local a = {}
-		for _, p in R.GetPlanters() do
-			table.insert(a, planter(p))
-		end
-		return #a > 0 and table.concat(a, ", ") or "0"
-	end)
-	add("items", "Items", function()
-		local a = {}
-		for _, k in { "Ticket", "MicroConverter", "MagicBean", "Stinger", "Gumdrops", "Glitter", "Glue", "RoyalJelly" } do
-			table.insert(a, k .. " " .. number(d.Eggs[k] or 0))
-		end
-		return table.concat(a, ", ")
-	end)
-	add("console", "Atlas", function()
-		return State.WebhookStatus or State.Status or "Idle"
-	end)
-	add("quest_done", "Quests completed", function()
-		return count(d.Quests.Completed)
-	end)
-	add("stickers", "Stickers", function()
-		return count(d.Stickers.Book) .. " / inbox " .. count(d.Stickers.Inbox)
-	end)
-	add("beequips", "Beequip case", function()
-		return count(d.Beequips.Case)
-	end)
-	add("drives", "Drives", function()
-		local a = {}
-		for _, k in { "Red", "Blue", "White", "Glitched" } do
-			table.insert(a, k .. " " .. tostring(d.Eggs[k .. "Drive"] or 0))
-		end
-		return table.concat(a, ", ")
-	end)
-	add("dappershop", "Dapper shop", function()
-		return count(d.DapperShop and d.DapperShop.Offers)
-	end)
-	table.insert(
-		lines,
-		"Vicious  "
-			.. (items.Vicious and items.Vicious.Field or "—")
-			.. "   /   Mondo  "
-			.. (items.Mondo and "active" or "—")
-	)
-	return table.concat(lines, "\n")
+	return makeReport(S, R.Cache(), base, {
+		gain = State.ReportGain or 0,
+		elapsed = State.ReportElapsed or 0,
+		number = number,
+		trend = trend,
+		nectar = nectar,
+		planters = R.GetPlanters,
+		types = R.EggTypes,
+		status = State.WebhookStatus,
+		describe = function(p)
+			local field = Field.Find(p.Pos) or "?"
+			local typ = R.PlanterTypes[p.Type]
+			return typ and typ.DisplayName or p.Type, field, Planters.GetNectar(field)
+		end,
+		blessing = function()
+			local _, combo = R.GetBuffInfo("Balloon Blessing")
+			return combo
+		end,
+		offer = function(name)
+			local tools = require(Services.ReplicatedStorage.ShopTools.CyclingShopTools)
+			return tools.GetBundleInfo(name)
+		end,
+	}, graph)
 end
 local function send(graph, test)
 	local url = require("@s/integrations/discord_url")(if graph then S.webhook_graph_url else S.webhook_url)
@@ -100,7 +51,11 @@ local function send(graph, test)
 		if not url then
 			return if graph then "Check Graph Settings URL" else "Check Webhook URL"
 		end
-		local body = Services.HttpService:JSONEncode({ content = report(graph), allowed_mentions = { parse = {} } })
+		local payload = report(graph)
+		if not payload then
+			return "No selected data to send"
+		end
+		local body = Services.HttpService:JSONEncode(payload)
 		local res = (request or http_request)({
 			Url = url,
 			Method = "POST",
@@ -129,7 +84,7 @@ Tasks.Add("discord_reports", function()
 		local now = os.clock()
 		if now - sample >= 60 then
 			sample = now
-			table.insert(history, honey.Value)
+			table.insert(history, State.ReportGain or 0)
 			if #history > 30 then
 				table.remove(history, 1)
 			end
@@ -139,7 +94,7 @@ Tasks.Add("discord_reports", function()
 			if S.webhook then
 				send(false, false)
 			end
-			if S.webhook_graph then
+			if S.webhook and S.webhook_graph and S.webhook_session then
 				send(true, false)
 			end
 		end

@@ -21,6 +21,9 @@ const CancelTask2 = Manager.CancelTask2
 
 const Showers = Items.Shower
 const Lobs = Items.Lob
+local updateLob = require("@s/features/lob_flight")
+local pathModule = game.ReplicatedStorage:FindFirstChild("LobPath")
+local pathOK, lobPath = pcall(require, pathModule)
 const Bubbles = Items.Bubble
 const CogSaws = Items.CogSaw
 const Flames = Items.Flame
@@ -129,30 +132,59 @@ const function on_event(name: string, t: unknown): ...unknown
 	elseif name == "Lob" then
 		const data = t :: Types.LobEventData
 
-		if data.Caught then
+		local enabled = StateConfig.lobs
+			and not (
+				not StateConfig.lob_bounce
+				and StateConfig.quest_enabled
+				and StateConfig.quest_bounces
+				and State.QuestBounce
+			)
+		if pathOK then
+			local ok, id, entry = pcall(
+				updateLob,
+				Lobs,
+				data,
+				enabled,
+				StateConfig.lob_bounce,
+				StateConfig.lob_delay or 1,
+				clock(),
+				workspace:GetServerTimeNow(),
+				lobPath
+			)
+			if ok and id and entry then
+				if data.Bounce and State.Task2 and State.Task2.Name == "lobs" then
+					Context.Cancelled2 = true
+				end
+				for _, segment in entry.Segments do
+					if segment.Until >= entry.Expires then
+						break
+					end
+					task.delay(math.max(0, segment.Until - clock()), function()
+						if Lobs[id] == entry and State.Task2 and State.Task2.Name == "lobs" then
+							Context.Cancelled2 = true
+						end
+					end)
+				end
+				local function wake()
+					if Lobs[id] == entry and StateConfig.lobs and clock() < entry.Expires then
+						EnabledTasks.lobs = true
+						CancelTask2("lobs")
+					end
+				end
+				if entry.Ready <= clock() then
+					wake()
+				elseif entry.Ready < entry.Expires then
+					task.delay(entry.Ready - clock(), wake)
+				end
+			end
+		elseif data.Caught then
 			Lobs[data.Caught] = nil
-		elseif
-			StateConfig.lobs
-			and not (StateConfig.quest_enabled and StateConfig.quest_bounces and State.QuestBounce)
-			and not data.Bounce
-			and data.ID
-			and data.Start
-			and data.Goal
-			and data.Icon
-		then
-			const now = workspace:GetServerTimeNow()
-			const start_time = data.StartTime or now
-
-			Lobs[data.ID] = {
-				End = clock() + (start_time + (data.FlightTime or 2) - now),
-				Icon = data.Icon,
-				Pos = data.Goal,
-			}
-
+		elseif enabled and not data.Bounce and data.ID and data.Goal and data.Icon then
+			local deadline = clock() + (data.FlightTime or 2)
+			Lobs[data.ID] = { Pos = data.Goal, Icon = data.Icon, Ready = 0, End = deadline, Expires = deadline }
 			EnabledTasks.lobs = true
 			CancelTask2("lobs")
 		end
-
 		if is_hidden("Lobs") then
 			return
 		end

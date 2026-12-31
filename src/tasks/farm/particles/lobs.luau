@@ -14,10 +14,26 @@ const Hit = require("@s/tasks/farm/utils/hit")
 
 const id_to_name: { [string]: string? } = {}
 for _, lob in Lobs do
-	id_to_name[lob.Icon] = lob.Name:gsub(" ", "_"):lower()
+	local key = lob.Name:gsub(" ", "_"):lower()
+	local n = string.match(lob.Icon, "%d+")
+	if n and not id_to_name[n] then
+		id_to_name[lob.Icon] = key
+		id_to_name[n] = key
+	end
 end
 
 Manager.Add("lobs", function(context)
+	if
+		not StateConfig.lobs
+		or (
+			not StateConfig.lob_bounce
+			and StateConfig.quest_enabled
+			and StateConfig.quest_bounces
+			and State.QuestBounce
+		)
+	then
+		table.clear(Bucket)
+	end
 	if not next(Bucket) then
 		Manager.EnabledTasks.lobs = nil
 		return true
@@ -36,19 +52,35 @@ Manager.Add("lobs", function(context)
 	local best_prio = -1
 
 	for i, data in Bucket do
-		const name = if data.Icon then id_to_name[data.Icon] else nil
-		if not name or not StateConfig[`lobs_{name}`] then
+		if os.clock() < data.Ready or os.clock() >= data.Expires then
+			continue
+		end
+		const name = if data.Icon
+			then id_to_name[data.Icon] or id_to_name[string.match(data.Icon, "%d+") or ""]
+			else nil
+		if name and not StateConfig[`lobs_{name}`] then
 			Bucket[i] = nil
 			continue
 		end
 
+		if data.Segments then
+			for _, seg in data.Segments do
+				if seg.Until > os.clock() then
+					if data.Pos ~= seg.Pos then
+						data.Pos = seg.Pos
+						data.Field = nil
+					end
+					break
+				end
+			end
+		end
 		const pos = data.Pos
 
 		if GetField(pos, data, Bucket, i) ~= field then
 			continue
 		end
 
-		const raw_prio = StateConfig[`lobs_{name}_prio`]
+		const raw_prio = if name then StateConfig[`lobs_{name}_prio`] else 0
 		const prio = if type(raw_prio) == "number" then raw_prio else 0
 
 		const dx = pos.X - start_pos.X
@@ -71,12 +103,17 @@ Manager.Add("lobs", function(context)
 	end
 
 	if nearest and id then
+		local chosen = Bucket[id]
 		if not FarmParticle(nearest, 4, Bucket, id) then
 			return false
 		end
 
 		WaitWhile(function()
-			return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
+			return not context.Cancelled
+				and not context.Cancelled2
+				and id ~= nil
+				and Bucket[id] == chosen
+				and os.clock() < chosen.Expires
 		end, 4)
 	end
 

@@ -15,3 +15,9 @@ Quest update 2026-12-31. Run lune run quest_test.luau for mocked quest checks. E
 Enable Farming > Autofarm and RBC > Auto RBC before speaking to Robo Bear. Use owned Robo Pass permits starting successive challenges until existing passes run out. No pass purchases. Turn this option off for manual entry. Choose a color preset and preferred fields. Automated steps include the NPC dialog, quest and bee selection, one matching affordable cog upgrade per round when enabled, field gathering and claiming rewards. Selection uses local heuristics, not an external model. Special objectives, rerolls, drives, equipment, amulets and advanced combat are not implemented. Some legacy controls are placeholders. Enable before entering because selection options are received live. Tested with mocks only. Run lune run rbc_test.luau.
 
 Keyboard pause is enabled by default. Farm tasks resume 2.5 seconds after releasing the last key. Typing in a text box is ignored. The game clock keeps running.
+
+## Discord reports and farming
+
+Only checked report fields are sent. Honey Per Hour, Session Honey and Uptime are separately opt-in. The graph requires Session Honey. Items show changes since startup for tracked categories. Shop rows and nectar timers appear when data is available. Empty reports are skipped. The external websocket image relay is disabled.
+
+Under Farming enable Farm Lobs and Lob Bounce to wait after the first bounce. Default delay is 1 second, adjustable from 0 to 5 in quarter-second steps. This setting takes precedence over Let Lobs Bounce in quests. A Lob that expires before the delay ends is skipped. Shift Lock preserves pitch and zoom and yields to mouse movement.

@@ -33,11 +33,18 @@ const function remove_gyro()
 	end
 end
 
+local step = require("@s/features/face_step")
+local paused = require("@s/features/manual_pause")
 const function face()
 	local was_locked = false
 	local shiftlock_cooldown = 0
 
-	while RunService.Heartbeat:Wait() do
+	local mouseUntil = 0
+	while true do
+		local dt = math.min(RunService.Heartbeat:Wait(), 0.05)
+		if StateConfig.face_method == "Shift Lock" and (paused() or UserInputService:GetMouseDelta().Magnitude > 1) then
+			mouseUntil = os.clock() + 0.55
+		end
 		if State.Status == "farm" then
 			State.StopDig = nil
 
@@ -232,19 +239,35 @@ const function face()
 					then Vector3.new(nearest.X - start_pos.X, 0, nearest.Z - start_pos.Z).Unit
 					else DIRECTIONS[StateConfig.face_direction_dir] or assert(DIRECTIONS.North)
 
-				const target = root.Position
-				const camera_pos = target - direction * 12 + Vector3.new(0, 8, 0)
-				--12 studs back, 8 studs up
-
-				ShiftLock(true)
-				const camera = workspace.CurrentCamera
-				camera.CFrame = CFrame.lookAt(camera_pos, target)
+				if os.clock() < mouseUntil then
+					continue
+				end
+				if not locked then
+					ShiftLock(true)
+				end
+				local camera = workspace.CurrentCamera
+				if not camera then
+					continue
+				end
+				local cf = camera.CFrame
+				local heading = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)
+				if heading.Magnitude < 0.01 or not (direction.Magnitude > 0) then
+					continue
+				end
+				local angle = math.atan2(heading:Cross(direction).Y, heading:Dot(direction))
+				local yaw = step(angle, dt)
+				if math.abs(yaw) > 0.0001 then
+					local pivot = camera.Focus.Position
+					camera.CFrame = CFrame.new(pivot) * CFrame.Angles(0, yaw, 0) * (cf - pivot)
+				end
 			end
 		else
+			if was_locked and not paused() then
+				ShiftLock(false)
+			end
 			was_locked = false
 			State.StopDig = nil
 			remove_gyro()
-			ShiftLock(false)
 		end
 	end
 end

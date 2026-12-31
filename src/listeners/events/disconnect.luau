@@ -175,7 +175,7 @@ const function on_changed(err: string?)
 					Body = HttpService:JSONEncode({
 						username = "Atlas BSS",
 						avatar_url = GetUrl("icon.png"),
-						content = if discord_id then `<@{discord_id}> {err}` else err,
+						content = if discord_id and discord_id:match("^%d+$") then `<@{discord_id}> {err}` else err,
 					}),
 				}, "Failed to send disconnect webhook")
 			end

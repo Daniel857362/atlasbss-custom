@@ -1,3 +1,4 @@
+local State = require("@s/state")
 const Player = require("@s/services").LocalPlayer
 const Tasks = require("@s/core/tasks")
 
@@ -66,6 +67,8 @@ Tasks.Add("home", function()
 			last_hour_honey = 0
 		end
 
+		State.ReportGain = session_gain
+		State.ReportElapsed = elapsed
 		uptime(`Uptime: {FormatTime(elapsed)}`)
 		server_uptime(`Server Uptime: {FormatTime(server_time.Value)}`)
 		session_honey(`Session Honey: {FormatNum(session_gain)}`)

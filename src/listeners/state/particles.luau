@@ -21,7 +21,18 @@ export type PetalEventData = {
 
 export type LobEventData = {
 	read Caught: number?,
-	read Bounce: boolean?,
+	read Bounce: number?,
+	Pos: Vector3?,
+	Velocity: Vector3?,
+	Gravity: number?,
+	FloorY: number?,
+	TopY: number?,
+	MayBounce: boolean?,
+	Size: number?,
+	Walls: { [string]: number }?,
+	GroundBounces: number?,
+	WallBounces: number?,
+	PeakHeight: number?,
 	read ID: number?,
 	read Start: Vector3?,
 	read Goal: Vector3?,
@@ -31,8 +42,16 @@ export type LobEventData = {
 }
 
 export type LobData = {
+	Ready: number,
+	Expires: number,
+	FirstBounce: number?,
+	Segments: { { Until: number, Pos: Vector3 } }?,
+	Radius: number?,
+	Walls: { [string]: number }?,
+	FloorY: number,
+	TopY: number?,
 	read End: number,
-	read Pos: Vector3,
+	Pos: Vector3,
 	read Icon: string,
 	Field: string?,
 }
