@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Toys — локальный аудит</title>
+<style>
+:root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;background:#14181e;color:#eef3f8}
+*{box-sizing:border-box}body{max-width:1220px;margin:auto;padding:20px}h1{font-size:clamp(23px,4vw,36px);line-height:1.2}
+.panel{padding:14px;border:1px solid #495568;border-radius:10px;background:#1f2631;margin:14px 0}
+.note{background:#2c2930;border-color:#976d33}p{margin:8px 0}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{display:block;color:#aab8ca}
+input,select,textarea,button{font:inherit;border:1px solid #62758b;border-radius:5px;color:#eef3f8;background:#17202a;padding:8px}
+input,select,button{min-height:42px}input{width:min(270px,100%)}button{cursor:pointer;background:#304e6c}
+:focus-visible{outline:2px solid #a8d7ff;outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+article{min-width:0;background:#1f2631;border:1px solid #425165;border-radius:9px;padding:14px}
+article h2{font-size:1.05rem;margin:.5rem 0}article p{overflow-wrap:anywhere}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#3a4655}
+.wired{background:#285b4a}.partial{background:#705725}.stub{background:#873a40}
+.muted{color:#afbdcc;font-size:.9rem}.source{font-size:.83rem;color:#c1d9f4}
+article select,article textarea, #report{width:100%;margin:5px 0 7px}article textarea{min-height:75px;resize:vertical}
+#report{min-height:180px;resize:vertical;white-space:pre}
+a{color:#8bc5ff} .warning{color:#ffcd83} .error{color:#ffc0bf}
+</style></head>
+<body>
+<h1>Atlas Toys: карта состояния функций</h1>
+<p>Статический аудит исходников <code id="commit"></code>. <a href="../../docs/toys-audit.md">Отчёт и источники</a>.</p>
+<p class="panel note"><b>Офлайн, без подключения к игре.</b> Зеленый статус означает найденную привязку в исходном коде, не доказательство работы.
+Жёлтый — частичная реализация или конкретное ограничение, красный — отсутствующий обработчик. Результат видимости UI не равен успешному использованию.
+Не тратьте ценные предметы, не удаляйте стикеры и Beequip ради проверки. Записывайте результаты уже выполненных наблюдений, не добавляйте личные данные или секреты.</p>
+<div class="panel filters">
+  <label>Поиск <input id="query" placeholder="Например, Dapper"></label>
+  <label>Группа <select id="group"><option value="">Все группы</option></select></label>
+  <label>Статус исходников <select id="status">
+    <option value="">Все</option><option value="wired">Привязано</option><option value="partial">Частично</option><option value="stub">Заглушка</option>
+  </select></label>
+  <button id="generate" type="button">Сформировать отчёт</button>
+</div>
+<p id="summary" role="status"></p>
+<div id="cards" class="cards"></div>
+<section class="panel"><h2>Отчёт моих наблюдений</h2>
+<p class="muted">Скопируйте JSON в файл вручную. Страница не сохраняет данные автоматически. Запись наблюдений не меняет статус исходников.</p>
+<textarea id="report" readonly aria-label="JSON отчёт"></textarea></section>
+<script src="audit.js"></script><script>
+"use strict";
+(function(){
+  const api=window.ToysAudit, $=id=>document.getElementById(id);
+  const names={wired:"Привязано",partial:"Частично",stub:"Заглушка",
+    unchecked:"Не проверял", "ui-observed":"Видел UI / настройки", "observed-ok":"Ранее наблюдал работу",
+    "observed-failed":"Ранее наблюдал сбой", unavailable:"Недоступно"};
+  let observations={};
+  $("commit").textContent=api.revision.slice(0,7);
+  function make(tag,text,cls){
+    const e=document.createElement(tag);
+    if(text!==undefined)e.textContent=text;
+    if(cls)e.className=cls;
+    return e;
+  }
+  for(const name of new Set(api.controls.map(c=>c.group))){
+    const o=make("option",name);o.value=name;$("group").appendChild(o);
+  }
+  function summary(){
+    const s=api.report(observations).summary;
+    $("summary").textContent="Всего "+api.controls.length+" функций/параметров • Привязано "+s.wired+
+      " • Частично "+s.partial+" • Заглушки "+s.stub+" • Наблюдений записано "+(api.controls.length-s.unchecked);
+  }
+  function render(){
+    $("cards").replaceChildren();
+    for(const c of api.filter($("query").value,$("group").value,$("status").value)){
+      const card=make("article");
+      card.appendChild(make("span",names[c.status],"pill "+c.status));
+      card.appendChild(make("h2",c.label));
+      card.appendChild(make("p",c.nav+" / "+c.group,"muted"));
+      card.appendChild(make("p",c.detail));
+      card.appendChild(make("p",c.source,"source"));
+      if(c.risk!=="none")card.appendChild(make("p","Не выполняйте расход или удаление ради теста.","warning"));
+      const select=make("select");select.setAttribute("aria-label",c.label+" — наблюдение");
+      for(const k of ["unchecked",...api.outcomes]){
+        const o=make("option",names[k]);o.value=k;select.appendChild(o);
+      }
+      const note=make("textarea");note.maxLength=500;note.placeholder="Краткое фактическое наблюдение";note.setAttribute("aria-label",c.label+" — заметка");
+      const prev=observations[c.id];select.value=prev?prev.outcome:"unchecked";note.value=prev?prev.note:"";
+      card.appendChild(select);card.appendChild(note);
+      const save=make("button","Записать");save.type="button";card.appendChild(save);
+      const info=make("p",prev?"Наблюдение записано":"Нет записанного наблюдения","muted");
+      info.setAttribute("role","status");card.appendChild(info);
+      save.addEventListener("click",()=>{
+        try{
+          observations=api.record(observations,c.id,select.value,note.value);
+          if(select.value==="unchecked")note.value="";
+          info.className="muted";
+          info.textContent=select.value==="unchecked"?"Запись удалена":
+            c.status==="stub"&&select.value==="observed-ok"?
+              "Записано: расхождение с исходниками. Проверьте версию.":"Записано.";
+          $("report").value="";
+          summary();
+        }catch(e){info.className="error";info.textContent="Добавьте действительное наблюдение (до 500 символов).";}
+      });
+      $("cards").appendChild(card);
+    }
+    summary();
+  }
+  for(const id of ["query","group","status"])$(id).addEventListener(id==="query"?"input":"change",render);
+  $("generate").addEventListener("click",()=>{
+    $("report").value=JSON.stringify(api.report(observations),null,2);
+    $("report").focus();
+  });
+  render();
+})();
+</script></body></html>
