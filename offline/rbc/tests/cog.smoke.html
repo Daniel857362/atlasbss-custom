@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Offline RBC editor smoke test</title>
+<div id="host"></div><pre id="result">PENDING</pre>
+<script src="../cog-editor.js"></script><script>
+'use strict';
+const result = document.getElementById('result');
+try {
+  const host = document.getElementById('host'), mem = new Map(), observer=[];
+  const opts={storage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)}, onUpgradesChange:x=>observer.push(x)};
+  let app=RbcCog.mount(host,opts), count=0;
+  const find=k=>host.querySelector('[data-id="'+k+'"]');
+  const value=(el,x)=>{el.value=x;el.dispatchEvent(new Event('input',{bubbles:true}));};
+  function check(x){if(!x)throw Error('assertion '+(count+1));count++;}
+  check(app.getUpgrades()===null);
+  find('source').value='Second\nFirst\nFirst';find('apply').click();
+  check(find('list').childElementCount===2);
+  find('filter').click();check(JSON.stringify(app.getUpgrades())==='["First","Second"]');
+  find('list').querySelector('input').click();check(JSON.stringify(app.getUpgrades())==='["Second"]');
+  value(find('search'),'Sec');check(find('list').childElementCount===1);
+  find('reset').click();check(app.getUpgrades().length===0 && find('reset').textContent==='Undo');
+  find('reset').click();check(JSON.stringify(observer.at(-1))==='["Second"]' && find('reset').textContent==='Reset All');
+  app.destroy();check(host.childElementCount===0);
+  app=RbcCog.mount(host,opts);check(JSON.stringify(app.getUpgrades())==='["Second"]');
+  const cell=k=>host.querySelector('[data-cell="'+k+'"]');
+  value(cell('name'),'Manual stat');value(cell('old'),'3,5');value(cell('next'),'4');value(cell('direction'),'higher');
+  check(find('verdict').textContent.startsWith('Сравнить вручную'));
+  find('complete').click();check(find('verdict').textContent.startsWith('Новый лучше') && find('details').childElementCount===1);
+  find('keep').click();check(find('verdict').textContent.startsWith('Оставить старый'));
+  find('keep').click();value(cell('next'),'');
+  check(!find('complete').checked && find('verdict').textContent.startsWith('Сравнить вручную'));
+  find('complete').click();check(find('verdict').textContent.startsWith('Сравнить вручную'));
+  find('add').click();check(find('rows').childElementCount===2 && !find('complete').checked);
+  find('rows').querySelector('button').click();check(find('rows').childElementCount===1);
+  result.textContent='PASS '+count;
+} catch(e) {result.textContent='FAIL '+e.message;console.error(e);}
+</script>
