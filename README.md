@@ -38,6 +38,8 @@ An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/a
 
 ### Farming and token selection
 
+- Smooth regular farming: stable valid token, leaf and bloom targets; a short 0.3–0.5 second pause after a burst of two new ordinary actions; gentler facing and limited ShiftLock retries. This is scoped to regular set_field farming, not quests, conversion, Windy loot, boss safety or priority jobs. It may trade some ordinary throughput for less abrupt movement. [Details & limitations](docs/smooth-farming.md).
+
 - Selected and actual field are shown separately in Home. The activity panel also shows the current target, action, NPC, quest and objective when available.
 - The farming UI retains token priority selection, farming priorities and configurable handlers for in-field abilities, including petals, bubbles, clouds, marks, lobs, coconuts and showers.
 - Token icon matching and priority handling have been updated in this fork. Field-specific petal colors are preserved.
@@ -254,6 +256,7 @@ Additional local tests:
 | `lune run mob_timer_test.luau` | Per-spawner timers, shared visit bounds, respawn and quest integration. |
 | `lune run mob_timer_ui_test.luau` | Per-category minimum timer, unknown handling and UI binding. |
 | `lune run lock_field_faq_test.luau` | FAQ content, adjacent button binding, opening, closing and reopening. |
+| `lune run smooth_farm_test.luau` | Regular action pacing, target retention, bypasses, and camera/ShiftLock mocks. |
 | `lune run windy_test.luau` | Dormant jumps, priority loot, target changes, recovery, cancellation and death. |
 
 These tests don't replace live game or Discord verification. Keep private user settings and webhook credentials outside the repository.
