@@ -162,6 +162,8 @@ The score implementation is in [`src/features/rbc_score.luau`](src/features/rbc_
 
 **Experimental; tested with mocks only.**
 
+**Separate offline manual companion:** [RBC Decision Lab](offline/rbc/START.html) provides a balanced / maximum-round / Cogs strategy planner, editable bee presets, intermission resource budgets and Cog Amulet comparison. Download the folder and open START.html. It accepts manually supplied data only and does not connect to Roblox, send actions or modify the Atlas runtime. See [Russian instructions](offline/rbc/README.ru.md).
+
 Current scope includes NPC dialogue, challenge entry using owned Robo Passes, choosing a quest and bees, local scoring against a color preset, basic gathering and reward collection. When enabled, it chooses one matching affordable cog upgrade per round.
 
 Under **RBC > Preset > Configure Bee Priority**, edit all 46 bee types listed in the repository for the selected Red, Blue or White preset. Each has an independent saved 0-20 priority (20 highest, 0 last resort); bee level breaks ties. Reset Preset restores the original type/color weights for that preset only. The next unsubmitted bee choice uses the current settings; previously submitted choices are unchanged. The default type weights are unchanged, but level can no longer outweigh a higher priority.
