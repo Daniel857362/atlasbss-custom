@@ -2,7 +2,7 @@
 
 Unofficial AGPL-3.0-only build, modified 2026-12-31. Based on https://github.com/Chris12089/atlasbss and contributions from pull requests 73 and 76. Copyright notices and license retained.
 
-Includes boss timer labels, Mondo and Vicious tasks adapted to current task names, token icon matching and Discord reports. In-game behavior is unverified. Daily Vicious history is local. Mondo time is estimated from detection. Shop data may be unavailable. Console reports send only the latest Atlas status. Graph Settings sends a locally generated PNG directly to the graph webhook. Enable Webhook, Send Session Honey and Graph Settings for automatic delivery every 1-120 minutes (default 60). Backpack, buff uptime and approximate activity are separately opt-in. Five-second samples feed the rolling 60-second honey rate and one-hour charts. History covers up to 12 hours in memory. Requires binary multipart HTTP support.
+Includes boss timer labels, Mondo and Vicious tasks adapted to current task names, token icon matching and Discord reports. In-game behavior is unverified. Daily Vicious history is local. Mondo time is estimated from detection. Shop data may be unavailable. Console reports send only the latest Atlas status. Graph Settings sends a locally generated PNG directly to the graph webhook. Enable Webhook, Send Session Honey and Graph Settings for automatic delivery every 1-120 minutes (default 60). Backpack, buff uptime and approximate activity are separately opt-in. One-second samples with Include Buff Uptime enabled (otherwise five seconds) feed the rolling 60-second honey rate and one-hour charts. History covers up to 12 hours in memory. Requires binary multipart HTTP support.
 
 Use Webhook > Webhook URL > Send Test. Enable Webhook for periodic reports. Keep URLs private. Do not commit configuration files.
 
@@ -36,4 +36,5 @@ Selected machines are tried first. Require Field Booster gates consumables on a 
 
 Farm Guiding Star in Farming follows stars over allowed accessible fields until they disappear. Tested with simulated events only.
 
-Full Graph reports render at 2240 x 1644 with anti-aliased strokes. Label masks derived from Lato Bold are distributed under the SIL Open Font License (see Lato-OFL.txt).
+Full Graph reports render at 2240 pixels wide with adaptive height with anti-aliased strokes. Label masks derived from Lato Bold are distributed under the SIL Open Font License (see Lato-OFL.txt).
+Buff Uptime tracks 20 timelines and five additional live effects. Active durations and time-weighted average stacks include observed intervals only, clipped to known expiration times. Gaps over 2.5 seconds are excluded. Nectar rings represent remaining time relative to 24 hours. Planters show growth. Live details respect the nectar, planter and balloon report switches.

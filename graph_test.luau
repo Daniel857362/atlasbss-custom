@@ -12,25 +12,77 @@ local function step(t)
 	local f = t % 390 / 390
 	gain += if f > 0.85 then 1.5e10 else 1e9 * (1 + math.sin(t / 80))
 	chart.sample(t, gain, f, if f > 0.85 then 2 else 1, function(name)
+		if
+			name:find("Mark")
+			or name:find("Aura")
+			or name == "Baby Love"
+			or name == "Melody"
+			or name == "Bear Morph"
+		then
+			if t % (60 + #name * 5) < 20 then
+				return true, 1, 20
+			end
+			return nil
+		end
+		if name == "Wealth Clock" then
+			return true, 5, 1200
+		end
+		if name == "Bubble Bloat" then
+			return true, 1, 9000
+		end
+		if name == "Tide Blessing" then
+			return true, 1, 3200
+		end
 		local n = math.round(5 + 5 * math.sin(t / (10 + #name)))
 		if n > 1 then
-			return 1, n
+			return 1, n, 15
 		end
 	end)
 end
 step(0)
 assert(chart.render(false, false, false):sub(2, 4) == "PNG")
-for t = 5, 3600, 5 do
+for t = 1, 3600, 1 do
 	step(t)
 end
-local image = chart.render(true, true, true)
+local image = chart.render(
+	true,
+	true,
+	true,
+	{ nectars = { 20, 23, 19, 0, 1 }, planters = { { name = "Tacky Planter", field = "Pumpkin Patch", percent = 52 } } }
+)
 local width, height = string.unpack(">I4I4", image, 17)
-assert(width == 2240 and height == 1644 and #image < 4000000)
+assert(width == 2240 and height >= 2988 and height <= 3300 and #image < 7500000)
 fs.writeFile("dist/preview.png", image)
-step(0)
+chart.sample(0, 0, 0, 1, function() end)
+chart.sample(1, 0, 0, 1, function()
+	return true, 4, 0.5
+end)
+chart.sample(2, 0, 0, 1, function() end)
+chart.sample(11, 0, 0, 1, function() end)
+local a = chart.metrics(1)
+assert(a.known == 2 and a.active == 0.5 and a.mean == 1 and a.peak == 4)
 assert(chart.render(true, false, false))
 print("PASS chart startup, hour, reset")
 local code = fs.readFile("src/startup/8.webhook.luau")
+local tiles = {
+	["Brown Bear Morph"] = { TimerStart = 99, TimerDur = 5 },
+	["Guiding Star Aura+"] = { Combo = 4 },
+	Haste = { TimerStart = 1, TimerDur = 3 },
+}
+local read = luau.load(
+	"local BuffTile,workspace=...\n"
+		.. code:sub(code:find("local function readBuff"), code:find("local function details") - 1)
+		.. "return readBuff"
+)({
+	GetBuffTile = function(k)
+		return tiles[k]
+	end,
+}, {
+	GetServerTimeNow = function()
+		return 100
+	end,
+})
+assert(select(3, read("Bear Morph")) == 4 and select(2, read("Guiding Star Aura")) == 4 and not read("Haste"))
 local part = code:sub(code:find("local function send"), code:find('Config.OnChange("webhook_test"', 1, true) - 1)
 local received, notice
 local settings = { webhook_graph_url = "https://discord.com/api/webhooks/123/fake" }

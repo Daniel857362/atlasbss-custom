@@ -50467,51 +50467,126 @@ local ak = {}
 end
 end a.ck=function()local ab=a.cache.ck if not ab then ab={c=aa()}a.cache.ck=ab end return ab.c end end do local function aa()
 local ab = a.ck()
-local ac = { "Focus", "Haste", "Melody", "Baby Love", "Blue Boost", "Red Boost", "Precision", "Inspire" }
-return function(ad, ae)
-	local af, ag = {}, {}
-	local ah = { 0, 0, 0 }
-	local function ai(aj, ak, b, c, d)
-		local e = af[#af]
-		if e and aj < e.t then
-			af, ag, ah = {}, {}, { 0, 0, 0 }
-			e = nil
+local ac = {
+	"Blue Boost",
+	"Red Boost",
+	"White Boost",
+	"Haste",
+	"Focus",
+	"Bomb Combo",
+	"Balloon Aura",
+	"Inspire",
+	"Reindeer Guidance",
+	"Honey Mark",
+	"Pollen Mark",
+	"Festive Mark",
+	"Pop Star Aura",
+	"Melody",
+	"Bear Morph",
+	"Baby Love",
+	"Gummy Star Aura",
+	"Guiding Star Aura",
+	"Scorching Star Aura",
+	"Precision",
+	"Wealth Clock",
+	"Balloon Blessing",
+	"Bubble Bloat",
+	"Tide Blessing",
+	"Puppy Love",
+}
+local ad = { 8, 9, 3, 3, 5, 7, 8, 6, 9, 6, 5, 9, 8, 3, 6, 10, 10, 6, 9, 9 }
+local function ae(af, ag)
+	local ah, ai, aj, ak = 0, 0, 0, 0
+	local b = {}
+	for c, d in af do
+		local e = d.values[ag]
+		if e then
+			aj = math.max(e, aj)
 		end
-		if e and aj <= e.t then
-			return
+		local f = af[c + 1]
+		if not f or not e or f.dt > 2.5 then
+			continue
 		end
-		local f = if e then aj - e.t else 0
-		if f > 15 then
-			c = 3
-		end
-		ah[c] += f
-		local g = { t = aj, g = ak, b = b, m = c, dt = f, values = {} }
-		for h, i in ac do
-			local j, k, l = pcall(d, i)
-			g.values[h] = if j and k then tonumber(l) or 1 else 0
-		end
-		table.insert(af, g)
-		while #af > 1 and af[2].t <= aj - 3600 do
-			table.remove(af, 1)
-		end
-		if #ag == 0 or aj - ag[#ag].t >= 120 then
-			table.insert(ag, g)
-		end
-		while #ag > 1 and ag[2].t <= aj - 43200 do
-			table.remove(ag, 1)
+		local g = f.dt
+		ak += g
+		if e > 0 then
+			local h = math.min(f.t, d.expiry[ag] or f.t)
+			local i = math.max(0, h - d.t)
+			ah += i
+			ai += i * e
+			local j = b[#b]
+			if j and j.to == d.t and j.v == e then
+				j.to = h
+			elseif i > 0 then
+				table.insert(b, { from = d.t, to = h, v = e })
+			end
 		end
 	end
-	local function aj(ak, b, c)
-		local d = af[#af]
-		if not d then
+	return { active = ah, known = ak, mean = ai / math.max(0.001, ak), peak = aj, runs = b }
+end
+
+return function(af, ag)
+	local ah, ai = {}, {}
+	local aj = { 0, 0, 0 }
+	local function ak(b, c, d, e, f)
+		local g = ah[#ah]
+		if g and b < g.t then
+			ah, ai, aj = {}, {}, { 0, 0, 0 }
+			g = nil
+		end
+		if g and b <= g.t then
 			return
 		end
-		local e = af[1]
-		local f = d.t - e.t
-		local g = d.g - e.g
-		local h = math.max(60, f)
-		local i = if b then 822 else 560
-		local j, k, l, m = ab(1120, i, {
+		local h = if g then b - g.t else 0
+		if h > 15 then
+			e = 3
+		end
+		aj[e] += h
+		local i = { t = b, g = c, b = d, m = e, dt = h, values = {}, expiry = {} }
+		for j, k in ac do
+			local l, m, n, o = pcall(f, k)
+			if l then
+				i.values[j] = if m then math.max(1, tonumber(n) or 1) else 0
+				if o then
+					i.expiry[j] = b + o
+				end
+			end
+		end
+		table.insert(ah, i)
+		while #ah > 1 and ah[2].t <= b - 3600 do
+			table.remove(ah, 1)
+		end
+		if #ai == 0 or b - ai[#ai].t >= 120 then
+			table.insert(ai, i)
+		end
+		while #ai > 1 and ai[2].t <= b - 43200 do
+			table.remove(ai, 1)
+		end
+	end
+	local function b(c, d, e, f)
+		f = f or {}
+		local g = ah[#ah]
+		if not g then
+			return
+		end
+		local h = ah[1]
+		local i = g.t - h.t
+		local j = g.g - h.g
+		local k = math.max(60, i)
+		local l = 0
+		for m, n in g.values do
+			if n > 0 and (m ~= 22 or f.balloon) then
+				l += 1
+			end
+		end
+		local m = math.max(257, 72 + l * 18)
+		local n = if d
+			then math.max(
+				1494,
+				714 + m + 12 + (if f.nectars then 136 else 0) + (if f.planters then 172 else 0) + 134
+			)
+			else 560
+		local o, p, q, r = ab(1120, n, {
 			0x141418,
 			0x242429,
 			0x34343c,
@@ -50528,158 +50603,321 @@ return function(ad, ae)
 			0x86692e,
 			0x45505e,
 		})
-		k(24, 18, "ATLAS / FARM REPORT", 3, 3)
-		k(810, 22, "WINDOW " .. ae(f), 4)
-		local function n(o, p, q, r, s)
-			j(o, p, q, r, 1)
-			k(o + q / 2, p + 12, s, 3, 2, true)
+		p(24, 18, "ATLAS / FARM REPORT", 3, 3)
+		p(810, 22, "WINDOW " .. ag(i), 4)
+		local function s(t, u, v, w, x)
+			o(t, u, v, w, 1)
+			p(t + v / 2, u + 12, x, 3, 2, true)
 		end
-		local function o(p, q)
-			for r = 0, 4 do
-				j(105, p + q * r / 4, 650, 1, 2)
+		local function t(u, v)
+			for w = 0, 4 do
+				o(105, u + v * w / 4, 650, 1, 2)
 			end
-			for r = 0, 6 do
-				local s = 105 + 108 * r
-				j(s, p, 1, q, 2)
-				k(
-					s,
-					p + q + 9,
-					if r == 6
+			for w = 0, 6 do
+				local x = 105 + 108 * w
+				o(x, u, 1, v, 2)
+				p(
+					x,
+					u + v + 9,
+					if w == 6
 						then "NOW"
-						elseif h >= 360 then "-" .. math.round(h * (6 - r) / 360) .. "M"
-						else "-" .. math.round(h * (6 - r) / 6) .. "S",
+						elseif k >= 360 then "-" .. math.round(k * (6 - w) / 360) .. "M"
+						else "-" .. math.round(k * (6 - w) / 6) .. "S",
 					4,
 					1,
 					true
 				)
 			end
 		end
-		local function p(q, r, s, t, u, v, w, x, y, z, A)
-			local B = d.t
-			local C, D
-			local E = {}
-			for F, G in q do
-				local H = s + u * math.clamp(1 - (B - G.t) / w, 0, 1)
-				local I = math.clamp((G[r] - z) / x, 0, 1)
-				local J = t + v - v * I
-				local K = if r == "b" and I >= 0.9 then 9 elseif r == "b" and I >= 0.7 then 6 else y
-				if C then
-					local L = A
-					if r == "rate" and c then
-						K = 4 + G.m
-						L = ({ 11, 13, 14 })[G.m]
+		local function u(v, w, x, y, z, A, B, C, D, E, F)
+			local G = g.t
+			local H, I
+			local J = {}
+			for K, L in v do
+				local M = x + z * math.clamp(1 - (G - L.t) / B, 0, 1)
+				local N = math.clamp((L[w] - E) / C, 0, 1)
+				local O = y + A - A * N
+				local P = if w == "b" and N >= 0.9 then 9 elseif w == "b" and N >= 0.7 then 6 else D
+				if H then
+					local Q = F
+					if (w == "rate" or v == ah and w == "g") and e then
+						P = 4 + L.m
+						Q = ({ 11, 13, 14 })[L.m]
 					end
-					if L and H > C then
-						for M = math.ceil(C * 2), math.ceil(H * 2) - 1 do
-							local N = D + (J - D) * (M / 2 - C) / (H - C)
-							j(M / 2, N, 0.5, t + v - N, L)
+					if Q and M > H then
+						for R = math.ceil(H * 2), math.ceil(M * 2) - 1 do
+							local S = I + (O - I) * (R / 2 - H) / (M - H)
+							o(R / 2, S, 0.5, y + A - S, Q)
 						end
 					end
-					table.insert(E, { C, D, H, J, K })
+					table.insert(J, { H, I, M, O, P })
 				end
-				C, D = H, J
+				H, I = M, O
 			end
-			for F, G in E do
-				m(G[1], G[2], G[3], G[4], G[5], if r == "stack" then 1 else 1.5)
+			for K, L in J do
+				r(L[1], L[2], L[3], L[4], L[5], if w == "stack" then 1 else 1.5)
 			end
 		end
-		local q = 0
-		local r = { 0, 0, 0 }
-		local s = 1
-		for t, u in af do
-			if t > 1 then
-				r[u.m] += u.dt
+		local v = 0
+		local w = { 0, 0, 0 }
+		local x = 1
+		for y, z in ah do
+			if y > 1 then
+				w[z.m] += z.dt
 			end
-			while s + 1 < t and af[s + 1].t <= u.t - 60 do
-				s += 1
+			while x + 1 < y and ah[x + 1].t <= z.t - 60 do
+				x += 1
 			end
-			local v = af[s]
-			u.rate = (u.g - v.g) / math.max(1, u.t - v.t)
-			q = math.max(q, u.rate)
+			local A = ah[x]
+			z.rate = (z.g - A.g) / math.max(1, z.t - A.t)
+			v = math.max(v, z.rate)
 		end
-		n(16, 54, 762, 210, "HONEY/SEC   /   60S ROLLING AVG")
-		o(100, 132)
-		for t = 0, 3 do
-			k(29, 95 + t * 33, ad(q * (4 - t) / 4), 4, 1)
+		s(16, 54, 762, 210, "HONEY/SEC   /   60S ROLLING AVG")
+		t(100, 132)
+		for y = 0, 3 do
+			p(29, 95 + y * 33, af(v * (4 - y) / 4), 4, 1)
 		end
-		k(29, 226, "0", 4, 1)
-		p(af, "rate", 105, 100, 648, 132, h, math.max(1, q), 5, 0, 11)
-		if f < 5 then
-			k(300, 152, "COLLECTING SAMPLES", 4)
+		p(29, 226, "0", 4, 1)
+		u(ah, "rate", 105, 100, 648, 132, k, math.max(1, v), 5, 0, 11)
+		if i < 5 then
+			p(300, 152, "COLLECTING SAMPLES", 4)
 		end
-		if ak then
-			n(16, 276, 762, 135, "BACKPACK")
-			o(316, 70)
-			k(34, 316, "100%", 4)
-			k(44, 345, "50%", 4)
-			k(55, 374, "0%", 4)
-			p(af, "b", 105, 316, 648, 70, h, 1, 5, 0, 11)
+		if c then
+			s(16, 276, 762, 135, "BACKPACK")
+			t(316, 70)
+			p(34, 316, "100%", 4)
+			p(44, 345, "50%", 4)
+			p(55, 374, "0%", 4)
+			u(ah, "b", 105, 316, 648, 70, k, 1, 5, 0, 11)
 		end
-		if b then
-			local t = if ak then 423 else 276
-			n(16, t, 762, 383, "BUFF UPTIME   /   ACTIVE TIME AND STACKS")
-			for u, v in ac do
-				local w, x = 0, 1
-				for y, z in af do
-					z.stack = z.values[u]
-					if y > 1 and z.stack > 0 and z.dt <= 15 then
-						w += z.dt
+		local function y(z, A, B, C, D, E)
+			for F = -B * 2, B * 2 do
+				for G = -B * 2, B * 2 do
+					local H = G * G + F * F
+					if H <= 4 * B * B and H >= 4 * C * C then
+						local I = (math.atan2(G, -F) / (2 * math.pi)) % 1
+						local J = 2
+						for K, L in D do
+							I -= L
+							if I < 0 then
+								J = E[K]
+								break
+							end
+						end
+						o(z + G / 2, A + F / 2, 0.5, 0.5, J)
 					end
-					x = math.max(x, z.stack)
-				end
-				local y = t + 44 + (u - 1) * 42
-				j(205, y, 548, 35, 0)
-				k(32, y + 1, v, 3)
-				k(32, y + 21, math.round(w * 100 / math.max(1, f)) .. "%   MAX X" .. x, 4, 1)
-				p(af, "stack", 205, y + 2, 547, 29, h, x, ({ 8, 3, 10, 6, 8, 9, 5, 6 })[u], 0, nil)
-			end
-		end
-		local function t(u, v, w, x, y)
-			n(792, u, 312, 236, v)
-			k(808, u + 46, "EARNED", 4)
-			k(928, u + 46, ad(w), 5)
-			k(808, u + 70, "PER HOUR", 4)
-			k(928, u + 70, ad(w * 3600 / math.max(1, x)), 3)
-			k(808, u + 94, "TIME", 4)
-			k(928, u + 94, ae(x), 3)
-			if c then
-				local z = 808
-				for A, B in { "GATHER", "CONVERT", "OTHER" } do
-					local C = y[A] / math.max(1, x)
-					j(z, u + 126, 280 * C, 9, 4 + A)
-					z += 280 * C
-					k(808, u + 148 + 25 * (A - 1), B, 4 + A)
-					k(912, u + 148 + 25 * (A - 1), ae(y[A]), 3)
-					k(1030, u + 148 + 25 * (A - 1), math.round(C * 100) .. "%", 4)
 				end
 			end
 		end
-		t(54, "LAST HOUR", g, f, r)
-		t(302, "SESSION", d.g, d.t, ah)
-		local u = if b then 550 else 423
-		local v = if b then 792 else 16
-		local w = if b then 312 else 762
-		local x = if b then 256 else 115
-		n(v, u, w, x, "SESSION GAIN / 12H")
-		local y = table.clone(ag)
-		table.insert(y, d)
-		k(v + 16, u + 39, "+" .. ad(d.g - y[1].g) .. " / " .. ae(d.t - y[1].t), 4, 1)
-		p(
-			y,
-			"g",
-			v + 16,
-			u + 56,
-			w - 32,
-			x - 72,
-			math.max(120, d.t - y[1].t),
-			math.max(1, d.g - y[1].g),
-			8,
-			y[1].g,
-			12
-		)
-		return l()
+		local function z(A, B, C, D)
+			for E = 0, 6 do
+				local F = D * (6 - E) / 6
+				p(
+					A + C * E / 6,
+					B,
+					if E == 6
+						then "NOW"
+						elseif D >= 7200 then string.format("-%.1fH", F / 3600)
+						elseif D >= 360 then "-" .. math.round(F / 60) .. "M"
+						else "-" .. math.round(F) .. "S",
+					4,
+					1,
+					true
+				)
+			end
+		end
+		if d then
+			local A = if c then 423 else 276
+			s(16, A, 762, 1054, "BUFF UPTIME   /   ACTIVE TIME AND STACKS")
+			local B = A + 65
+			p(30, A + 39, "TIME / UPTIME / STACKS", 4, 1)
+			z(230, A + 39, 520, k)
+			local function C(D)
+				return 230 + 520 * math.clamp(1 - (g.t - D) / k, 0, 1)
+			end
+			for D = 1, 20 do
+				local E = D <= 9 or D == 20
+				local F = if E then 60 else 29
+				local G = ad[D]
+				local H = ae(ah, D)
+				local I = math.max(H.peak, if D == 8 then 5 else 10)
+				local J = B + F - 3
+				o(230, B, 520, F, 0)
+				for K = 0, 6 do
+					o(230 + 520 * K / 6, B, 0.5, F, 2)
+				end
+				if E then
+					o(230, B + F / 2, 520, 0.5, 2)
+				end
+				for K, L in ah do
+					if K > 1 and (L.dt > 2.5 or not ah[K - 1].values[D]) then
+						local M = C(ah[K - 1].t)
+						o(M, B, math.max(0.5, C(L.t) - M), F, 2)
+					end
+				end
+				local K, L
+				for M, N in H.runs do
+					local O, P = C(N.from), C(N.to)
+					if E then
+						local Q = J - (F - 6) * N.v / I
+						o(O, Q, P - O, J - Q, if G == 8 then 12 elseif G == 5 then 11 elseif G == 6 then 13 else 2)
+						if K and K < O then
+							r(K, L, K, J, G, 1)
+						end
+						if N.from > h.t then
+							r(O, if K == O then L else J, O, Q, G, 1)
+						end
+						r(O, Q, P, Q, G, 1)
+						K, L = P, Q
+					else
+						o(O, B + 3, math.max(0.5, P - O), F - 6, G)
+					end
+				end
+				if K and K < 750 then
+					r(K, L, K, J, G, 1)
+				end
+				local M = if H.known > 0 then string.format("%.1f%%", 100 * H.active / H.known) else "--"
+				if E then
+					p(30, B + 2, ac[D], G)
+					p(30, B + 23, ag(math.round(H.active)) .. "   /   " .. M, 3, 1)
+					p(30, B + 40, string.format("AVG X%.3f   MAX X%d", H.mean, H.peak), 4, 1)
+				else
+					p(30, B + 1, ac[D], G, 1)
+					p(30, B + 15, ag(math.round(H.active)) .. "   /   " .. M, 3, 1)
+				end
+				B += F + 3
+			end
+			z(230, B + 3, 520, k)
+			p(30, B + 3, "GRAY / NO SAMPLE", 4, 1)
+		end
+		local function A(B, C, D, E, F, G)
+			s(792, B, 312, if d then 318 else 236, C)
+			for H, I in
+				{
+					{ "EARNED", af(D) },
+					{ "PER HOUR", af(D * 3600 / math.max(1, E)) },
+					{ "TIME", ag(E) },
+				}
+			do
+				p(808, B + 18 + H * 24, I[1], 4)
+				p(948, B + 18 + H * 24, I[2], if H == 1 then 5 else 3)
+			end
+			if e then
+				local H = {}
+				for I, J in { "GATHER", "CONVERT", "OTHER" } do
+					local K = F[I] / math.max(1, E)
+					H[I] = K
+					local L = B + 129 + 26 * (I - 1)
+					p(904, L, J, 4 + I, 1)
+					p(977, L, ag(F[I]), 3, 1)
+					p(1050, L, math.round(K * 100) .. "%", 4, 1)
+				end
+				y(849, B + 161, 39, 0, H, { 5, 6, 7 })
+			end
+			if d then
+				local H = if e then B + 218 else B + 120
+				local I = B + 284 - H
+				o(814, H, 266, I, 0)
+				local J = math.max(60, g.t - G[1].t)
+				u(G, "g", 814, H, 266, I, J, math.max(1, g.g - G[1].g), 8, G[1].g, 12)
+				z(814, B + 295, 266, J)
+			end
+		end
+		local B = table.clone(ai)
+		table.insert(B, g)
+		A(54, "LAST HOUR", j, i, w, ah)
+		A(if d then 384 else 302, "SESSION", g.g, g.t, aj, B)
+		if not d then
+			s(16, 423, 762, 115, "SESSION GAIN / 12H")
+			p(32, 462, "+" .. af(g.g - B[1].g) .. " / " .. ag(g.t - B[1].t), 4, 1)
+			u(
+				B,
+				"g",
+				32,
+				479,
+				730,
+				43,
+				math.max(120, g.t - B[1].t),
+				math.max(1, g.g - B[1].g),
+				8,
+				B[1].g,
+				12
+			)
+		else
+			local C = 714
+			s(792, C, 312, m, "BUFFS   /   NOW")
+			p(810, C + 43, "EFFECT", 4, 1)
+			p(960, C + 43, "STACK", 4, 1)
+			p(1026, C + 43, "LEFT", 4, 1)
+			local D = 0
+			for E, F in ac do
+				if E == 22 and not f.balloon then
+					continue
+				end
+				local G = g.values[E]
+				if G and G > 0 then
+					local H = C + 64 + D * 18
+					p(810, H, F, ad[E] or 3, 1)
+					p(
+						960,
+						H,
+						if E == 23 and g.expiry[E]
+							then string.format("X%.2f", 1 + 5 * math.clamp((g.expiry[E] - g.t) / 9000, 0, 1))
+							elseif E == 24 then "-"
+							else "X" .. G,
+						3,
+						1
+					)
+					p(1026, H, if g.expiry[E] then ag(math.max(0, g.expiry[E] - g.t)) else "--", 4, 1)
+					D += 1
+				end
+			end
+			if D == 0 then
+				p(810, C + 68, "NO ACTIVE EFFECTS", 4, 1)
+			end
+			C += m + 12
+			if f.nectars then
+				s(792, C, 312, 124, "NECTARS   /   24H")
+				for E, F in { "COM", "MOT", "SAT", "REF", "INV" } do
+					local G = 830 + (E - 1) * 59
+					local H = math.clamp(f.nectars[E] / 24, 0, 1)
+					local I = ({ 8, 10, 3, 5, 9 })[E]
+					y(G, C + 64, 24, 19, { H }, { I })
+					p(G, C + 59, math.round(H * 100) .. "%", 3, 1, true)
+					p(G, C + 97, F, I, 1, true)
+				end
+				C += 136
+			end
+			if f.planters then
+				s(792, C, 312, 160, "PLANTERS")
+				for E, F in f.planters do
+					local G = C + 41 + (E - 1) * 38
+					p(808, G, F.name, 3, 1)
+					p(808, G + 15, F.field, 4, 1)
+					p(1036, G, F.percent .. "%", 5, 1)
+					o(1000, G + 18, 86, 4, 2)
+					o(1000, G + 18, 0.86 * F.percent, 4, 5)
+				end
+				C += 172
+			end
+			s(792, C, 312, 118, "STATS   /   WINDOW")
+			local E = ae(ah, 1).known
+			p(808, C + 41, "SAMPLES", 4, 1)
+			p(1010, C + 41, tostring(#ah), 3, 1)
+			p(808, C + 63, "OBSERVED", 4, 1)
+			p(1010, C + 63, ag(E), 3, 1)
+			p(808, C + 85, "NO SAMPLE", 4, 1)
+			p(1010, C + 85, ag(math.max(0, i - E)), 6, 1)
+		end
+		return q()
 	end
-	return { sample = ai, render = aj }
+	return {
+		sample = ak,
+		metrics = function(c)
+			return ae(ah, c)
+		end,
+		render = b,
+	}
 end
 end a.cl=function()local ab=a.cache.cl if not ab then ab={c=aa()}a.cache.cl=ab end return ab.c end end do local function aa()
 local function ab(ac)
@@ -50771,47 +51009,107 @@ local d = a.cl()
 local e = a.H()
 local f = d(ah, a.b5()
 .FormatTime)
-local function g()
-	local h = ad.LocalPlayer.CoreStats
-	local i = 3
-	if ac.autofarm and not e() then
-		if af.Task2 and af.Task2.Name == "convert" then
-			i = 2
-		elseif af.Root and af.FieldName and ak.Find(af.Root.Position) == af.FieldName then
-			i = 1
+local g = require(ad.ReplicatedStorage.Gui.TileDisplay.BuffTile)
+local function h(i)
+	local j = g.GetBuffTile(i)
+	if not j and i == "Bear Morph" then
+		for k, l in { "Brown", "Black", "Polar", "Panda", "Gummy", "Mother", "Science" } do
+			j = g.GetBuffTile(l .. " Bear Morph")
+			if j then
+				break
+			end
+		end
+	elseif not j and i == "Guiding Star Aura" then
+		j = g.GetBuffTile"Guiding Star Aura+"	end
+	if not j then
+		return nil
+	end
+	local k
+	if j.TimerStart and j.TimerDur and j.TimerDur > 0 then
+		k = j.TimerStart + j.TimerDur - workspace:GetServerTimeNow()
+		if k <= 0 then
+			return nil
 		end
 	end
-	f.sample(af.ReportElapsed or 0, af.ReportGain or 0, h.Pollen.Value / math.max(1, h.Capacity.Value), i, ae.GetBuffInfo)
+	return true, j.Combo, k
 end
-local h = a.cm()
-local i = h(ae.QuestData)
-local j = ae.Events:FindFirstChild"ServerQuestEvent"if j and j:IsA"RemoteEvent"then
+local function i()
+	local j = { balloon = ac.webhook_balloon }
+	if ac.webhook_chart_buffs and ac.webhook_nectars then
+		local k = {}
+		for l, m in { "Comforting", "Motivating", "Satisfying", "Refreshing", "Invigorating" } do
+			k[l] = ai(m)
+		end
+		j.nectars = k
+	end
+	if ac.webhook_chart_buffs and ac.webhook_planters then
+		local k = {}
+		for l, m in ae.GetPlanters() do
+			local n = ae.PlanterTypes[m.Type]
+			table.insert(
+				k,
+				{
+					name = n and n.DisplayName or m.Type,
+					field = ak.Find(m.Pos) or "?",
+					percent = math.floor(m.GrowthPercent * 100),
+				}
+			)
+			if #k == 3 then
+				break
+			end
+		end
+		j.planters = k
+	end
+	return j
+end
+local function j()
+	local k = ad.LocalPlayer.CoreStats
+	local l = 3
+	if ac.autofarm and not e() then
+		if af.Task2 and af.Task2.Name == "convert" then
+			l = 2
+		elseif af.Root and af.FieldName and ak.Find(af.Root.Position) == af.FieldName then
+			l = 1
+		end
+	end
+	f.sample(
+		af.ReportElapsed or 0,
+		af.ReportGain or 0,
+		k.Pollen.Value / math.max(1, k.Capacity.Value),
+		l,
+		h
+	)
+end
+local k = a.cm()
+local l = k(ae.QuestData)
+local m = ae.Events:FindFirstChild"ServerQuestEvent"
+if m and m:IsA"RemoteEvent"then
 a.e()
 .Add(
 		"discordQuestCounts",
-		j.OnClientEvent:Connect(function(k, l)
-			if k == "Complete" then
-				i.finish(l)
+		m.OnClientEvent:Connect(function(n, o)
+			if n == "Complete" then
+				l.finish(o)
 			end
 		end)
 	)
 end
-local function k()
-	local l = ae.Cache()
-	if not l then
+local function n()
+	local o = ae.Cache()
+	if not o then
 		return
 	end
-	local m, n = pcall(function()
-		local m = require(ad.ReplicatedStorage.Beequips)
-		return m.GetFilesForPlayerStats(l)
+	local p, q = pcall(function()
+		local p = require(ad.ReplicatedStorage.Beequips)
+		return p.GetFilesForPlayerStats(o)
 	end)
-	i.sample(l, if m then n else nil)
+	l.sample(o, if p then q else nil)
 end
-k()
-local function l()
-	k()
+n()
+local function o()
+	n()
 	return b(ac, ae.Cache(), c, {
-		counts = i.snapshot(),
+		counts = l.snapshot(),
 		gain = af.ReportGain or 0,
 		elapsed = af.ReportElapsed or 0,
 		number = ah,
@@ -50820,98 +51118,104 @@ nectar = ai,
 		planters = ae.GetPlanters,
 		types = ae.EggTypes,
 		status = af.WebhookStatus,
-		describe = function(m)
-			local n = ak.Find(m.Pos) or "?"
-			local o = ae.PlanterTypes[m.Type]
-			return o and o.DisplayName or m.Type, n, aj.GetNectar(n)
+		describe = function(p)
+			local q = ak.Find(p.Pos) or "?"
+			local r = ae.PlanterTypes[p.Type]
+			return r and r.DisplayName or p.Type, q, aj.GetNectar(q)
 		end,
 		blessing = function()
-local m, n =ae.GetBuffInfo"Balloon Blessing"			return n
+local p, q =ae.GetBuffInfo"Balloon Blessing"			return q
 		end,
-		offer = function(m)
-			local n = require(ad.ReplicatedStorage.ShopTools.CyclingShopTools)
-			return n.GetBundleInfo(m)
+		offer = function(p)
+			local q = require(ad.ReplicatedStorage.ShopTools.CyclingShopTools)
+			return q.GetBundleInfo(p)
 		end,
 	}, false)
 end
-local function m(n, o)
-	local p = a.bV()(if n then ac.webhook_graph_url else ac.webhook_url)
-	local q, r = pcall(function()
-		if not p then
-			return if n then "Check Graph Settings URL" else "Check Webhook URL"
+local function p(q, r)
+	local s = a.bV()(if q then ac.webhook_graph_url else ac.webhook_url)
+	local t, u = pcall(function()
+		if not s then
+			return if q then "Check Graph Settings URL" else "Check Webhook URL"
 		end
-		local q, r
-		if n then
+		local t, u
+		if q then
 			if not ac.webhook_session then
 				return "Enable Send Session Honey"
 			end
-			g()
-			local s = f.render(ac.webhook_chart_bag, ac.webhook_chart_buffs, ac.webhook_chart_activity)
-			local t = "Atlas" .. ad.HttpService:GenerateGUID(false)
-			r = "multipart/form-data; boundary=" .. t
-			q = "--"
-				.. t
+			j()
+			local v, w = pcall(i)
+			local x = f.render(
+				ac.webhook_chart_bag,
+				ac.webhook_chart_buffs,
+				ac.webhook_chart_activity,
+				if v then w else nil
+			)
+			local y = "Atlas" .. ad.HttpService:GenerateGUID(false)
+			u = "multipart/form-data; boundary=" .. y
+			t = "--"
+				.. y
 				.. '\r\nContent-Disposition: form-data; name="files[0]"; filename="Atlas.png"\r\nContent-Type: image/png\r\n\r\n'
-				.. s
+				.. x
 				.. "\r\n--"
-				.. t
+				.. y
 				.. "--\r\n"
 		else
-			local s = l()
-			if not s then
+			local v = o()
+			if not v then
 				return "No selected data to send"
 			end
-			q = ad.HttpService:JSONEncode(s)
-			r = "application/json"
+			t = ad.HttpService:JSONEncode(v)
+			u = "application/json"
 		end
-		local s = (request or http_request){
-			Url = p,
+		local v = (request or http_request){
+			Url = s,
 			Method = "POST",
-			Headers = { ["Content-Type"] = r },
-			Body = q,
+			Headers = { ["Content-Type"] = u },
+			Body = t,
 		}
-if s.StatusCode >= 200 and s.StatusCode < 300 then
+if v.StatusCode >= 200 and v.StatusCode < 300 then
 			return "Sent"
 		end
-		return "HTTP " .. tostring(s.StatusCode)
+		return "HTTP " .. tostring(v.StatusCode)
 	end)
-	if (o or (n and (not q or r ~= "Sent"))) and af.Notify then
-		af.Notify("Discord", q and r or "Request failed")
+	if (r or (q and (not t or u ~= "Sent"))) and af.Notify then
+		af.Notify("Discord", t and u or "Request failed")
 	end
 end
 ab.OnChange("webhook_test", function()
-	task.spawn(m, false, true)
+	task.spawn(p, false, true)
 end)
 ab.OnChange("webhook_graph_test", function()
-	task.spawn(m, true, true)
+	task.spawn(p, true, true)
 end)
 ag.Add("discord_reports", function()
-	local n = os.clock()
+	local q = os.clock()
 	while true do
-		k()
-		local o = os.clock()
-		if o - n >= 60 * math.clamp(tonumber(ac.webhook_interval) or 3, 1, 60) then
-			n = o
+		n()
+		local r = os.clock()
+		if r - q >= 60 * math.clamp(tonumber(ac.webhook_interval) or 3, 1, 60) then
+			q = r
 			if ac.webhook then
-				m(false, false)
+				p(false, false)
 			end
 		end
 		task.wait(2)
 	end
 end)
 ag.Add("atlas_chart", function()
-	local n = os.clock()
+	local q = os.clock()
 	while true do
-		pcall(g)
+		pcall(j)
 		if ac.webhook and ac.webhook_graph and ac.webhook_session then
-			if os.clock() - n >= 60 * math.clamp(tonumber(ac.webhook_chart_interval) or 60, 1, 120) then
-				n = os.clock()
-				task.spawn(m, true, false)
+			if os.clock() - q >= 60 * math.clamp(tonumber(ac.webhook_chart_interval) or 60, 1, 120) then
+				q = os.clock()
+				task.spawn(p, true, false)
 			end
 		else
-			n = os.clock()
+			q = os.clock()
 		end
-		task.wait(5)
+		task.wait(if ac.webhook_chart_buffs then 1 else 5)
 	end
 end)
 return nil

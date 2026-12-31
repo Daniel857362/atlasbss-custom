@@ -1,5 +1,62 @@
 local canvas = require("@s/integrations/chart_png")
-local names = { "Focus", "Haste", "Melody", "Baby Love", "Blue Boost", "Red Boost", "Precision", "Inspire" }
+local names = {
+	"Blue Boost",
+	"Red Boost",
+	"White Boost",
+	"Haste",
+	"Focus",
+	"Bomb Combo",
+	"Balloon Aura",
+	"Inspire",
+	"Reindeer Guidance",
+	"Honey Mark",
+	"Pollen Mark",
+	"Festive Mark",
+	"Pop Star Aura",
+	"Melody",
+	"Bear Morph",
+	"Baby Love",
+	"Gummy Star Aura",
+	"Guiding Star Aura",
+	"Scorching Star Aura",
+	"Precision",
+	"Wealth Clock",
+	"Balloon Blessing",
+	"Bubble Bloat",
+	"Tide Blessing",
+	"Puppy Love",
+}
+local colors = { 8, 9, 3, 3, 5, 7, 8, 6, 9, 6, 5, 9, 8, 3, 6, 10, 10, 6, 9, 9 }
+local function analyze(rows, i)
+	local active, area, peak, known = 0, 0, 0, 0
+	local runs = {}
+	for j, r in rows do
+		local v = r.values[i]
+		if v then
+			peak = math.max(v, peak)
+		end
+		local nextRow = rows[j + 1]
+		if not nextRow or not v or nextRow.dt > 2.5 then
+			continue
+		end
+		local dt = nextRow.dt
+		known += dt
+		if v > 0 then
+			local stop = math.min(nextRow.t, r.expiry[i] or nextRow.t)
+			local secs = math.max(0, stop - r.t)
+			active += secs
+			area += secs * v
+			local tail = runs[#runs]
+			if tail and tail.to == r.t and tail.v == v then
+				tail.to = stop
+			elseif secs > 0 then
+				table.insert(runs, { from = r.t, to = stop, v = v })
+			end
+		end
+	end
+	return { active = active, known = known, mean = area / math.max(0.001, known), peak = peak, runs = runs }
+end
+
 return function(number, time)
 	local rows, history = {}, {}
 	local totals = { 0, 0, 0 }
@@ -17,10 +74,15 @@ return function(number, time)
 			mode = 3
 		end
 		totals[mode] += dt
-		local r = { t = t, g = gain, b = bag, m = mode, dt = dt, values = {} }
+		local r = { t = t, g = gain, b = bag, m = mode, dt = dt, values = {}, expiry = {} }
 		for i, name in names do
-			local ok, start, count = pcall(buff, name)
-			r.values[i] = if ok and start then tonumber(count) or 1 else 0
+			local ok, start, count, remaining = pcall(buff, name)
+			if ok then
+				r.values[i] = if start then math.max(1, tonumber(count) or 1) else 0
+				if remaining then
+					r.expiry[i] = t + remaining
+				end
+			end
 		end
 		table.insert(rows, r)
 		while #rows > 1 and rows[2].t <= t - 3600 do
@@ -33,7 +95,8 @@ return function(number, time)
 			table.remove(history, 1)
 		end
 	end
-	local function render(bag, buffs, activity)
+	local function render(bag, buffs, activity, extra)
+		extra = extra or {}
 		local last = rows[#rows]
 		if not last then
 			return
@@ -42,7 +105,19 @@ return function(number, time)
 		local span = last.t - first.t
 		local gain = last.g - first.g
 		local period = math.max(60, span)
-		local height = if buffs then 822 else 560
+		local activeCount = 0
+		for i, v in last.values do
+			if v > 0 and (i ~= 22 or extra.balloon) then
+				activeCount += 1
+			end
+		end
+		local liveHeight = math.max(257, 72 + activeCount * 18)
+		local height = if buffs
+			then math.max(
+				1494,
+				714 + liveHeight + 12 + (if extra.nectars then 136 else 0) + (if extra.planters then 172 else 0) + 134
+			)
+			else 560
 		local box, text, png, line = canvas(1120, height, {
 			0x141418,
 			0x242429,
@@ -97,7 +172,7 @@ return function(number, time)
 				local c = if key == "b" and val >= 0.9 then 9 elseif key == "b" and val >= 0.7 then 6 else color
 				if px then
 					local shade = fill
-					if key == "rate" and activity then
+					if (key == "rate" or points == rows and key == "g") and activity then
 						c = 4 + r.m
 						shade = ({ 11, 13, 14 })[r.m]
 					end
@@ -147,69 +222,232 @@ return function(number, time)
 			text(55, 374, "0%", 4)
 			series(rows, "b", 105, 316, 648, 70, period, 1, 5, 0, 11)
 		end
+		local function radial(cx, cy, r, hole, fractions, inks)
+			for j = -r * 2, r * 2 do
+				for i = -r * 2, r * 2 do
+					local d = i * i + j * j
+					if d <= 4 * r * r and d >= 4 * hole * hole then
+						local angle = (math.atan2(i, -j) / (2 * math.pi)) % 1
+						local col = 2
+						for k, f in fractions do
+							angle -= f
+							if angle < 0 then
+								col = inks[k]
+								break
+							end
+						end
+						box(cx + i / 2, cy + j / 2, 0.5, 0.5, col)
+					end
+				end
+			end
+		end
+		local function ticks(x, y, w, duration)
+			for k = 0, 6 do
+				local offset = duration * (6 - k) / 6
+				text(
+					x + w * k / 6,
+					y,
+					if k == 6
+						then "NOW"
+						elseif duration >= 7200 then string.format("-%.1fH", offset / 3600)
+						elseif duration >= 360 then "-" .. math.round(offset / 60) .. "M"
+						else "-" .. math.round(offset) .. "S",
+					4,
+					1,
+					true
+				)
+			end
+		end
 		if buffs then
 			local y = if bag then 423 else 276
-			panel(16, y, 762, 383, "BUFF UPTIME   /   ACTIVE TIME AND STACKS")
-			for i, name in names do
-				local on, max = 0, 1
-				for j, r in rows do
-					r.stack = r.values[i]
-					if j > 1 and r.stack > 0 and r.dt <= 15 then
-						on += r.dt
-					end
-					max = math.max(max, r.stack)
-				end
-				local yy = y + 44 + (i - 1) * 42
-				box(205, yy, 548, 35, 0)
-				text(32, yy + 1, name, 3)
-				text(32, yy + 21, math.round(on * 100 / math.max(1, span)) .. "%   MAX X" .. max, 4, 1)
-				series(rows, "stack", 205, yy + 2, 547, 29, period, max, ({ 8, 3, 10, 6, 8, 9, 5, 6 })[i], 0, nil)
+			panel(16, y, 762, 1054, "BUFF UPTIME   /   ACTIVE TIME AND STACKS")
+			local top = y + 65
+			text(30, y + 39, "TIME / UPTIME / STACKS", 4, 1)
+			ticks(230, y + 39, 520, period)
+			local function pos(t)
+				return 230 + 520 * math.clamp(1 - (last.t - t) / period, 0, 1)
 			end
+			for i = 1, 20 do
+				local stack = i <= 9 or i == 20
+				local h = if stack then 60 else 29
+				local c = colors[i]
+				local a = analyze(rows, i)
+				local scale = math.max(a.peak, if i == 8 then 5 else 10)
+				local base = top + h - 3
+				box(230, top, 520, h, 0)
+				for k = 0, 6 do
+					box(230 + 520 * k / 6, top, 0.5, h, 2)
+				end
+				if stack then
+					box(230, top + h / 2, 520, 0.5, 2)
+				end
+				for j, row in rows do
+					if j > 1 and (row.dt > 2.5 or not rows[j - 1].values[i]) then
+						local x = pos(rows[j - 1].t)
+						box(x, top, math.max(0.5, pos(row.t) - x), h, 2)
+					end
+				end
+				local prev, oldY
+				for _, run in a.runs do
+					local x, u = pos(run.from), pos(run.to)
+					if stack then
+						local v = base - (h - 6) * run.v / scale
+						box(x, v, u - x, base - v, if c == 8 then 12 elseif c == 5 then 11 elseif c == 6 then 13 else 2)
+						if prev and prev < x then
+							line(prev, oldY, prev, base, c, 1)
+						end
+						if run.from > first.t then
+							line(x, if prev == x then oldY else base, x, v, c, 1)
+						end
+						line(x, v, u, v, c, 1)
+						prev, oldY = u, v
+					else
+						box(x, top + 3, math.max(0.5, u - x), h - 6, c)
+					end
+				end
+				if prev and prev < 750 then
+					line(prev, oldY, prev, base, c, 1)
+				end
+				local percent = if a.known > 0 then string.format("%.1f%%", 100 * a.active / a.known) else "--"
+				if stack then
+					text(30, top + 2, names[i], c)
+					text(30, top + 23, time(math.round(a.active)) .. "   /   " .. percent, 3, 1)
+					text(30, top + 40, string.format("AVG X%.3f   MAX X%d", a.mean, a.peak), 4, 1)
+				else
+					text(30, top + 1, names[i], c, 1)
+					text(30, top + 15, time(math.round(a.active)) .. "   /   " .. percent, 3, 1)
+				end
+				top += h + 3
+			end
+			ticks(230, top + 3, 520, period)
+			text(30, top + 3, "GRAY / NO SAMPLE", 4, 1)
 		end
-		local function summary(y, title, amount, duration, counts)
-			panel(792, y, 312, 236, title)
-			text(808, y + 46, "EARNED", 4)
-			text(928, y + 46, number(amount), 5)
-			text(808, y + 70, "PER HOUR", 4)
-			text(928, y + 70, number(amount * 3600 / math.max(1, duration)), 3)
-			text(808, y + 94, "TIME", 4)
-			text(928, y + 94, time(duration), 3)
+		local function summary(y, title, amount, duration, counts, points)
+			panel(792, y, 312, if buffs then 318 else 236, title)
+			for i, pair in
+				{
+					{ "EARNED", number(amount) },
+					{ "PER HOUR", number(amount * 3600 / math.max(1, duration)) },
+					{ "TIME", time(duration) },
+				}
+			do
+				text(808, y + 18 + i * 24, pair[1], 4)
+				text(948, y + 18 + i * 24, pair[2], if i == 1 then 5 else 3)
+			end
 			if activity then
-				local x = 808
+				local fractions = {}
 				for i, name in { "GATHER", "CONVERT", "OTHER" } do
 					local f = counts[i] / math.max(1, duration)
-					box(x, y + 126, 280 * f, 9, 4 + i)
-					x += 280 * f
-					text(808, y + 148 + 25 * (i - 1), name, 4 + i)
-					text(912, y + 148 + 25 * (i - 1), time(counts[i]), 3)
-					text(1030, y + 148 + 25 * (i - 1), math.round(f * 100) .. "%", 4)
+					fractions[i] = f
+					local yy = y + 129 + 26 * (i - 1)
+					text(904, yy, name, 4 + i, 1)
+					text(977, yy, time(counts[i]), 3, 1)
+					text(1050, yy, math.round(f * 100) .. "%", 4, 1)
 				end
+				radial(849, y + 161, 39, 0, fractions, { 5, 6, 7 })
+			end
+			if buffs then
+				local sy = if activity then y + 218 else y + 120
+				local sh = y + 284 - sy
+				box(814, sy, 266, sh, 0)
+				local dur = math.max(60, last.t - points[1].t)
+				series(points, "g", 814, sy, 266, sh, dur, math.max(1, last.g - points[1].g), 8, points[1].g, 12)
+				ticks(814, y + 295, 266, dur)
 			end
 		end
-		summary(54, "LAST HOUR", gain, span, times)
-		summary(302, "SESSION", last.g, last.t, totals)
-		local yy = if buffs then 550 else 423
-		local xx = if buffs then 792 else 16
-		local w = if buffs then 312 else 762
-		local h = if buffs then 256 else 115
-		panel(xx, yy, w, h, "SESSION GAIN / 12H")
 		local points = table.clone(history)
 		table.insert(points, last)
-		text(xx + 16, yy + 39, "+" .. number(last.g - points[1].g) .. " / " .. time(last.t - points[1].t), 4, 1)
-		series(
-			points,
-			"g",
-			xx + 16,
-			yy + 56,
-			w - 32,
-			h - 72,
-			math.max(120, last.t - points[1].t),
-			math.max(1, last.g - points[1].g),
-			8,
-			points[1].g,
-			12
-		)
+		summary(54, "LAST HOUR", gain, span, times, rows)
+		summary(if buffs then 384 else 302, "SESSION", last.g, last.t, totals, points)
+		if not buffs then
+			panel(16, 423, 762, 115, "SESSION GAIN / 12H")
+			text(32, 462, "+" .. number(last.g - points[1].g) .. " / " .. time(last.t - points[1].t), 4, 1)
+			series(
+				points,
+				"g",
+				32,
+				479,
+				730,
+				43,
+				math.max(120, last.t - points[1].t),
+				math.max(1, last.g - points[1].g),
+				8,
+				points[1].g,
+				12
+			)
+		else
+			local y = 714
+			panel(792, y, 312, liveHeight, "BUFFS   /   NOW")
+			text(810, y + 43, "EFFECT", 4, 1)
+			text(960, y + 43, "STACK", 4, 1)
+			text(1026, y + 43, "LEFT", 4, 1)
+			local n = 0
+			for i, name in names do
+				if i == 22 and not extra.balloon then
+					continue
+				end
+				local v = last.values[i]
+				if v and v > 0 then
+					local yy = y + 64 + n * 18
+					text(810, yy, name, colors[i] or 3, 1)
+					text(
+						960,
+						yy,
+						if i == 23 and last.expiry[i]
+							then string.format("X%.2f", 1 + 5 * math.clamp((last.expiry[i] - last.t) / 9000, 0, 1))
+							elseif i == 24 then "-"
+							else "X" .. v,
+						3,
+						1
+					)
+					text(1026, yy, if last.expiry[i] then time(math.max(0, last.expiry[i] - last.t)) else "--", 4, 1)
+					n += 1
+				end
+			end
+			if n == 0 then
+				text(810, y + 68, "NO ACTIVE EFFECTS", 4, 1)
+			end
+			y += liveHeight + 12
+			if extra.nectars then
+				panel(792, y, 312, 124, "NECTARS   /   24H")
+				for i, key in { "COM", "MOT", "SAT", "REF", "INV" } do
+					local x = 830 + (i - 1) * 59
+					local f = math.clamp(extra.nectars[i] / 24, 0, 1)
+					local c = ({ 8, 10, 3, 5, 9 })[i]
+					radial(x, y + 64, 24, 19, { f }, { c })
+					text(x, y + 59, math.round(f * 100) .. "%", 3, 1, true)
+					text(x, y + 97, key, c, 1, true)
+				end
+				y += 136
+			end
+			if extra.planters then
+				panel(792, y, 312, 160, "PLANTERS")
+				for i, p in extra.planters do
+					local yy = y + 41 + (i - 1) * 38
+					text(808, yy, p.name, 3, 1)
+					text(808, yy + 15, p.field, 4, 1)
+					text(1036, yy, p.percent .. "%", 5, 1)
+					box(1000, yy + 18, 86, 4, 2)
+					box(1000, yy + 18, 0.86 * p.percent, 4, 5)
+				end
+				y += 172
+			end
+			panel(792, y, 312, 118, "STATS   /   WINDOW")
+			local coverage = analyze(rows, 1).known
+			text(808, y + 41, "SAMPLES", 4, 1)
+			text(1010, y + 41, tostring(#rows), 3, 1)
+			text(808, y + 63, "OBSERVED", 4, 1)
+			text(1010, y + 63, time(coverage), 3, 1)
+			text(808, y + 85, "NO SAMPLE", 4, 1)
+			text(1010, y + 85, time(math.max(0, span - coverage)), 6, 1)
+		end
 		return png()
 	end
-	return { sample = sample, render = render }
+	return {
+		sample = sample,
+		metrics = function(i)
+			return analyze(rows, i)
+		end,
+		render = render,
+	}
 end

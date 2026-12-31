@@ -13,6 +13,60 @@ local base = table.clone(R.Cache().Eggs or {})
 local newChart = require("@s/integrations/farm_chart")
 local paused = require("@s/features/manual_pause")
 local chart = newChart(number, require("@s/utils/format").FormatTime)
+local BuffTile = require(Services.ReplicatedStorage.Gui.TileDisplay.BuffTile)
+local function readBuff(name)
+	local tile = BuffTile.GetBuffTile(name)
+	if not tile and name == "Bear Morph" then
+		for _, bear in { "Brown", "Black", "Polar", "Panda", "Gummy", "Mother", "Science" } do
+			tile = BuffTile.GetBuffTile(bear .. " Bear Morph")
+			if tile then
+				break
+			end
+		end
+	elseif not tile and name == "Guiding Star Aura" then
+		tile = BuffTile.GetBuffTile("Guiding Star Aura+")
+	end
+	if not tile then
+		return nil
+	end
+	local remaining
+	if tile.TimerStart and tile.TimerDur and tile.TimerDur > 0 then
+		remaining = tile.TimerStart + tile.TimerDur - workspace:GetServerTimeNow()
+		if remaining <= 0 then
+			return nil
+		end
+	end
+	return true, tile.Combo, remaining
+end
+local function details()
+	local info = { balloon = S.webhook_balloon }
+	if S.webhook_chart_buffs and S.webhook_nectars then
+		local values = {}
+		for i, key in { "Comforting", "Motivating", "Satisfying", "Refreshing", "Invigorating" } do
+			values[i] = nectar(key)
+		end
+		info.nectars = values
+	end
+	if S.webhook_chart_buffs and S.webhook_planters then
+		local list = {}
+		for _, p in R.GetPlanters() do
+			local typ = R.PlanterTypes[p.Type]
+			table.insert(
+				list,
+				{
+					name = typ and typ.DisplayName or p.Type,
+					field = Field.Find(p.Pos) or "?",
+					percent = math.floor(p.GrowthPercent * 100),
+				}
+			)
+			if #list == 3 then
+				break
+			end
+		end
+		info.planters = list
+	end
+	return info
+end
 local function capture()
 	local stats = Services.LocalPlayer.CoreStats
 	local mode = 3
@@ -23,7 +77,13 @@ local function capture()
 			mode = 1
 		end
 	end
-	chart.sample(State.ReportElapsed or 0, State.ReportGain or 0, stats.Pollen.Value / math.max(1, stats.Capacity.Value), mode, R.GetBuffInfo)
+	chart.sample(
+		State.ReportElapsed or 0,
+		State.ReportGain or 0,
+		stats.Pollen.Value / math.max(1, stats.Capacity.Value),
+		mode,
+		readBuff
+	)
 end
 local newSession = require("@s/integrations/session_counts")
 local session = newSession(R.QuestData)
@@ -89,7 +149,13 @@ local function send(graph, test)
 				return "Enable Send Session Honey"
 			end
 			capture()
-			local image = chart.render(S.webhook_chart_bag, S.webhook_chart_buffs, S.webhook_chart_activity)
+			local okDetails, info = pcall(details)
+			local image = chart.render(
+				S.webhook_chart_bag,
+				S.webhook_chart_buffs,
+				S.webhook_chart_activity,
+				if okDetails then info else nil
+			)
 			local boundary = "Atlas" .. Services.HttpService:GenerateGUID(false)
 			mime = "multipart/form-data; boundary=" .. boundary
 			body = "--"
@@ -154,7 +220,7 @@ Tasks.Add("atlas_chart", function()
 		else
 			last = os.clock()
 		end
-		task.wait(5)
+		task.wait(if S.webhook_chart_buffs then 1 else 5)
 	end
 end)
 return nil
