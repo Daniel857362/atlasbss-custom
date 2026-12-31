@@ -24,7 +24,8 @@ for t = 5, 3600, 5 do
 	step(t)
 end
 local image = chart.render(true, true, true)
-assert(#image > 900000)
+local width, height = string.unpack(">I4I4", image, 17)
+assert(width == 2240 and height == 1644 and #image < 4000000)
 fs.writeFile("dist/preview.png", image)
 step(0)
 assert(chart.render(true, false, false))

@@ -43,7 +43,7 @@ return function(number, time)
 		local gain = last.g - first.g
 		local period = math.max(60, span)
 		local height = if buffs then 822 else 560
-		local box, text, png = canvas(1120, height, {
+		local box, text, png, line = canvas(1120, height, {
 			0x141418,
 			0x242429,
 			0x34343c,
@@ -57,12 +57,14 @@ return function(number, time)
 			0xc4a2ff,
 			0x385c40,
 			0x28455d,
+			0x86692e,
+			0x45505e,
 		})
 		text(24, 18, "ATLAS / FARM REPORT", 3, 3)
 		text(810, 22, "WINDOW " .. time(span), 4)
 		local function panel(x, y, w, h, title)
 			box(x, y, w, h, 1)
-			text(x + 16, y + 14, title, 3)
+			text(x + w / 2, y + 12, title, 3, 2, true)
 		end
 		local function axis(y, h)
 			for j = 0, 4 do
@@ -72,37 +74,45 @@ return function(number, time)
 				local x = 105 + 108 * j
 				box(x, y, 1, h, 2)
 				text(
-					x - 14,
+					x,
 					y + h + 9,
 					if j == 6
 						then "NOW"
 						elseif period >= 360 then "-" .. math.round(period * (6 - j) / 360) .. "M"
 						else "-" .. math.round(period * (6 - j) / 6) .. "S",
 					4,
-					1
+					1,
+					true
 				)
 			end
 		end
 		local function series(points, key, x, y, w, h, limit, scale, color, base, fill)
 			local endT = last.t
 			local px, py
+			local strokes = {}
 			for _, r in points do
-				local xx = x + math.round(w * math.clamp(1 - (endT - r.t) / limit, 0, 1))
+				local xx = x + w * math.clamp(1 - (endT - r.t) / limit, 0, 1)
 				local val = math.clamp((r[key] - base) / scale, 0, 1)
-				local yy = y + h - math.round(h * val)
+				local yy = y + h - h * val
 				local c = if key == "b" and val >= 0.9 then 9 elseif key == "b" and val >= 0.7 then 6 else color
 				if px then
-					local prevY = py
-					for a = math.min(px + 1, xx), xx do
-						local b = if px == xx then yy else math.round(py + (yy - py) * (a - px) / math.max(1, xx - px))
-						if fill then
-							box(a, b, 1, y + h - b, fill)
-						end
-						box(a, math.min(prevY, b), 1, math.abs(prevY - b) + 2, c)
-						prevY = b
+					local shade = fill
+					if key == "rate" and activity then
+						c = 4 + r.m
+						shade = ({ 11, 13, 14 })[r.m]
 					end
+					if shade and xx > px then
+						for a = math.ceil(px * 2), math.ceil(xx * 2) - 1 do
+							local top = py + (yy - py) * (a / 2 - px) / (xx - px)
+							box(a / 2, top, 0.5, y + h - top, shade)
+						end
+					end
+					table.insert(strokes, { px, py, xx, yy, c })
 				end
 				px, py = xx, yy
+			end
+			for _, seg in strokes do
+				line(seg[1], seg[2], seg[3], seg[4], seg[5], if key == "stack" then 1 else 1.5)
 			end
 		end
 		local peak = 0
@@ -121,7 +131,9 @@ return function(number, time)
 		end
 		panel(16, 54, 762, 210, "HONEY/SEC   /   60S ROLLING AVG")
 		axis(100, 132)
-		text(29, 98, number(peak), 4, 1)
+		for j = 0, 3 do
+			text(29, 95 + j * 33, number(peak * (4 - j) / 4), 4, 1)
+		end
 		text(29, 226, "0", 4, 1)
 		series(rows, "rate", 105, 100, 648, 132, period, math.max(1, peak), 5, 0, 11)
 		if span < 5 then
@@ -131,6 +143,7 @@ return function(number, time)
 			panel(16, 276, 762, 135, "BACKPACK")
 			axis(316, 70)
 			text(34, 316, "100%", 4)
+			text(44, 345, "50%", 4)
 			text(55, 374, "0%", 4)
 			series(rows, "b", 105, 316, 648, 70, period, 1, 5, 0, 11)
 		end

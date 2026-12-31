@@ -35,3 +35,5 @@ With Auto Farm running, enable Auto Boosters in Toys / Field Boosts to follow th
 Selected machines are tried first. Require Field Booster gates consumables on a machine activation recorded in the last 15 minutes. Set Dice Limit and Glitter Limit explicitly (both default to zero). Caps count attempts per script run and are shared across toggles. Item order is Glitter, Field Dice, Smooth Dice, Loaded Dice. Loaded Dice and Glitter require standing on the target field. Min Time Left To Roll Dice is in seconds and applies when an allowed boost is already active. Random rolls can land on excluded fields. If an item use is not confirmed within 12 seconds, further consumable attempts pause until Auto Boosters is toggled.
 
 Farm Guiding Star in Farming follows stars over allowed accessible fields until they disappear. Tested with simulated events only.
+
+Full Graph reports render at 2240 x 1644 with anti-aliased strokes. Label masks derived from Lato Bold are distributed under the SIL Open Font License (see Lato-OFL.txt).
