@@ -49,6 +49,7 @@ export type TaskCancelKey = "Cancelled" | "Cancelled2"
 export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
 	Avoid: AvoidMap?,
+	BossGuard: { body: BasePart, r: number, snail: boolean, center: Vector3, size: Vector3 }?,
 	Origin: Vector3?,
 	Range: number?,
 

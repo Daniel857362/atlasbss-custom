@@ -36,7 +36,28 @@ local d = {
 	Stickers = { Book = { 1 } },
 	Beequips = { Case = { 1 } },
 }
+local newSession = luau.load(fs.readFile("src/integrations/session_counts.luau"))()
+local session = newSession({ Q = { NPC = "Brown Bear" }, P = { NPC = "Polar Bear" } })
+local data = { Stickers = { Book = { { 123, 456 } }, Inbox = {} } }
+local old = { IDs = { 1, 2, 3, 4 } }
+session.sample(data, { old })
+assert(
+	session.snapshot().quests == "Total: 0"
+		and session.snapshot().stickers == "0"
+		and session.snapshot().beequips == "0"
+)
+data.Stickers = { Book = {}, Inbox = { { 123, 456 }, { 123, 457 } } }
+session.sample(data, { old, { IDs = { 1, 2, 8, 1 } } })
+session.sample({ Stickers = { Book = {}, Inbox = {} } }, {})
+session.sample(data, { { IDs = { 1, 2, 3, 4 } }, { IDs = { 1, 2, 8, 1 } } })
+session.finish({ "Q", "P" })
+session.finish({ "Q" })
+local counts = session.snapshot()
+assert(counts.quests == "Total: 3\nBrown Bear: 2\nPolar Bear: 1")
+assert(counts.stickers == "1" and counts.beequips == "1")
+print("PASS session counts, repeated quests, transfers and removals")
 local api = {
+	counts = counts,
 	gain = 120,
 	elapsed = 3661,
 	number = tostring,

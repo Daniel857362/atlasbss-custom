@@ -87,8 +87,35 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 	return nil
 end
 
+local Guard = require("@s/features/boss_guard")
+local guardItems = require("@s/listeners/state").Items
+local guardField = require("@s/movement/field")
+local guardTasks = { avoid_snail = true, avoid_mondo = true, token_link = true, prio_token = true, token = true }
 const function run_fallback(): boolean
+	if not running() or Context.Cancelled then
+		return false
+	end
+	local guard = Guard.current(State, guardItems, StateConfig)
+	if guard and not Context.NoField and guardField.Find(State.Root.Position) == State.FieldName then
+		Context.BossGuard = guard
+		Context.Avoid = Context.Avoid or {}
+		local pos = State.Root.Position
+		local goal = Guard.destination(guard, pos)
+		if goal then
+			local delta = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
+			RunService.PreRender:Wait()
+			if running() and not Context.Cancelled and Guard.current(State, guardItems, StateConfig) then
+				State.Humanoid:Move(delta.Unit, false)
+			end
+			return false
+		end
+	else
+		Context.BossGuard = nil
+	end
 	for _, data in Fallback do
+		if Context.BossGuard and not guardTasks[data.Name] then
+			continue
+		end
 		if not running() or Context.Cancelled then
 			return false
 		end

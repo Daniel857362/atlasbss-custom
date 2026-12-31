@@ -43,7 +43,9 @@ Manager.Add("avoid_mondo", function(context)
 	end
 
 	const avoid = AvoidContext(context)
-	avoid[mondo_body] = 40
+	if not context.BossGuard then
+		avoid[mondo_body] = 40
+	end
 
 	context.Range = nil
 	return true

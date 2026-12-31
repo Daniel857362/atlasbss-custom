@@ -45,7 +45,7 @@ const function face()
 		if StateConfig.face_method == "Shift Lock" and (paused() or UserInputService:GetMouseDelta().Magnitude > 1) then
 			mouseUntil = os.clock() + 0.55
 		end
-		if State.Status == "farm" then
+		if State.Status == "farm" and not paused() then
 			State.StopDig = nil
 
 			const locked = UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
@@ -216,8 +216,9 @@ const function face()
 					gyro = Instance.new("BodyGyro")
 					State.Gyro = gyro
 
-					gyro.D = 0
-					gyro.P = 5000
+					gyro.CFrame = root.CFrame
+					gyro.D = 240
+					gyro.P = 3200
 					gyro.Parent = root
 				end
 				assert(gyro)
@@ -229,10 +230,17 @@ const function face()
 
 					State.Humanoid.AutoRotate = false
 					gyro.MaxTorque = Vector3.new(0, math.huge, 0)
-					gyro.CFrame = CFrame.new(start_pos, target)
+					local heading = gyro.CFrame.LookVector
+					local dx = target.X - start_pos.X
+					local dz = target.Z - start_pos.Z
+					if dx * dx + dz * dz > 0.01 then
+						local angle = math.atan2(heading.Z * dx - heading.X * dz, heading.X * dx + heading.Z * dz)
+						gyro.CFrame = CFrame.Angles(0, step(angle, dt), 0) * gyro.CFrame.Rotation
+					end
 				else
 					State.Humanoid.AutoRotate = true
 					gyro.MaxTorque = Vector3.new(0, 0, 0)
+					gyro.CFrame = root.CFrame
 				end
 			elseif (nearest or StateConfig.face_direction) and os.clock() >= shiftlock_cooldown then
 				const direction = if nearest

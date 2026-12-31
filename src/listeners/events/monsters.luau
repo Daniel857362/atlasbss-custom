@@ -66,14 +66,20 @@ const function added(instance: Instance)
 		return
 	end
 
-	const key = boss_keys[name]
+	const key = if name:match("^Stump Snail") then "StumpSnail" else boss_keys[name]
 	if key then
 		const target = instance:WaitForChild("Target", 2)
 		if not target or not target:IsA("ObjectValue") or not instance.Parent or not Listeners.Get("monsters1") then
 			return
 		end
 
-		if target.Value == Player then
+		if key == "StumpSnail" and not target.Value then
+			local deadline = os.clock() + 3
+			while not target.Value and instance.Parent and os.clock() < deadline do
+				task.wait(0.1)
+			end
+		end
+		if instance.Parent and Listeners.Get("monsters1") and target.Value == Player then
 			tracked_bosses[instance] = key
 			set_boss(key, instance)
 		end

@@ -165,6 +165,8 @@ const CLOUD_BOOSTS = {
 	"Cloud Boost+",
 }
 
+local Guard = require("@s/features/boss_guard")
+local guardConfig = require("@s/core/config").State
 const function FarmParticle<K, V>(
 	target: Vector3 | BasePart,
 	range: number,
@@ -191,6 +193,23 @@ const function FarmParticle<K, V>(
 
 		const player_pos = root.Position
 		const pos = if moving then target.Position else target
+		if not Context.NoField and (State.FieldName == "Mountain Top Field" or State.FieldName == "Stump Field") then
+			local g = Guard.current(State, Items, guardConfig)
+			if g and (not Context.BossGuard or Guard.blocked(g, player_pos, pos)) then
+				return false
+			end
+			if
+				g
+				and g.snail
+				and (Vector3.new(player_pos.X, 0, player_pos.Z) - g.center).Magnitude > 9
+				and (Vector3.new(g.body.Position.X, 0, g.body.Position.Z) - g.center).Magnitude > g.r + 2
+			then
+				return false
+			end
+			if Context.BossGuard and not g then
+				return false
+			end
+		end
 
 		const dx = pos.X - player_pos.X
 		const dz = pos.Z - player_pos.Z

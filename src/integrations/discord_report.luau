@@ -56,16 +56,6 @@ local function duration(n)
 	n = math.max(0, math.floor(n))
 	return string.format("%02d:%02d:%02d", n // 3600, n // 60 % 60, n % 60)
 end
-local function count(t)
-	if type(t) ~= "table" then
-		return nil
-	end
-	local n = 0
-	for _ in t do
-		n += 1
-	end
-	return tostring(n)
-end
 local function inventory(data, base, types)
 	local chunks = {}
 	for _, group in groups do
@@ -184,13 +174,13 @@ return function(s, d, base, api, graph)
 			return api.status
 		end)
 		add("quest_done", "Quests completed", true, function()
-			return count(d.Quests.Completed)
+			return api.counts.quests
 		end)
 		add("stickers", "Stickers", true, function()
-			return count(d.Stickers.Book)
+			return api.counts.stickers
 		end)
 		add("beequips", "Beequips", true, function()
-			return count(d.Beequips.Case)
+			return api.counts.beequips
 		end)
 		add("drives", "Digital Bee Drives", false, function()
 			local rows = {}

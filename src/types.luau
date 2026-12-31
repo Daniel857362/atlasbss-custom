@@ -142,11 +142,15 @@ export type StateConfig = {
 	crab: boolean,
 	crab_oil: boolean,
 	mondo: boolean,
+	mondo_guard: boolean,
+	mondo_meters: number,
 	mondo_loot: boolean,
 	mondo_time: number,
 	mondo_prep: boolean,
 	mondo_prep_time: number,
 	snail: boolean,
+	snail_guard: boolean,
+	snail_meters: number,
 	amulet_snail: boolean,
 	amulet_snail_old: boolean,
 	ant: boolean,
@@ -3691,6 +3695,7 @@ export type TaskCancelKey = "Cancelled" | "Cancelled2"
 export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
 	Avoid: AvoidMap?,
+	BossGuard: { body: BasePart, r: number, snail: boolean, center: Vector3, size: Vector3 }?,
 	Origin: Vector3?,
 	Range: number?,
 

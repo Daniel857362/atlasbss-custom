@@ -11,6 +11,31 @@ local Field = require("@s/movement/field")
 local makeReport = require("@s/integrations/discord_report")
 local base = table.clone(R.Cache().Eggs or {})
 local history = { 0 }
+local newSession = require("@s/integrations/session_counts")
+local session = newSession(R.QuestData)
+local event = R.Events:FindFirstChild("ServerQuestEvent")
+if event and event:IsA("RemoteEvent") then
+	require("@s/core/listeners").Add(
+		"discordQuestCounts",
+		event.OnClientEvent:Connect(function(action, names)
+			if action == "Complete" then
+				session.finish(names)
+			end
+		end)
+	)
+end
+local function sampleSession()
+	local data = R.Cache()
+	if not data then
+		return
+	end
+	local ok, files = pcall(function()
+		local beequips = require(Services.ReplicatedStorage.Beequips)
+		return beequips.GetFilesForPlayerStats(data)
+	end)
+	session.sample(data, if ok then files else nil)
+end
+sampleSession()
 local function trend()
 	local lo, hi = math.min(unpack(history)), math.max(unpack(history))
 	local bars = { "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█" }
@@ -21,7 +46,9 @@ local function trend()
 	return row .. " (1 min/sample)"
 end
 local function report(graph)
+	sampleSession()
 	return makeReport(S, R.Cache(), base, {
+		counts = session.snapshot(),
 		gain = State.ReportGain or 0,
 		elapsed = State.ReportElapsed or 0,
 		number = number,
@@ -81,6 +108,7 @@ Tasks.Add("discord_reports", function()
 	local last = os.clock()
 	local sample = os.clock()
 	while true do
+		sampleSession()
 		local now = os.clock()
 		if now - sample >= 60 then
 			sample = now

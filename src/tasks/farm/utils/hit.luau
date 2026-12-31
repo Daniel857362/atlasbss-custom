@@ -1,6 +1,11 @@
 const Types = require("@s/types")
+local Guard = require("@s/features/boss_guard")
+local Context = require("@s/state").Context
 
 return function(items: Types.AvoidMap, start_position: Vector3, end_position: Vector3): boolean
+	if Context.BossGuard and Guard.blocked(Context.BossGuard, start_position, end_position) then
+		return true
+	end
 	const start_x, start_y, start_z = start_position.X, start_position.Y, start_position.Z
 	const dx = end_position.X - start_x
 	const dy = end_position.Y - start_y

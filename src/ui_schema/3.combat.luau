@@ -75,7 +75,12 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 
 	UI.Folder("Vicious Bee", {
 		UI.Switch("Auto Kill Vicious Bee", "vicious", false),
-		UI.Switch("Daily Reward Only", "vicious_daily", false, { Indent = true, Tooltip = "Uses kills recorded by Atlas on this device since midnight UTC" }),
+		UI.Switch(
+			"Daily Reward Only",
+			"vicious_daily",
+			false,
+			{ Indent = true, Tooltip = "Uses kills recorded by Atlas on this device since midnight UTC" }
+		),
 		UI.Switch("Gifted Vicious Only", "vicious_gifted", false, { Indent = true }),
 		UI.Switch("Ignore Daily If Gifted", "vicious_ignore", false, { Indent = true }),
 		UI.Slider("Min Level", "vicious_min", 1, 12, 1),
@@ -108,6 +113,8 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 
 	UI.Folder("Mondo Chick", {
 		UI.Switch("Auto Kill Mondo Chick", "mondo", false),
+		UI.Switch("Keep Distance Below 30% HP", "mondo_guard", false),
+		UI.Slider("Distance (meters)", "mondo_meters", 1, 20, 10, { Indent = true, ShowIf = { Id = "mondo_guard" } }),
 		UI.Switch("Collect Mondo Chick Loot", "mondo_loot", false),
 		UI.Slider("Time To Kill Mondo Chick At (minutes)", "mondo_time", 1, 15, 15),
 		UI.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false),
@@ -116,6 +123,8 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 
 	UI.Folder("Stump Snail", {
 		UI.Switch("Train Stump Snail", "snail", false),
+		UI.Switch("Keep Distance Below 30% HP", "snail_guard", false),
+		UI.Slider("Distance (meters)", "snail_meters", 1, 20, 10, { Indent = true, ShowIf = { Id = "snail_guard" } }),
 		UI.Switch("Auto Shell Amulet", "amulet_snail", false),
 		UI.Switch("Auto Keep Old", "amulet_snail_old", false),
 		UI.Button("Configure Amulet", "amulet_snail_open"),

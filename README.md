@@ -21,3 +21,9 @@ Keyboard pause is enabled by default. Farm tasks resume 2.5 seconds after releas
 Only checked report fields are sent. Honey Per Hour, Session Honey and Uptime are separately opt-in. The graph requires Session Honey. Items show changes since startup for tracked categories. Shop rows and nectar timers appear when data is available. Empty reports are skipped. The external websocket image relay is disabled.
 
 Under Farming enable Farm Lobs and Lob Bounce to wait after the first bounce. Default delay is 1 second, adjustable from 0 to 5 in quarter-second steps. This setting takes precedence over Let Lobs Bounce in quests. A Lob that expires before the delay ends is skipped. Shift Lock preserves pitch and zoom and yields to mouse movement.
+
+## Low health and session reports
+
+Combat > Mondo Chick and Stump Snail have separate opt-in distance controls below 30% health. Distances use 0.28 m per stud. The player tries to stay near the selected radius for Mondo and near the field center for Stump Snail when safe. The task avoids direct paths crossing the danger zone. Available field space can limit the distance. BodyGyro and Shift Lock share a turn-rate limit.
+
+The Discord report now groups quest completions by NPC. Stickers and Beequips count newly observed IDs since startup, including items placed in the inbox. They are sampled every two seconds and before reports. Reloading the script starts a new session. Run lune run guard_test.luau and lune run face_test.luau for the additional tests.
