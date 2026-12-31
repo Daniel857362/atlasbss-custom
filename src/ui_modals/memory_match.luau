@@ -76,7 +76,7 @@ return function(library: Types.UI)
 		for _, pool in data.Pool do table.insert(names,pool.Name) end
 		const actions = MultiActions(folder_box,id,function() return names end,
 			function() return Config.Values[id] end,
-			function(value) Config.Set(id,value) end,true,"Allow All")
+			function(value) Config.Set(id,value) end,false)
 		const updates: { [string]: (Types.ConfigValue) -> () } = {}
 
 		for _, pool in data.Pool do

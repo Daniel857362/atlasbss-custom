@@ -6648,11 +6648,11 @@ local d={
 }
 local e={boosters_allowed=true,quest_allowed_planters=true,planters_nectar_allowed_planters=true,
  planters_rewards_swirled_p=true,planters_rewards_caustic_p=true}
+
 c.policy=function(f)
 if d[f] or string.sub(f,1,15)=="memorymatch_bl_" then return "all" end
  if e[f] then return "confirm_all" end
-
-return "none"
+ return "none"
 end
 c.copy=function(f)
 local g={}
@@ -6666,14 +6666,11 @@ f,g=c.copy(f),c.copy(g)
  return true
 end
 c.reset=function(f, g, h, i)
-local j=c.policy(f)
- local k=j~="none"
- if k and h then return {} end
- if not k and not h then return {} end
+if not h then return {} end
 
-local l=if not k and h then c.copy(i) else {}
- for m,n in g do if type(n)=="string" then l[n]=true end end
- return l
+local j=c.copy(i)
+ for k,l in g do if type(l)=="string" then j[l]=true end end
+ return j
 end
 c.newHistory=function()
 local f
@@ -6684,7 +6681,8 @@ local f
   Clear=function()f=nil end,
  }
 end
-return c end a.aA=function()local c=a.cache.aA if not c then c={c=b()}a.cache.aA=c end return c.c end end do local function b()
+return c
+end a.aA=function()local c=a.cache.aA if not c then c={c=b()}a.cache.aA=c end return c.c end end do local function b()
 const c = a.aA()
 const d = a.af()
 const e = a.at()
@@ -6692,7 +6690,7 @@ const e = a.at()
 return function(f, g, h, i, j, k, l)
  const m = c.newHistory()
  const n = c.policy(g)
- const o=l or (if n=="none" then "Clear All" else "Reset All")
+ const o=l or "Reset All"
  local p = false
  local q=Instance.new"Frame"
 q.BackgroundTransparency=1
@@ -6703,50 +6701,48 @@ r.Font=Enum.Font.GothamBold;r.TextSize=12
  r.TextColor3=Color3.fromRGB(220,220,220);r.BackgroundColor3=d.ObjectLightColor;r.BorderSizePixel=0
  r.Size=UDim2.new(1,0,1,0)
  d.AddCorner(r,4);r.Parent=q
- local s,t
- local function u()
-  s=if n=="confirm_all" then e("Reset All", "Allow all options, including consumable choices? Press again within 4 seconds.") else nil
-  t=if n~="all" then e("Undo selection", "Restore the previous list, including any previously allowed consumables? Press again within 4 seconds.") else nil
+ local s
+ local function t()
+  s=if n~="all" then e("Undo selection", "Restore the previous list, including any previously allowed consumables? Press again within 4 seconds.") else nil
  end
- local function v()
+ local function u()
   r.Text=if m.Peek() then "Undo" else o
  end
- local function w()
-  m.Clear();u();v()
+ local function v()
+  m.Clear();t();u()
+ end
+ local function w(x)
+  p=true
+  local y,z=pcall(j,x)
+  p=false
+  if not y then v();error(z,0) end
+  u()
  end
  local function x(y)
-  p=true
-  local z,A=pcall(j,y)
-  p=false
-  if not z then w();error(A,0) end
-  v()
- end
- local function y(z)
-  if c.equal(i(),z) then return false end
+  if c.equal(i(),y) then return false end
 
-w()
-  x(c.copy(z))
+v()
+  w(c.copy(y))
   return true
  end
  r.Activated:Connect(function()
   if m.Peek() then
-   if t and not t() then return end
-   local z=m.Undo()
-   u()
-   if z then x(z) end
+   if s and not s() then return end
+   local y=m.Undo()
+   t()
+   if y then w(y) end
    return
   end
-  local z=i()
-  local A=c.reset(g,h(),k,z)
-  if c.equal(z,A) then return end
-  if s and not s() then return end
-  if m.Record(z,A) then
-   u()
-   x(c.copy(A))
+  local y=i()
+  local z=c.reset(g,h(),k,y)
+  if c.equal(y,z) then return end
+  if m.Record(y,z) then
+   t()
+   w(c.copy(z))
   end
  end)
- w()
- return {Row=q,Commit=y,Clear=w,External=function()if not p then w()end end}
+ v()
+ return {Row=q,Commit=x,Clear=v,External=function()if not p then v()end end}
 end
 end a.aB=function()local c=a.cache.aB if not c then c={c=b()}a.cache.aB=c end return c.c end end do local function b()a.b()
 
@@ -8232,7 +8228,7 @@ const C = `memorymatch_bl_{x}`
 		for F, G in y.Pool do table.insert(E,G.Name) end
 		const F = n(B,C,function() return E end,
 			function() return d.Values[C] end,
-			function(F) d.Set(C,F) end,true,"Allow All")
+			function(F) d.Set(C,F) end,false)
 		const G= {}
 
 for H, I in y.Pool do

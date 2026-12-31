@@ -7,7 +7,7 @@ const CreateConfirm = require("@s/library/features/confirm")
 return function(parent, id, choices, getValue, setValue, blacklist, label)
  const history = Selection.newHistory()
  const policy = Selection.policy(id)
- const resetLabel=label or (if policy=="none" then "Clear All" else "Reset All")
+ const resetLabel=label or "Reset All"
  local inside = false
  local row=Instance.new("Frame")
  row.BackgroundTransparency=1
@@ -18,9 +18,8 @@ return function(parent, id, choices, getValue, setValue, blacklist, label)
  button.TextColor3=Color3.fromRGB(220,220,220);button.BackgroundColor3=Utils.ObjectLightColor;button.BorderSizePixel=0
  button.Size=UDim2.new(1,0,1,0)
  Utils.AddCorner(button,4);button.Parent=row
- local resetConfirm,undoConfirm
+ local undoConfirm
  local function confirmations()
-  resetConfirm=if policy=="confirm_all" then CreateConfirm("Reset All", "Allow all options, including consumable choices? Press again within 4 seconds.") else nil
   undoConfirm=if policy~="all" then CreateConfirm("Undo selection", "Restore the previous list, including any previously allowed consumables? Press again within 4 seconds.") else nil
  end
  local function render()
@@ -54,7 +53,6 @@ return function(parent, id, choices, getValue, setValue, blacklist, label)
   local prior=getValue()
   local value=Selection.reset(id,choices(),blacklist,prior)
   if Selection.equal(prior,value) then return end
-  if resetConfirm and not resetConfirm() then return end
   if history.Record(prior,value) then
    confirmations()
    write(Selection.copy(value))

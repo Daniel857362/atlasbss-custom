@@ -1,5 +1,5 @@
--- Bulk actions operate on logical choices, not on the visible search subset.
--- A blacklist stores disabled entries, so all allowed means an empty map.
+-- A bulk reset clears checked choices, including search-hidden entries.
+-- Inverse/Allowed Fields lists represent unchecked items in a blacklist.
 local M={}
 local all={
  guidingfieldsbl=true,follow_fields_bl=true,badges_bl=true,sprouts_fields_bl=true,sprouts_rarity_bl=true,
@@ -9,10 +9,10 @@ local all={
 }
 local confirmAll={boosters_allowed=true,quest_allowed_planters=true,planters_nectar_allowed_planters=true,
  planters_rewards_swirled_p=true,planters_rewards_caustic_p=true}
+-- Used only for deciding whether restoring a previous selection requires confirmation.
 function M.policy(id)
  if all[id] or string.sub(id,1,15)=="memorymatch_bl_" then return "all" end
  if confirmAll[id] then return "confirm_all" end
- -- Defaults safe for future or unknown consumable/deletion lists.
  return "none"
 end
 function M.copy(value)
@@ -26,13 +26,10 @@ function M.equal(a,b)
  for k in b do if not a[k] then return false end end
  return true
 end
-function M.reset(id,choices,blacklist,current)
- local policy=M.policy(id)
- local selectAll=policy~="none"
- if selectAll and blacklist then return {} end
- if not selectAll and not blacklist then return {} end
- -- For sensitive exclusion lists keep any previous exclusions as well.
- local result=if not selectAll and blacklist then M.copy(current) else {}
+function M.reset(_id,choices,blacklist,current)
+ if not blacklist then return {} end
+ -- Preserve existing exclusions which aren't in the currently available list.
+ local result=M.copy(current)
  for _,name in choices do if type(name)=="string" then result[name]=true end end
  return result
 end
