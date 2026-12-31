@@ -86,12 +86,111 @@ const function get_target(quest: Types.QuestData): string
 	return if quest.Color then `{string.lower(quest.Color)} {name}` else name
 end
 
+local Items = require("@s/listeners/state").Items
+-- Shared with the offline tests. No worker or delayed callbacks.
+local nextScan, target, targetField = 0, nil, nil
+local function resetPriority()
+	nextScan, target, targetField = 0, nil, nil
+end
+
+local function matchesColor(color, actual)
+	return not color or color == "Any" or
+		(type(actual) == "string" and string.lower(actual) == string.lower(color))
+end
+
+local function matchesBloom(color, petals)
+	if not color or color == "Any" then return true end
+	for _, value in ipairs(petals or {}) do
+		if matchesColor(color, value) then return true end
+	end
+	return false
+end
+
+local function scanTarget(list, now)
+	local blooms = {}
+	for _, bloom in pairs(Items.Bloom) do
+		local name = bloom.Field or (bloom.Position and Field.Find(bloom.Position))
+		if name and FieldAvailable(name) then
+			blooms[name] = blooms[name] or {}
+			table.insert(blooms[name], bloom)
+		end
+	end
+	for _, quest in ipairs(list) do
+		if quest.Type == "Petals" then
+			local best, score = nil, 0
+			for name, allowed in pairs(FieldNames) do
+				if allowed and (not quest.Field or quest.Field == name) and FieldAvailable(name) then
+					local bucket = Items.Field[name]
+					local rank = 0
+					for _, petal in pairs(bucket and bucket.Petal or {}) do
+						if petal.End and petal.End > now and matchesColor(quest.Color, petal.Color) then
+							rank = 2
+							break
+						end
+					end
+					if rank == 0 then
+						for _, bloom in ipairs(blooms[name] or {}) do
+							if matchesBloom(quest.Color, bloom.Petals) then
+								rank = 1
+								break
+							end
+						end
+					end
+					if rank > 0 then
+						if name == targetField then rank = rank + 0.5 end
+						if name == StateConfig.field then rank = rank + 0.25 end
+						if rank > score or (rank == score and best and name < best) then
+							best, score = name, rank
+						end
+					end
+				end
+			end
+			if best then return quest, best end
+		end
+	end
+	return nil, nil
+end
+
+local function priorityChoice(list, now)
+	if not (StateConfig.quest_enabled and StateConfig.quest_petals and StateConfig.quest_petal_priority) then
+		resetPriority()
+		return nil, nil, false
+	end
+	if now < nextScan and target then
+		if targetField and FieldAvailable(targetField) then
+			for _, q in ipairs(list) do
+				if q.Type == "Petals" and q.Title == target.Title and q.NPC == target.NPC
+					and q.Description == target.Description and q.Color == target.Color and q.Field == target.Field then
+					return q, targetField, true
+				end
+			end
+		end
+		resetPriority()
+	end
+	if now >= nextScan then
+		local chosen, field = scanTarget(list, now)
+		target = if chosen then table.clone(chosen) else nil
+		targetField = field
+		nextScan = now + 10
+		return chosen, field, true
+	end
+	return nil, nil, true
+end
+-- End priority selector
+
+
 Manager.Add("quests", function(context)
 	Quests.Refresh()
 	table.clear(QuestTasks)
 
-	for _, quest in StateQuests.List do
-		const field = get_quest_field(quest)
+	local chosen, destination, enabled = priorityChoice(StateQuests.List, os.clock())
+	local options = chosen and { chosen } or StateQuests.List
+	for _, candidate in options do
+		if enabled and candidate.Type == "Petals" and not chosen then
+			continue
+		end
+		local quest = candidate
+		local field = destination or get_quest_field(candidate)
 		if not field then
 			continue
 		end
@@ -105,7 +204,11 @@ Manager.Add("quests", function(context)
 		elseif quest.Type == "Petals" then
 			QuestTasks.Petals = true
 			QuestTasks.PetalColor = quest.Color
-			QuestTasks.Blooms = StateConfig.quest_near_blooms or nil
+			QuestTasks.Blooms = enabled or StateConfig.quest_near_blooms or nil
+			if enabled then
+				QuestTasks.MatchBloom = matchesBloom
+				Manager.EnabledTasks.blooms = next(Items.Bloom) ~= nil
+			end
 		elseif quest.Type == "Goo" and StateConfig.quest_goo_method == "Gumdrops" then
 			context.Gumdrops = true
 			Manager.EnabledTasks.materials = true
@@ -136,6 +239,8 @@ Config.OnChange("quest_puffs", PuffshroomsToggle)
 PuffshroomsToggle()
 
 const function refresh()
+	resetPriority()
+	BloomsToggle()
 	Quests.Reset()
 	Manager.Cancel("quests", StateConfig.quest_enabled, State.Task1, "Cancelled", true)
 end
@@ -154,6 +259,7 @@ for _, name in
 		"quest_pollen",
 		"quest_goo",
 		"quest_petals",
+		"quest_petal_priority",
 	}
 do
 	Config.OnChange(name, refresh)
@@ -163,6 +269,10 @@ Config.OnChange("quest_enabled", function()
 	refresh()
 	PuffshroomsToggle()
 end)
+
+-- A manually selected regular field remains a tie-break preference.
+-- Do not overwrite the existing field change handler.
+Config.Subscribe("field", resetPriority)
 
 refresh()
 return nil

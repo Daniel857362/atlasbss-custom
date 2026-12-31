@@ -3175,7 +3175,7 @@ local m local n
 local o
 
 const function p(q, ...)
-const r = e.blooms or e.quest_near_blooms
+const r = e.blooms or e.quest_near_blooms or (e.quest_enabled and e.quest_petals and e.quest_petal_priority)
 
 if r or e.face_blooms then
 		h[q.ID] = {
@@ -3212,6 +3212,7 @@ return function()
 if
 			not e.blooms
 			and not e.quest_near_blooms
+			and not (e.quest_enabled and e.quest_petals and e.quest_petal_priority)
 			and not e.face_blooms
 			and not e.hide_blooms
 		then
@@ -3719,7 +3720,7 @@ e("quest_duped_tokens", function()
 
 e("blooms", function(z)
 		s()
-		if not z and not f.quest_near_blooms then
+		if not z and not f.quest_near_blooms and not (f.quest_enabled and f.quest_petals and f.quest_petal_priority) then
 			j.blooms = nil
 		end
 	end)
@@ -9260,6 +9261,7 @@ ab.Switch("Do Xmas Quests", "quest_xmas", false, { ShowIf = { Id = ae } }),
 
 ab.Switch("Let Lobs Bounce", "quest_bounces", false),
 		ab.Switch("Farm Petals", "quest_petals", false),
+		ab.Switch("Prioritize Petals & Blooms", "quest_petal_priority", false, { Tooltip = "Requires Auto Complete Quests and Farm Petals. Check live quest targets every 10 seconds." }),
 		ab.Switch("Farm Near Blooms", "quest_near_blooms", false, { Indent = true, ShowIf = { Id = "quest_petals" } }),
 
 ab.Switch("Do Duped Tokens", "quest_duped_tokens", false),
@@ -53656,7 +53658,6 @@ end a.cM=function()local ab=a.cache.cM if not ab then ab={c=aa()}a.cache.cM=ab e
 const ab = a.a()
 const ac = `atlas/_vicious_{ab.LocalPlayer.UserId}.txt`
 
-
 const function ad()
 return math.floor(workspace:GetServerTimeNow() / 86400)
 end
@@ -56079,36 +56080,137 @@ const j = if i.Type == "Petals" then "Bloom Petals" else "pollen"
 	return if i.Color then `{string.lower(i.Color)} {j}` else j
 end
 
-ac.Add("quests", function(i)
+local i = a.F().Items
+
+local j, k,l = 0
+local function m()
+	j, k, l = 0, nil, nil
+end
+
+local function n(o, p)
+	return not o or o == "Any" or
+		(type(p) == "string" and string.lower(p) == string.lower(o))
+end
+
+local function o(p, q)
+	if not p or p == "Any" then return true end
+	for r, s in ipairs(q or {}) do
+		if n(p, s) then return true end
+	end
+	return false
+end
+
+local function p(q, r)
+	local s = {}
+	for t, u in pairs(i.Bloom) do
+		local v = u.Field or (u.Position and aj.Find(u.Position))
+		if v and b(v) then
+			s[v] = s[v] or {}
+			table.insert(s[v], u)
+		end
+	end
+	for t, u in ipairs(q) do
+		if u.Type == "Petals" then
+			local w ,v= 0
+			for x, y in pairs(ak) do
+				if y and (not u.Field or u.Field == x) and b(x) then
+					local z = i.Field[x]
+					local A = 0
+					for B, C in pairs(z and z.Petal or {}) do
+						if C.End and C.End > r and n(u.Color, C.Color) then
+							A = 2
+							break
+						end
+					end
+					if A == 0 then
+						for B, C in ipairs(s[x] or {}) do
+							if o(u.Color, C.Petals) then
+								A = 1
+								break
+							end
+						end
+					end
+					if A > 0 then
+						if x == l then A = A + 0.5 end
+						if x == af.field then A = A + 0.25 end
+						if A > w or (A == w and v and x < v) then
+							v, w = x, A
+						end
+					end
+				end
+			end
+			if v then return u, v end
+		end
+	end
+	return nil, nil
+end
+
+local function q(r, s)
+	if not (af.quest_enabled and af.quest_petals and af.quest_petal_priority) then
+		m()
+		return nil, nil, false
+	end
+	if s < j and k then
+		if l and b(l) then
+			for t, u in ipairs(r) do
+				if u.Type == "Petals" and u.Title == k.Title and u.NPC == k.NPC
+					and u.Description == k.Description and u.Color == k.Color and u.Field == k.Field then
+					return u, l, true
+				end
+			end
+		end
+		m()
+	end
+	if s >= j then
+		local t, u = p(r, s)
+		k = if t then table.clone(t) else nil
+		l = u
+		j = s + 10
+		return t, u, true
+	end
+	return nil, nil, true
+end
+
+ac.Add("quests", function(r)
 	ag.Refresh()
 	table.clear(ai)
 
-for j, k in ah.List do
-		const l = g(k)
-		if not l then
+local s, t, u = q(ah.List, os.clock())
+	local v = s and { s } or ah.List
+	for w, x in v do
+		if u and x.Type == "Petals" and not s then
+			continue
+		end
+		local y = x
+		local z = t or g(x)
+		if not z then
 			continue
 		end
 
-if l ~= ad.FieldName then
-			aj.Set(l, true, true)
+if z ~= ad.FieldName then
+			aj.Set(z, true, true)
 		end
 
-if k.Type == "Duped" then
+if y.Type == "Duped" then
 			ai.DupedTokens = true
-		elseif k.Type == "Petals" then
+		elseif y.Type == "Petals" then
 			ai.Petals = true
-			ai.PetalColor = k.Color
-			ai.Blooms = af.quest_near_blooms or nil
-		elseif k.Type == "Goo" and af.quest_goo_method == "Gumdrops" then
-			i.Gumdrops = true
+			ai.PetalColor = y.Color
+			ai.Blooms = u or af.quest_near_blooms or nil
+			if u then
+				ai.MatchBloom = o
+				ac.EnabledTasks.blooms = next(i.Bloom) ~= nil
+			end
+		elseif y.Type == "Goo" and af.quest_goo_method == "Gumdrops" then
+			r.Gumdrops = true
 			ac.EnabledTasks.materials = true
 		end
 
-ah.Current = k
-		i.ActiveQuest = k
-		i.QuestGoal = h(k)
-		const m = ad.Console
-m.Status(true, `Auto Quest: Collecting {h(k)} in {l} ({k.Title})`)
+ah.Current = y
+		r.ActiveQuest = y
+		r.QuestGoal = h(y)
+		const A = ad.Console
+A.Status(true, `Auto Quest: Collecting {h(y)} in {z} ({y.Title})`)
 		return "farm"
 	end
 
@@ -56116,24 +56218,26 @@ ah.Current = nil
 	return true
 end)
 
-const i = a.M()
-ae.OnChange("quest_ants", i)
-i()
+const r = a.M()
+ae.OnChange("quest_ants", r)
+r()
 
-const j = a.T()
-ae.OnChange("quest_near_blooms", j)
-j()
+const s = a.T()
+ae.OnChange("quest_near_blooms", s)
+s()
 
-const k = a.R()
-ae.OnChange("quest_puffs", k)
-k()
+const t = a.R()
+ae.OnChange("quest_puffs", t)
+t()
 
-const function l()
+const function u()
+	m()
+	s()
 	ag.Reset()
 	ac.Cancel("quests", af.quest_enabled, ad.Task1, "Cancelled", true)
 end
 
-for m, n in
+for v, w in
 	{
 		"quest_first_bear",
 		"quest_bear_priority",
@@ -56147,17 +56251,20 @@ for m, n in
 		"quest_pollen",
 		"quest_goo",
 		"quest_petals",
+		"quest_petal_priority",
 	}
 do
-	ae.OnChange(n, l)
+	ae.OnChange(w, u)
 end
 
 ae.OnChange("quest_enabled", function()
-	l()
-	k()
+	u()
+	t()
 end)
 
-l()
+ae.Subscribe("field", m)
+
+u()
 return nil
 end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cache.di=ab end return ab.c end end do local function aa()
 return nil
@@ -58422,6 +58529,13 @@ local g
 
 for k, l in d do
 		const m = if l.Color then string.lower(l.Color) else nil
+
+if ae.MatchBloom and (
+			l.End <= os.clock()
+			or (ae.PetalColor and ae.PetalColor ~= "Any" and not m)
+		) then
+			continue
+		end
 		if
 			ak
 			and m
@@ -59030,26 +59144,30 @@ if ag(i, h, ae, g) ~= ak then
 			continue
 		end
 
-const j = ai(h.Petals)
-		if not j then
+local j = ad.MatchBloom
+		if j and not j(ad.PetalColor, h.Petals) then
+			continue
+		end
+		const k = ai(h.Petals) or (j and 0)
+		if not k then
 			continue
 		end
 
-const k = i.X - c.X
-		const l = i.Z - c.Z
-		const m = k * k + l * l
+const l = i.X - c.X
+		const m = i.Z - c.Z
+		const n = l * l + m * m
 
 if
-			j < f
-			or (j == f and e and m >= e)
+			k < f
+			or (k == f and e and n >= e)
 			or aj.Avoid and ah(aj.Avoid, c, i)
 		then
 			continue
 		end
 
 d = i
-		f = j
-		e = m
+		f = k
+		e = n
 	end
 
 if d then

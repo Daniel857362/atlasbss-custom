@@ -32,6 +32,14 @@ Manager.Add("petals", function(context)
 
 	for pos, data in bucket do
 		const color = if data.Color then string.lower(data.Color) else nil
+		-- Match the live-target selector in priority mode only. Legacy farm
+		-- behavior is unchanged outside that mode.
+		if QuestTasks.MatchBloom and (
+			data.End <= os.clock()
+			or (QuestTasks.PetalColor and QuestTasks.PetalColor ~= "Any" and not color)
+		) then
+			continue
+		end
 		if
 			quest
 			and color

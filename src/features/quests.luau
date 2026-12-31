@@ -39,6 +39,8 @@ export type StateQuests = {
 	Tasks: {
 		DupedTokens: boolean?,
 		Petals: boolean?,
+		PetalColor: string?,
+		MatchBloom: ((string?, { string }?) -> boolean)?,
 		Blooms: boolean?,
 	},
 }

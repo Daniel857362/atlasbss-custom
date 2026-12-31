@@ -181,6 +181,7 @@ export type StateConfig = {
 	quest_puffs: boolean,
 	quest_bounces: boolean,
 	quest_petals: boolean,
+	quest_petal_priority: boolean,
 	quest_near_blooms: boolean,
 	quest_duped_tokens: boolean,
 	quest_windshrine: boolean,
@@ -758,6 +759,8 @@ export type StateQuests = {
 	Tasks: {
 		DupedTokens: boolean?,
 		Petals: boolean?,
+		PetalColor: string?,
+		MatchBloom: ((string?, { string }?) -> boolean)?,
 		Blooms: boolean?,
 	},
 }

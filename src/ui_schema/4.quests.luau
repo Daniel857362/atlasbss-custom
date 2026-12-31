@@ -59,6 +59,7 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 
 		UI.Switch("Let Lobs Bounce", "quest_bounces", false),
 		UI.Switch("Farm Petals", "quest_petals", false),
+		UI.Switch("Prioritize Petals & Blooms", "quest_petal_priority", false, { Tooltip = "Requires Auto Complete Quests and Farm Petals. Check live quest targets every 10 seconds." }),
 		UI.Switch("Farm Near Blooms", "quest_near_blooms", false, { Indent = true, ShowIf = { Id = "quest_petals" } }),
 
 		UI.Switch("Do Duped Tokens", "quest_duped_tokens", false),

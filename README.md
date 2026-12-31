@@ -95,6 +95,7 @@ A timer display **does not imply an implemented auto-kill task**. At the time of
 
 - Separate selection of main and repeatable NPC quests, and separate auto-claim selection.
 - Supports objective-aware field selection (including pollen color and field-specific petals), goo, selected token/ability objectives, Memory Match and planter-related tasks.
+- Optional **Prioritize Petals & Blooms** (off by default) checks observed matching quest targets every 10 seconds when the quest scheduler runs. It respects quest field/color restrictions and returns to regular quest/farm selection if no matching target exists. [Details & limitations](docs/petal-priority.md).
 - Home shows the active quest, NPC, target field and objective.
 - Seasonal NPC settings are conditional on Beesmas.
 - Mob and Rage field visits are timed attempts rather than guaranteed completions. Quest donation requires a matching item and amount of 1; independent Toys functionality may still consume its own configured items.
