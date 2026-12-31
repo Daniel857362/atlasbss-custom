@@ -28,6 +28,20 @@ function C.ObserveFight(id, field, now)
 	C.last = { id = id, field = field, at = now }
 end
 
+function C.NewLoot(field, now, label, origin, radius)
+	return {
+		field = field,
+		start = now,
+		admitUntil = now + LOOT_WINDOW,
+		deadline = now + LOOT_DEADLINE,
+		records = {},
+		nextTravel = 0,
+		label = label,
+		origin = origin,
+		radius = radius,
+	}
+end
+
 function C.OpenLoot(now)
 	local last = C.last
 	if not last then
@@ -37,14 +51,7 @@ function C.OpenLoot(now)
 	if C.loot and C.loot.field == last.field then
 		return false
 	end
-	C.loot = {
-		field = last.field,
-		start = now,
-		admitUntil = now + LOOT_WINDOW,
-		deadline = now + LOOT_DEADLINE,
-		records = {},
-		nextTravel = 0,
-	}
+	C.loot = C.NewLoot(last.field, now, "Windy Bee")
 	return true
 end
 
@@ -73,11 +80,17 @@ function C.Capture(session, fields, tokenMap, now)
 		return
 	end
 	if now <= session.admitUntil then
-		for priority, name in { "Sticker", "ItemToken", "TreatToken" } do
+		for index, name in { "Sticker", "ItemToken", "TreatToken", "PriorityToken", "Token" } do
+			local priority = if index >= 4 then 2 else index
 			local bucket = field[name] or {}
 			for id, pos in bucket do
 				local record = tokenMap[id]
 				if record and type(record.End) == "number" and record.End > now and typeof(pos) == "Vector3" then
+					if index >= 4 and (not session.namedLoot or not record.Name or not session.namedLoot[record.Name]) then continue end
+					if session.origin and session.radius then
+						local dx,dz=pos.X-session.origin.X,pos.Z-session.origin.Z
+						if dx*dx+dz*dz>session.radius*session.radius then continue end
+					end
 					local old = session.records[id]
 					if not old or old.record ~= record then
 						session.records[id] = { record = record, bucket = bucket, pos = pos, priority = priority }
@@ -161,6 +174,10 @@ local function crossesSafeStart(from, to, hazards)
 		end
 	end
 	return false
+end
+
+function C.SafeRoute(from, to, hazards)
+	return not crossesSafeStart(from, to, hazards)
 end
 
 function C.Escape(position, hazards, field, find)

@@ -189,12 +189,12 @@ const function removed(instance: Instance)
 			bucket[instance] = nil
 			if
 				bucket == Items.WindyMob
-				and EnabledTasks.windy_loot
+				and EnabledTasks.mob_loot
 				and WindyControl.last
 				and WindyControl.last.id == instance
 				and WindyControl.OpenLoot(os.clock())
 			then
-				Manager.CancelTask1("windy_loot")
+				Manager.CancelTask1("mob_loot")
 			end
 		end
 	end

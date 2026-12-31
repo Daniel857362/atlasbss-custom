@@ -40,7 +40,7 @@ const function added(instance: Instance)
 			local t1 = State.Task1
 			if
 				t1
-				and (t1.Name == "windy" or t1.Name == "windy_loot")
+				and (t1.Name == "windy" or t1.Name == "mob_loot")
 				and State.Root
 				and (State.Root.Position - instance.Position).Magnitude < radius + 12
 			then

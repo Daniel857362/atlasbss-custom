@@ -12,6 +12,7 @@ local names = {
 	boosters = "Boosters",
 	mondo = "Mondo Chick",
 	windy = "Windy Bee",
+	mob_loot = "Mob Loot",
 	vicious = "Vicious Bee",
 	rbc = "Robo Bear Challenge",
 }

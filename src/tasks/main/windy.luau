@@ -74,7 +74,7 @@ local function kill(data)
 		retry[Control.last.id] = now + 7
 		Control.OpenLoot(now)
 		last, travel = nil, nil
-		Manager.CancelTask1("windy_loot")
+		Manager.CancelTask1("mob_loot")
 	end
 	if not pcall(writefile, path, tostring(day) .. " " .. tostring(kills)) and not warned then
 		warned = true

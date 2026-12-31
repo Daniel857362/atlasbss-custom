@@ -10,7 +10,7 @@ for _, task in {"convert","move_to_field","avoid_mondo","avoid_snail","avoid_vic
 for _, task in {"duped_smiley","duped_bear","duped_tokens","showers","coconuts","lobs","clouds","fuzz_bombs","leaves","flower","token"} do before("token_link",task); before("prio_token", task) end
 for _, task in {"clouds","fuzz_bombs","leaves","flower"} do before("token",task) end
 for _, task in {"blooms","bubbles","flames","overlap"} do before(task,"token") end
-before("token_link","prio_token"); before("windy_loot","quests_priority",order.main); before("quests_priority","set_field",order.main)
+before("token_link","prio_token"); before("mob_loot","quests_priority",order.main); before("quests_priority","set_field",order.main)
 local priorities = luau.load("local require=...\n"..read("src/utils/farm_priorities.luau"))(function(k) return if k=="@s/tasks/order" then order else {} end)
 local default = priorities.Parse("")
 check(#default==18); check(default[3]=="token_link" and default[4]=="prio_token" and default[14]=="token")
@@ -31,7 +31,7 @@ for _,task in {"convert","move_to_field","avoid_mobs","precise","petals","bubble
 state.Task2.Name="flower"
 for _,flag in {"Cancelled","Cancelled2","Avoid","BossGuard","NoField","NoFarm","XFlame","Precise","ComboField","ActiveQuest","RbcAdaptive","RbcConvert","Passive","LootOnly","LootTreats","SkipConvert","FieldRetry","IgnorePrio"} do ctx[flag]=true; check(not eligible(),flag); ctx[flag]=nil end
 ctx.IgnoreTokenLink=true; check(not eligible("token_link")); ctx.IgnoreTokenLink=nil
-for _,name in {"quests","windy","windy_loot","mobs","rbc","planters","follow"} do state.Task1.Name=name; check(not eligible(),name) end
+for _,name in {"quests","windy","mob_loot","mobs","rbc","planters","follow"} do state.Task1.Name=name; check(not eligible(),name) end
 state.Task1.Name="set_field";check(not eligible(nil,"Clover Field"));check(not eligible(nil,nil,"Clover Field"));check(not eligible(nil,nil,nil,0.6));check(not eligible(nil,nil,nil,10,pos(10,8)));check(not eligible(nil,nil,nil,nil,nil,true));ctx.Origin=pos(0);ctx.Range=5;check(not eligible());ctx.Range=nil;ctx.Origin=nil
 state.Humanoid.Health=0; check(not eligible());state.Humanoid.Health=100;state.Humanoid.WalkSpeed=0;check(not eligible());state.Humanoid.WalkSpeed=20
 conf.autofarm=false;check(not eligible());conf.autofarm=true;conf.stop_everything=true;check(not eligible());conf.stop_everything=false;ctx.Priority=9;check(not eligible());ctx.Priority=nil;man.EnabledTasks.prio_token=false;check(not eligible());man.EnabledTasks.prio_token=true
@@ -96,7 +96,7 @@ for _,flag in {"LootOnly","RbcAdaptive","RbcConvert","BossGuard","Avoid","XFlame
  -- Adaptive selector needs its separate scoring fixture; Link isolation suffices here.
  if flag~="RbcAdaptive" then check(selector(c) and selected[2]==2,"special loot independent: "..flag) end
 end
-for _,job in {"mobs","windy","windy_loot","mondo","vicious","quests","rbc","planters"} do
+for _,job in {"mobs","windy","mob_loot","mondo","vicious","quests","rbc","planters"} do
  state.Task1.Name=job;check(linkSelector({}) and selected[2]==40,"job maintains separate Link: "..job);check(selector({}) and selected[2]==2,"job maintains separate loot: "..job)
 end
 state.Task1.Name="set_field";check(linkSelector({FarmSource="quests"}) and selected[2]==40)

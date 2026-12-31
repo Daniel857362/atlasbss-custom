@@ -12,7 +12,6 @@ const Types = require("@s/types")
 
 type Target = { part: BasePart, field: string, dormant: boolean }
 local last: Target?
-local lootUntil = 0
 local seeking: BasePart?
 local started = 0
 const retryAt = setmetatable({} :: { [BasePart]: number? }, { __mode = "k" })
@@ -27,9 +26,7 @@ Listeners.Add(
 		then
 			return
 		end
-		if last and State.Root and Field.Find(State.Root.Position) == last.field then
-			lootUntil = os.clock() + 6
-		end
+
 		Daily.Record()
 	end)
 )
@@ -77,17 +74,6 @@ Manager.Add("vicious", function(context)
 		return true
 	end
 	const now = os.clock()
-	const loot = last
-	if loot and now < lootUntil and Field.Find(State.Root.Position) == loot.field then
-		Field.Set(loot.field)
-		context.LootOnly = true
-		context.SkipFlower = true
-		context.SkipConvert = true
-		context.SkipSprinklers = true
-		context.SkipMats = true
-		return "farm"
-	end
-	lootUntil = 0
 	const bee = choose()
 	last = bee
 	if not bee then
@@ -124,7 +110,7 @@ end)
 
 const function refresh()
 	if not Settings.vicious then
-		last, seeking, lootUntil = nil, nil, 0
+		last, seeking = nil, nil
 	end
 	Manager.Cancel("vicious", Settings.vicious, State.Task1, "Cancelled", true)
 end

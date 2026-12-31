@@ -2,8 +2,8 @@ return {
 	main = {
 		"graph_status",
 		"menus",
-		"windy_loot",
 		"rbc",
+		"mob_loot",
 		"hive",
 		"amulet",
 		"crab",

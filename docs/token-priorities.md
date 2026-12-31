@@ -1,6 +1,6 @@
 # Token priorities
 
-The main scheduler is unchanged. Dedicated Windy loot, active bosses/events, quests, planters and selected mob tasks retain their current priority; tokens do not launch a separate global task or interrupt conversion. During a farm cycle, conversion, equipment, field arrival, hazard avoidance, coconut combo, sprinklers, materials, X-Flame and precise preparation remain ahead of the configurable list.
+The main scheduler uses unified Mob Loot at global #4 after RBC; ordinary field tokens still do not launch a global task or interrupt conversion. Confirmed mob drops and Windy field transitions use the bounded shared loot stage; active bosses/events, quests, planters and selected mob tasks otherwise retain their order. During a farm cycle, conversion, equipment, field arrival, hazard avoidance, coconut combo, sprinklers, materials, X-Flame and precise preparation remain ahead of the configurable list.
 
 ## Default configurable priorities (highest first)
 

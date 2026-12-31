@@ -36,6 +36,7 @@ local isPaused = false
 local Control = luau.load("local Vector3=...\n" .. fs.readFile("src/features/windy_control.luau"))(Vector3)
 local deps = {
 	["@s/core/manager"] = {
+		EnabledTasks = enabled,
 		Add = function(name, f)
 			tasks[name] = f
 		end,
@@ -43,7 +44,7 @@ local deps = {
 			enabled[name] = on
 		end,
 		CancelTask1 = function(name)
-			assert(name == "windy_loot")
+			assert(name == "mob_loot")
 			cancels += 1
 		end,
 	},
@@ -76,6 +77,8 @@ local deps = {
 		end,
 	},
 	["@s/features/windy_control"] = Control,
+	["@s/features/mob_loot"] = {Current=function()return nil end, namedLoot={}, Remove=function()end},
+	["@s/features/boss_guard"] = {current=function()return nil end},
 	["@s/features/manual_pause"] = function()
 		return isPaused
 	end,
@@ -173,10 +176,10 @@ local function switch(value)
 		fn()
 	end
 end
-loadTask("src/tasks/main/windy_loot.luau")
+loadTask("src/tasks/main/mob_loot.luau")
 loadTask("src/tasks/main/windy.luau")
-local run, loot = tasks.windy, tasks.windy_loot
-check(enabled.windy and enabled.windy_loot and listeners == 1, "one listener, two ordered tasks")
+local run, loot = tasks.windy, tasks.mob_loot
+check(enabled.windy and enabled.mob_loot and listeners == 1, "one listener, two ordered tasks")
 check(run({}) == true and loot({}) == true, "no target")
 local b = bee("Windy Bee (Lvl 4)", 120)
 mobs[b] = true
@@ -316,16 +319,16 @@ mobs[d] = true
 check(run({}) == "farm", "daily rollover recovers hunt")
 switch(false)
 check(
-	not enabled.windy and not enabled.windy_loot and Control.loot == nil and run({}) == true and loot({}) == true,
-	"disable clears both tasks"
+	not enabled.windy and enabled.mob_loot and Control.loot == nil and run({}) == true and loot({}) == true,
+	"disable clears Windy while global loot remains available"
 )
 switch(true)
-check(enabled.windy and enabled.windy_loot and listeners == 1, "re-enable without duplicate listener")
+check(enabled.windy and enabled.mob_loot and listeners == 1, "re-enable without duplicate listener")
 local order = luau.load(fs.readFile("src/tasks/order.luau"))()
 check(
-	table.find(order.main, "windy_loot") < table.find(order.main, "rbc")
-		and table.find(order.main, "windy_loot") < table.find(order.main, "quests_priority")
-		and table.find(order.main, "windy_loot") < table.find(order.main, "windy"),
-	"loot scheduler outranks quests, RBC and next Windy field"
+	table.find(order.main, "mob_loot") == 4 and table.find(order.main, "rbc") == 3
+		and table.find(order.main, "mob_loot") < table.find(order.main, "quests_priority")
+		and table.find(order.main, "mob_loot") < table.find(order.main, "windy"),
+	"loot scheduler follows RBC and outranks quests and next Windy field"
 )
 print("Windy checks:", n)

@@ -5,6 +5,10 @@ const StateHooks = require("@s/listeners/state")
 const Hooks = StateHooks.List
 const KillTimes = StateHooks.Items.KillTime
 const ValidKill = require("@s/features/mob_timer_core").ValidKill
+const MobLoot = require("@s/features/mob_loot")
+const State = require("@s/state")
+const Field = require("@s/movement/field")
+const Manager = require("@s/core/manager")
 
 const Events = require("@s/remotes").Events
 const connection = getconnections(Events.ServerMonsterEvent.OnClientEvent)[1]
@@ -45,6 +49,12 @@ const function on_event(data: Types.MonsterEventData, ...: unknown): ...unknown
 			and kill_time > (KillTimes[spawner] or 0)
 		then
 			KillTimes[spawner] = kill_time
+		end
+		if ok and StateConfig.autofarm and State.Active then
+			-- A personal Kill event, not damage or despawn, opens generic loot.
+			-- Failure to associate a field must never break the game's handler.
+			local observed, opened = pcall(MobLoot.Observe, data, State, StateHooks.Items, StateConfig, Field.Find, os.clock(), now)
+			if observed and opened then Manager.CancelTask1("mob_loot") end
 		end
 	elseif action == "Damage" and StateConfig.hide_main then
 		return

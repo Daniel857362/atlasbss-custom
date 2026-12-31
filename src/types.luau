@@ -3863,8 +3863,8 @@ export type State = {
 export type TaskName =
 	"graph_status"
 	| "menus"
-	| "windy_loot"
 	| "rbc"
+	| "mob_loot"
 	| "hive"
 	| "amulet"
 	| "crab"

@@ -108,7 +108,9 @@ local jobs, subscriptions, enabled = {},{},{}
 local State = { Character={},Root={Position="Strawberry Field"}, Console={Status=function() end} }
 local F = { Find=function(p) return p end, Set=function(field) State.FieldName=field end }
 local modules = {
-	["@s/features/mob_timer_core"]=Core,["@s/remotes"]=R,["@s/listeners/state"]={Items={KillTime=killTimes}},
+	["@s/features/mob_timer_core"]=Core,
+	["@s/features/mob_loot"]={Observe=function()return false end},
+	["@s/state"]={Active=false},["@s/movement/field"]={Find=function()return nil end},["@s/core/manager"]={CancelTask1=function()error("inactive farm")end},["@s/remotes"]=R,["@s/listeners/state"]={Items={KillTime=killTimes}},
 	["@s/movement/field"]=F,["@s/features/field_available"]=allowed,["@s/state"]=State,
 	["@s/core/manager"]={Add=function(name, fn) jobs[name]=fn end,Cancel=function(name,v) enabled[name]=v end},
 	["@s/core/config"]={Values=S,Subscribe=function(name,fn) subscriptions[name]=fn end},
@@ -150,6 +152,8 @@ local hookDeps={
 	["@s/listeners/state"]={List={},Items=HookItems},
 	["@s/remotes"]={Events={ServerMonsterEvent={OnClientEvent={}}}},
 	["@s/features/mob_timer_core"]=Core,
+	["@s/features/mob_loot"]={Observe=function()return false end},
+	["@s/state"]={Active=false},["@s/movement/field"]={Find=function()return nil end},["@s/core/manager"]={CancelTask1=function()error("inactive farm")end},
 }
 local hookSource=fs.readFile("src/listeners/hooks/monsters.luau")
 luau.load("local require, workspace, getconnections, hookfunction, newcclosure = ...\n" .. hookSource)(
