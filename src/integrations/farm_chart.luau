@@ -477,9 +477,16 @@ return function(number, time)
 			local live = if extra.balloon then { 21, 22, 23, 24, 26 } else { 21, 23, 24, 26 }
 			for k, i in live do
 				local x = math.round(798 + (k - 0.5) * 300 / #live)
-				icon(i, x, y + (if i == 22 or i == 24 then 57 else 38), 42)
-				box(x - 21, y + 80, 42, 18, 0)
-				text(x, y + 83, liveValue(last, i), 3, 1, true)
+				icon(i, x, y + 40, 52)
+				local label = liveValue(last, i)
+				for dx = -2, 2 do
+					for dy = -2, 2 do
+						if dx * dx + dy * dy <= 5 then
+							text(x + 25 + dx / 2, y + 79 + dy / 2, label, 3, 1, "right", true)
+						end
+					end
+				end
+				text(x + 25, y + 79, label, 3, 1, "right")
 			end
 			text(810, y + 115, "EFFECT", 4, 1)
 			text(960, y + 115, "STACK", 4, 1)

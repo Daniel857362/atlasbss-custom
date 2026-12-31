@@ -62,13 +62,17 @@ return function(w, h, palette)
 			table.insert(palette, rgb)
 		end
 	end
-	local function label(x, y, s, c, z, center)
+	local function label(x, y, s, c, z, center, outline)
 		z = z or 2
 		local size = ({ 24, 32, 44 })[z]
 		local face = font[z]
 		x, y = math.round(x * 2), math.round(y * 2) - math.floor(size * 0.1)
 		s = string.upper(s)
-		if center then
+		if center == "right" then
+			for ch in s:gmatch(".") do
+				x -= #(face[ch] or face["?"]) / size
+			end
+		elseif center then
 			for ch in s:gmatch(".") do
 				x -= #(face[ch] or face["?"]) / size / 2
 			end
@@ -79,10 +83,14 @@ return function(w, h, palette)
 			local width = #mask / size
 			for i = 0, #mask - 1 do
 				local a = string.byte(mask, i + 1)
-				if a > 48 then
+				if a > (if outline then 53 else 48) then
 					local u, v = x + i % width, y + i // width
 					if u >= 0 and u < w and v >= 0 and v < h then
-						buffer.writeu8(b, v * (w + 1) + 1 + u, ramps[c][if a > 57 then a - 87 else a - 48])
+						buffer.writeu8(
+							b,
+							v * (w + 1) + 1 + u,
+							if outline then 0 else ramps[c][if a > 57 then a - 87 else a - 48]
+						)
 					end
 				end
 			end
