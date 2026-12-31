@@ -2,7 +2,7 @@
 
 ## Behavior
 - Individual spawner timers retain the last server-confirmed kill in a shared in-memory table. Time is derived from the game's current spawner cooldown and corroborating timer label; visits and despawns never create a kill timestamp.
-- The six Auto Kill category labels show the minimum for eligible fields, Ready if any confirmed ready spawn, Known min when only some timers are known, or Unavailable. Aphid spawning is event-driven.
+- The six Auto Kill category labels show the minimum for eligible fields, Ready if any confirmed ready spawn, Known min when only some timers are known, or Unavailable. Avoid Mobs and Aphid have no countdown; Aphid spawning is event-driven.
 - Selected normal-mob and Mob quest actions share bounded 45-second per-spawner attempts and 180-second local retry backoff; these are distinct from the actual game cooldown.
 - A dormant Windy target within horizontal jump range receives up to 12 grounded jumps with a bounded 30-second search and 45-second retry delay. The game itself decides whether the bee awakens.
 - Windy loot retains the prior field after a confirmed kill, target removal or observed field change. The loot task precedes everything except the menu/graph handling. An initial 3-second admission window can extend to 6 seconds for delayed drops; observed eligible tokens are drained until confirmed collection/expiry or a 45-second safety deadline. Ordinary ability tokens are not collected as Windy loot. The game does not expose drop provenance in the existing token schema.

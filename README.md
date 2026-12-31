@@ -92,7 +92,7 @@ A timer display **does not imply an implemented auto-kill task**. Coconut Crab, 
 ### Normal mobs and Auto Kill timers
 
 - Six categories: Ladybug, Rhino Beetle, Spider, Mantis, Scorpion and Werewolf, using 16 individual known game spawner IDs. Each keeps a separate last confirmed server kill time and current cooldown in a session-wide cache, surviving quest changes, farming and character respawn.
-- Combat → Monsters displays the minimum confirmed timer among eligible fields for each category. Ready means at least one confirmed ready spawner; Known min indicates incomplete data, and Unavailable means no confirmed usable value. Aphid is an event spawn, not a fixed cooldown.
+- Combat → Monsters displays the minimum confirmed timer among eligible fields for each category. Ready means at least one confirmed ready spawner; Known min indicates incomplete data, and Unavailable means no confirmed usable value. Avoid Mobs and Aphid do not display a respawn timer; Aphid is event-driven.
 - Selected Auto Kill switches and ordinary mob quests perform bounded visits to fields containing confirmed ready spawners. Quest mob actions precede routine selected mobs; a shared attempt/backoff prevents switching tasks from restarting the same visit. These are normal field-movement/farm attempts, not guaranteed kills or fabricated timestamps.
 
 ### Windy Bee movement and loot

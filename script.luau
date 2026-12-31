@@ -9240,7 +9240,6 @@ ab.Folder("Bosses", {
 ab.Folder("Monsters", {
 		ab.Switch("Auto Avoid Mobs", "avoid_mobs", true),
 		ab.Switch("Auto Kill Aphid", "aphid", true),
-		ab.Label"Aphid: event spawn (no fixed timer)",
 		ab.Switch("Auto Kill Ladybug", "ladybug", false),
 		ab.Label("Ladybug next: Unavailable", "timer_mob_ladybug"),
 		ab.Switch("Auto Kill Rhino Beetle", "beetle", false),
