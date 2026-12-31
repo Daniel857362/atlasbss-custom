@@ -36,7 +36,7 @@ local function readBuff(name)
 			return nil
 		end
 	end
-	return true, tile.Combo, remaining
+	return true, tile.Combo, remaining, tile.TimerDur
 end
 local function details()
 	local info = { balloon = S.webhook_balloon }

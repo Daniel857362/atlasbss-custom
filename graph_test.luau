@@ -21,6 +21,24 @@ for id, pixels in icons do
 	count += 1
 end
 assert(count == 40)
+local value = luau.load(
+	source:sub(source:find("local function liveValue"), source:find("local function analyze") - 1) .. "return liveValue"
+)()
+local row = { t = 10, values = {}, expiry = {}, durations = {} }
+for _, i in { 21, 22, 23, 24, 26 } do
+	assert(value(row, i) == "0")
+	row.values[i] = 0
+	assert(value(row, i) == "0")
+	row.values[i] = 1
+end
+for _, pair in { { 0, "0" }, { 1, "X1.01" }, { 7200, "X1.11" }, { 14400, "X1.20" }, { 15000, "X1.20" } } do
+	row.expiry[24] = row.t + pair[1]
+	assert(value(row, 24) == pair[2], value(row, 24))
+end
+row.durations[24] = 30000
+assert(value(row, 24) == "X1.11")
+row.expiry[23] = 9010
+assert(value(row, 23) == "X6.00" and value(row, 21) == "X1")
 local gain = 0
 local function step(t)
 	local f = t % 390 / 390

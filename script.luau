@@ -50590,111 +50590,131 @@ local ae = {
 	"GUIDING",
 }
 local function af(ag, ah)
-	local ai, aj, ak, b = 0, 0, 0, 0
-	local c = {}
-	local d, e = 0, 0
-	for f, g in ag do
-		local h = g.values[ah]
-		if h then
-			ak = math.max(h, ak)
+	local ai = ag.values[ah]
+	if not ai or ai <= 0 then
+		return "0"
+	end
+	if ah == 23 or ah == 24 then
+		local aj = (ag.expiry[ah] or ag.t) - ag.t
+		if aj <= 0 then
+			return "0"
 		end
-		local i = ag[f + 1]
-		if not i or not h or i.dt > 2.5 then
+		local ak = ag.durations[ah] or (if ah == 24 then 14400 else 9000)
+		local b = math.clamp(aj / ak, 0, 1)
+		local c = if ah == 24 then 1.01 + 0.19 * b else 1 + 5 * b
+		return string.format("X%.2f", math.floor(c * 100 + 0.5) / 100)
+	end
+	return "X" .. ai
+end
+local function ag(ah, ai)
+	local aj, ak, b, c = 0, 0, 0, 0
+	local d = {}
+	local e, f = 0, 0
+	for g, h in ah do
+		local i = h.values[ai]
+		if i then
+			b = math.max(i, b)
+		end
+		local j = ah[g + 1]
+		if not j or not i or j.dt > 2.5 then
 			continue
 		end
-		local j = i.dt
-		b += j
-		if g.m == 1 then
-			d += j
+		local k = j.dt
+		c += k
+		if h.m == 1 then
+			e += k
 		end
-		if h > 0 then
-			local k = math.min(i.t, g.expiry[ah] or i.t)
-			local l = math.max(0, k - g.t)
-			ai += l
-			if g.m == 1 then
-				e += l
+		if i > 0 then
+			local l = math.min(j.t, h.expiry[ai] or j.t)
+			local m = math.max(0, l - h.t)
+			aj += m
+			if h.m == 1 then
+				f += m
 			end
-			aj += l * h
-			local m = c[#c]
-			if m and m.to == g.t and m.v == h then
-				m.to = k
-			elseif l > 0 then
-				table.insert(c, { from = g.t, to = k, v = h })
+			ak += m * i
+			local n = d[#d]
+			if n and n.to == h.t and n.v == i then
+				n.to = l
+			elseif m > 0 then
+				table.insert(d, { from = h.t, to = l, v = i })
 			end
 		end
 	end
 	return {
-		perMinute = if d > 0 then 60 * e / d else nil,
-		active = ai,
-		known = b,
-		mean = aj / math.max(0.001, b),
-		peak = ak,
-		runs = c,
+		perMinute = if e > 0 then 60 * f / e else nil,
+		active = aj,
+		known = c,
+		mean = ak / math.max(0.001, c),
+		peak = b,
+		runs = d,
 	}
 end
 
-return function(ag, ah)
-	local ai, aj = {}, {}
-	local ak = { 0, 0, 0 }
-	local function b(c, d, e, f, g)
-		local h = ai[#ai]
-		if h and c < h.t then
-			ai, aj, ak = {}, {}, { 0, 0, 0 }
-			h = nil
+return function(ah, ai)
+	local aj, ak = {}, {}
+	local b = { 0, 0, 0 }
+	local function c(d, e, f, g, h)
+		local i = aj[#aj]
+		if i and d < i.t then
+			aj, ak, b = {}, {}, { 0, 0, 0 }
+			i = nil
 		end
-		if h and c <= h.t then
+		if i and d <= i.t then
 			return
 		end
-		local i = if h then c - h.t else 0
-		if i > 15 then
-			f = 3
+		local j = if i then d - i.t else 0
+		if j > 15 then
+			g = 3
 		end
-		ak[f] += i
-		local j = { t = c, g = d, b = e, m = f, dt = i, values = {}, expiry = {} }
-		for k, l in ac do
-			local m, n, o, p = pcall(g, l)
-			if m then
-				j.values[k] = if n then math.max(1, tonumber(o) or 1) else 0
-				if p then
-					j.expiry[k] = c + p
+		b[g] += j
+		local k = { t = d, g = e, b = f, m = g, dt = j, values = {}, expiry = {}, durations = {} }
+		for l, m in ac do
+			local n, o, p, q, r = pcall(h, m)
+			if n then
+				k.values[l] = if o then math.max(1, tonumber(p) or 1) else 0
+				if q then
+					k.expiry[l] = d + q
+					if (l == 23 or l == 24) and r and r > 0 then
+						k.durations[l] = r
+					end
 				end
 			end
 		end
-		table.insert(ai, j)
-		while #ai > 1 and ai[2].t <= c - 3600 do
-			table.remove(ai, 1)
-		end
-		if #aj == 0 or c - aj[#aj].t >= 120 then
-			table.insert(aj, j)
-		end
-		while #aj > 1 and aj[2].t <= c - 43200 do
+		table.insert(aj, k)
+		while #aj > 1 and aj[2].t <= d - 3600 do
 			table.remove(aj, 1)
 		end
+		if #ak == 0 or d - ak[#ak].t >= 120 then
+			table.insert(ak, k)
+		end
+		while #ak > 1 and ak[2].t <= d - 43200 do
+			table.remove(ak, 1)
+		end
 	end
-	local function c(d, e, f, g)
-		g = g or {}
-		local h = ai[#ai]
-		if not h then
+	local function d(e, f, g, h)
+		h = h or {}
+		local i = aj[#aj]
+		if not i then
 			return
 		end
-		local i = ai[1]
-		local j = h.t - i.t
-		local k = h.g - i.g
-		local l = math.max(60, j)
-		local m = 0
-		for n, o in h.values do
-			if o > 0 and (n ~= 22 or g.balloon) then
-				m += 1
+		local j = aj[1]
+		local k = i.t - j.t
+		local l = i.g - j.g
+		local m = math.max(60, k)
+		local n = 0
+		for o, p in i.values do
+			if p > 0 and (o ~= 22 or h.balloon) then
+				n += 1
 			end
 		end
-		local n = math.max(257, 144 + m * 18)
-		local o = if e
+		local o = math.max(257, 144 + n * 18)
+		local p = if f
 			then math.max(
 				1494,
-				714 + n + 12 + (if g.nectars then 158 else 0) + (if g.planters then 172 else 0) + 134
+				714 + o + 12 + (if h.nectars then 158 else 0) + (if h.planters then 172 else 0) + 134
 			)
 			else 560
-		local p, q, r, s, t = ab(1120, o, {
+		local q, r, s, t, u = ab(1120, p, {
 			0x141418,
 			0x242429,
 			0x34343c,
@@ -50721,374 +50741,358 @@ return function(ag, ah)
 			0x83dcf0,
 			0xff92cc,
 		})
-		q(24, 18, "ATLAS / FARM REPORT", 3, 3)
-		q(810, 22, "WINDOW " .. ah(j), 4)
-		local function u(v, w, x, y, z)
-			p(v, w, x, y, 1)
-			q(v + x / 2, w + 12, z, 3, 2, true)
+		r(24, 18, "ATLAS / FARM REPORT", 3, 3)
+		r(810, 22, "WINDOW " .. ai(k), 4)
+		local function v(w, x, y, z, A)
+			q(w, x, y, z, 1)
+			r(w + y / 2, x + 12, A, 3, 2, true)
 		end
-		local function v(w, x)
-			for y = 0, 4 do
-				p(105, w + x * y / 4, 650, 1, 2)
+		local function w(x, y)
+			for z = 0, 4 do
+				q(105, x + y * z / 4, 650, 1, 2)
 			end
-			for y = 0, 6 do
-				local z = 105 + 108 * y
-				p(z, w, 1, x, 2)
-				q(
-					z,
-					w + x + 9,
-					if y == 6
+			for z = 0, 6 do
+				local A = 105 + 108 * z
+				q(A, x, 1, y, 2)
+				r(
+					A,
+					x + y + 9,
+					if z == 6
 						then "NOW"
-						elseif l >= 360 then "-" .. math.round(l * (6 - y) / 360) .. "M"
-						else "-" .. math.round(l * (6 - y) / 6) .. "S",
+						elseif m >= 360 then "-" .. math.round(m * (6 - z) / 360) .. "M"
+						else "-" .. math.round(m * (6 - z) / 6) .. "S",
 					4,
 					1,
 					true
 				)
 			end
 		end
-		local function w(x, y, z, A, B, C, D, E, F, G, H)
-			local I = h.t
-			local J, K
-			local L = {}
-			for M, N in x do
-				local O = z + B * math.clamp(1 - (I - N.t) / D, 0, 1)
-				local P = math.clamp((N[y] - G) / E, 0, 1)
-				local Q = A + C - C * P
-				local R = if y == "b" and P >= 0.9 then 9 elseif y == "b" and P >= 0.7 then 6 else F
-				if J then
-					local S = H
-					if (y == "rate" or x == ai and y == "g") and f then
-						R = 4 + N.m
-						S = ({ 11, 13, 14 })[N.m]
+		local function x(y, z, A, B, C, D, E, F, G, H, I)
+			local J = i.t
+			local K, L
+			local M = {}
+			for N, O in y do
+				local P = A + C * math.clamp(1 - (J - O.t) / E, 0, 1)
+				local Q = math.clamp((O[z] - H) / F, 0, 1)
+				local R = B + D - D * Q
+				local S = if z == "b" and Q >= 0.9 then 9 elseif z == "b" and Q >= 0.7 then 6 else G
+				if K then
+					local T = I
+					if (z == "rate" or y == aj and z == "g") and g then
+						S = 4 + O.m
+						T = ({ 11, 13, 14 })[O.m]
 					end
-					if S and O > J then
-						for T = math.ceil(J * 2), math.ceil(O * 2) - 1 do
-							local U = K + (Q - K) * (T / 2 - J) / (O - J)
-							p(T / 2, U, 0.5, A + C - U, S)
+					if T and P > K then
+						for U = math.ceil(K * 2), math.ceil(P * 2) - 1 do
+							local V = L + (R - L) * (U / 2 - K) / (P - K)
+							q(U / 2, V, 0.5, B + D - V, T)
 						end
 					end
-					table.insert(L, { J, K, O, Q, R })
+					table.insert(M, { K, L, P, R, S })
 				end
-				J, K = O, Q
+				K, L = P, R
 			end
-			for M, N in L do
-				s(N[1], N[2], N[3], N[4], N[5], if y == "stack" then 1 else 1.5)
+			for N, O in M do
+				t(O[1], O[2], O[3], O[4], O[5], if z == "stack" then 1 else 1.5)
 			end
 		end
-		local x = 0
-		local y = { 0, 0, 0 }
-		local z = 1
-		for A, B in ai do
-			if A > 1 then
-				y[B.m] += B.dt
+		local y = 0
+		local z = { 0, 0, 0 }
+		local A = 1
+		for B, C in aj do
+			if B > 1 then
+				z[C.m] += C.dt
 			end
-			while z + 1 < A and ai[z + 1].t <= B.t - 60 do
-				z += 1
+			while A + 1 < B and aj[A + 1].t <= C.t - 60 do
+				A += 1
 			end
-			local C = ai[z]
-			B.rate = (B.g - C.g) / math.max(1, B.t - C.t)
-			x = math.max(x, B.rate)
+			local D = aj[A]
+			C.rate = (C.g - D.g) / math.max(1, C.t - D.t)
+			y = math.max(y, C.rate)
 		end
-		u(16, 54, 762, 210, "HONEY/SEC   /   60S ROLLING AVG")
-		v(100, 132)
-		for A = 0, 3 do
-			q(29, 95 + A * 33, ag(x * (4 - A) / 4), 4, 1)
+		v(16, 54, 762, 210, "HONEY/SEC   /   60S ROLLING AVG")
+		w(100, 132)
+		for B = 0, 3 do
+			r(29, 95 + B * 33, ah(y * (4 - B) / 4), 4, 1)
 		end
-		q(29, 226, "0", 4, 1)
-		w(ai, "rate", 105, 100, 648, 132, l, math.max(1, x), 5, 0, 11)
-		if j < 5 then
-			q(300, 152, "COLLECTING SAMPLES", 4)
+		r(29, 226, "0", 4, 1)
+		x(aj, "rate", 105, 100, 648, 132, m, math.max(1, y), 5, 0, 11)
+		if k < 5 then
+			r(300, 152, "COLLECTING SAMPLES", 4)
 		end
-		if d then
-			u(16, 276, 762, 135, "BACKPACK")
-			v(316, 70)
-			q(34, 316, "100%", 4)
-			q(44, 345, "50%", 4)
-			q(55, 374, "0%", 4)
-			w(ai, "b", 105, 316, 648, 70, l, 1, 5, 0, 11)
+		if e then
+			v(16, 276, 762, 135, "BACKPACK")
+			w(316, 70)
+			r(34, 316, "100%", 4)
+			r(44, 345, "50%", 4)
+			r(55, 374, "0%", 4)
+			x(aj, "b", 105, 316, 648, 70, m, 1, 5, 0, 11)
 		end
-		local function A(B, C, D, E, F, G)
-			for H = -D * 2, D * 2 do
-				for I = -D * 2, D * 2 do
-					local J = I * I + H * H
-					if J <= 4 * D * D and J >= 4 * E * E then
-						local K = (math.atan2(I, -H) / (2 * math.pi)) % 1
-						local L = 2
-						for M, N in F do
-							K -= N
-							if K < 0 then
-								L = G[M]
+		local function B(C, D, E, F, G, H)
+			for I = -E * 2, E * 2 do
+				for J = -E * 2, E * 2 do
+					local K = J * J + I * I
+					if K <= 4 * E * E and K >= 4 * F * F then
+						local L = (math.atan2(J, -I) / (2 * math.pi)) % 1
+						local M = 2
+						for N, O in G do
+							L -= O
+							if L < 0 then
+								M = H[N]
 								break
 							end
 						end
-						p(B + I / 2, C + H / 2, 0.5, 0.5, L)
+						q(C + J / 2, D + I / 2, 0.5, 0.5, M)
 					end
 				end
 			end
 		end
-		local function B(C, D, E, F)
-			for G = 0, 6 do
-				local H = F * (6 - G) / 6
-				q(
-					C + E * G / 6,
-					D,
-					if G == 6
+		local function C(D, E, F, G)
+			for H = 0, 6 do
+				local I = G * (6 - H) / 6
+				r(
+					D + F * H / 6,
+					E,
+					if H == 6
 						then "NOW"
-						elseif F >= 7200 then string.format("-%.1fH", H / 3600)
-						elseif F >= 360 then "-" .. math.round(H / 60) .. "M"
-						else "-" .. math.round(H) .. "S",
+						elseif G >= 7200 then string.format("-%.1fH", I / 3600)
+						elseif G >= 360 then "-" .. math.round(I / 60) .. "M"
+						else "-" .. math.round(I) .. "S",
 					4,
 					1,
 					true
 				)
 			end
 		end
-		if e then
-			local C = if d then 423 else 276
-			u(16, C, 762, 1054, "BUFF UPTIME")
-			local D = C + 42
-			local function E(F)
-				return 105 + 648 * math.clamp(1 - (h.t - F) / l, 0, 1)
+		if f then
+			local D = if e then 423 else 276
+			v(16, D, 762, 1054, "BUFF UPTIME")
+			local E = D + 42
+			local function F(G)
+				return 105 + 648 * math.clamp(1 - (i.t - G) / m, 0, 1)
 			end
-			for F, G in { 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 } do
-				local H = G <= 9
-				local I = if G == 1 then 100 elseif H then 78 else 44
-				local J = D + I - 2
-				p(105, D, 648, I, 0)
-				for K = 0, 6 do
-					p(105 + 108 * K, D, 0.5, I, 2)
+			for G, H in { 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 } do
+				local I = H <= 9
+				local J = if H == 1 then 100 elseif I then 78 else 44
+				local K = E + J - 2
+				q(105, E, 648, J, 0)
+				for L = 0, 6 do
+					q(105 + 108 * L, E, 0.5, J, 2)
 				end
-				if H then
-					p(105, D + I / 2, 648, 0.5, 2)
+				if I then
+					q(105, E + J / 2, 648, 0.5, 2)
 				end
-				local K = if G == 8 then 5 else 10
-				local L = {}
-				for M = G, if G == 1 then 3 else G do
-					local N = af(ai, M)
-					L[M] = N
-					K = math.max(K, N.peak)
+				local L = if H == 8 then 5 else 10
+				local M = {}
+				for N = H, if H == 1 then 3 else H do
+					local O = ag(aj, N)
+					M[N] = O
+					L = math.max(L, O.peak)
 				end
-				for M, N in ai do
-					if M > 1 and (N.dt > 2.5 or not ai[M - 1].values[G]) then
-						local O = E(ai[M - 1].t)
-						p(O, D, math.max(0.5, E(N.t) - O), I, 2)
+				for N, O in aj do
+					if N > 1 and (O.dt > 2.5 or not aj[N - 1].values[H]) then
+						local P = F(aj[N - 1].t)
+						q(P, E, math.max(0.5, F(O.t) - P), J, 2)
 					end
 				end
-				for M = G, if G == 1 then 3 else G do
-					local N = L[M]
-					local O = ad[M]
-					local P, Q
-					for R, S in N.runs do
-						local T, U = E(S.from), E(S.to)
-						if H then
-							local V = J - (I - 4) * S.v / K
-							if M == G then
-								p(
-									T,
-									V,
-									U - T,
-									J - V,
-									if O == 8 then 12 elseif O == 15 then 11 elseif O == 18 then 13 else 2
+				for N = H, if H == 1 then 3 else H do
+					local O = M[N]
+					local P = ad[N]
+					local Q, R
+					for S, T in O.runs do
+						local U, V = F(T.from), F(T.to)
+						if I then
+							local W = K - (J - 4) * T.v / L
+							if N == H then
+								q(
+									U,
+									W,
+									V - U,
+									K - W,
+									if P == 8 then 12 elseif P == 15 then 11 elseif P == 18 then 13 else 2
 								)
 							end
-							if P and P < T then
-								s(P, Q, P, J, O, 0.9)
+							if Q and Q < U then
+								t(Q, R, Q, K, P, 0.9)
 							end
-							if S.from > i.t then
-								s(T, if P == T then Q else J, T, V, O, 0.9)
+							if T.from > j.t then
+								t(U, if Q == U then R else K, U, W, P, 0.9)
 							end
-							s(T, V, U, V, O, 1)
-							P, Q = U, V
+							t(U, W, V, W, P, 1)
+							Q, R = V, W
 						else
-							p(T, D + 2, math.max(0.5, U - T), I - 4, O)
+							q(U, E + 2, math.max(0.5, V - U), J - 4, P)
 						end
 					end
-					if P and P < 753 then
-						s(P, Q, P, J, O, 0.9)
+					if Q and Q < 753 then
+						t(Q, R, Q, K, P, 0.9)
 					end
-					if H then
-						q(
+					if I then
+						r(
 							60,
-							D + 2 + (M - G) * 12,
-							if N.known > 0 then string.format("X%.3f", N.mean) else "--",
-							O,
+							E + 2 + (N - H) * 12,
+							if O.known > 0 then string.format("X%.3f", O.mean) else "--",
+							P,
 							1,
 							true
 						)
 					else
-						q(
+						r(
 							60,
-							D + 1,
-							if N.perMinute then string.format("%.1fS/M", N.perMinute) else "--",
-							O,
+							E + 1,
+							if O.perMinute then string.format("%.1fS/M", O.perMinute) else "--",
+							P,
 							1,
 							true
 						)
 					end
 				end
-				if H then
-					q(60, J - 12, "X0-" .. K, 3, 1, true)
+				if I then
+					r(60, K - 12, "X0-" .. L, 3, 1, true)
 				end
-				local M = if H then 36 else 28
-				local N = if H then J - 16 - M else D + 14
-				if not t(G, 60, N, M) then
-					q(60, N + 6, ae[G], 3, 1, true)
+				local N = if I then 36 else 28
+				local O = if I then K - 16 - N else E + 14
+				if not u(H, 60, O, N) then
+					r(60, O + 6, ae[H], 3, 1, true)
 				end
-				D += I + 2
+				E += J + 2
 			end
-			B(105, D + 5, 648, l)
+			C(105, E + 5, 648, m)
 		end
-		local function C(D, E, F, G, H, I)
-			u(792, D, 312, if e then 318 else 236, E)
-			for J, K in
+		local function D(E, F, G, H, I, J)
+			v(792, E, 312, if f then 318 else 236, F)
+			for K, L in
 				{
-					{ "EARNED", ag(F) },
-					{ "PER HOUR", ag(F * 3600 / math.max(1, G)) },
-					{ "TIME", ah(G) },
+					{ "EARNED", ah(G) },
+					{ "PER HOUR", ah(G * 3600 / math.max(1, H)) },
+					{ "TIME", ai(H) },
 				}
 			do
-				q(808, D + 18 + J * 24, K[1], 4)
-				q(948, D + 18 + J * 24, K[2], if J == 1 then 5 else 3)
+				r(808, E + 18 + K * 24, L[1], 4)
+				r(948, E + 18 + K * 24, L[2], if K == 1 then 5 else 3)
+			end
+			if g then
+				local K = {}
+				for L, M in { "GATHER", "CONVERT", "OTHER" } do
+					local N = I[L] / math.max(1, H)
+					K[L] = N
+					local O = E + 129 + 26 * (L - 1)
+					r(904, O, M, 4 + L, 1)
+					r(977, O, ai(I[L]), 3, 1)
+					r(1050, O, math.round(N * 100) .. "%", 4, 1)
+				end
+				B(849, E + 161, 39, 0, K, { 5, 6, 7 })
 			end
 			if f then
-				local J = {}
-				for K, L in { "GATHER", "CONVERT", "OTHER" } do
-					local M = H[K] / math.max(1, G)
-					J[K] = M
-					local N = D + 129 + 26 * (K - 1)
-					q(904, N, L, 4 + K, 1)
-					q(977, N, ah(H[K]), 3, 1)
-					q(1050, N, math.round(M * 100) .. "%", 4, 1)
-				end
-				A(849, D + 161, 39, 0, J, { 5, 6, 7 })
-			end
-			if e then
-				local J = if f then D + 218 else D + 120
-				local K = D + 284 - J
-				p(814, J, 266, K, 0)
-				local L = math.max(60, h.t - I[1].t)
-				w(I, "g", 814, J, 266, K, L, math.max(1, h.g - I[1].g), 8, I[1].g, 12)
-				B(814, D + 295, 266, L)
+				local K = if g then E + 218 else E + 120
+				local L = E + 284 - K
+				q(814, K, 266, L, 0)
+				local M = math.max(60, i.t - J[1].t)
+				x(J, "g", 814, K, 266, L, M, math.max(1, i.g - J[1].g), 8, J[1].g, 12)
+				C(814, E + 295, 266, M)
 			end
 		end
-		local D = table.clone(aj)
-		table.insert(D, h)
-		C(54, "LAST HOUR", k, j, y, ai)
-		C(if e then 384 else 302, "SESSION", h.g, h.t, ak, D)
-		if not e then
-			u(16, 423, 762, 115, "SESSION GAIN / 12H")
-			q(32, 462, "+" .. ag(h.g - D[1].g) .. " / " .. ah(h.t - D[1].t), 4, 1)
-			w(
-				D,
+		local E = table.clone(ak)
+		table.insert(E, i)
+		D(54, "LAST HOUR", l, k, z, aj)
+		D(if f then 384 else 302, "SESSION", i.g, i.t, b, E)
+		if not f then
+			v(16, 423, 762, 115, "SESSION GAIN / 12H")
+			r(32, 462, "+" .. ah(i.g - E[1].g) .. " / " .. ai(i.t - E[1].t), 4, 1)
+			x(
+				E,
 				"g",
 				32,
 				479,
 				730,
 				43,
-				math.max(120, h.t - D[1].t),
-				math.max(1, h.g - D[1].g),
+				math.max(120, i.t - E[1].t),
+				math.max(1, i.g - E[1].g),
 				8,
-				D[1].g,
+				E[1].g,
 				12
 			)
 		else
-			local E = 714
-			u(792, E, 312, n, "BUFFS   /   NOW")
-			local function F(G)
-				local H = h.values[G]
-				if not H then
-					return "--"
-				end
-				if H == 0 then
-					return "X0"
-				end
-				if G == 23 and h.expiry[G] then
-					return string.format("X%.2f", 1 + 5 * math.clamp((h.expiry[G] - h.t) / 9000, 0, 1))
-				end
-				if G == 24 then
-					return "ON"
-				end
-				return "X" .. H
-			end
-			local G = if g.balloon then { 21, 22, 23, 24, 26 } else { 21, 23, 24, 26 }
+			local F = 714
+			v(792, F, 312, o, "BUFFS   /   NOW")
+			local G = if h.balloon then { 21, 22, 23, 24, 26 } else { 21, 23, 24, 26 }
 			for H, I in G do
 				local J = math.round(798 + (H - 0.5) * 300 / #G)
-				t(I, J, E + (if I == 22 or I == 24 then 57 else 38), 42)
-				p(J - 21, E + 80, 42, 18, 0)
-				q(J, E + 83, F(I), 3, 1, true)
+				u(I, J, F + (if I == 22 or I == 24 then 57 else 38), 42)
+				q(J - 21, F + 80, 42, 18, 0)
+				r(J, F + 83, af(i, I), 3, 1, true)
 			end
-			q(810, E + 115, "EFFECT", 4, 1)
-			q(960, E + 115, "STACK", 4, 1)
-			q(1026, E + 115, "LEFT", 4, 1)
+			r(810, F + 115, "EFFECT", 4, 1)
+			r(960, F + 115, "STACK", 4, 1)
+			r(1026, F + 115, "LEFT", 4, 1)
 			local H = 0
 			for I, J in ac do
-				if I == 22 and not g.balloon then
+				if I == 22 and not h.balloon then
 					continue
 				end
-				local K = h.values[I]
+				local K = i.values[I]
 				if K and K > 0 then
-					local L = E + 136 + H * 18
-					q(
+					local L = F + 136 + H * 18
+					r(
 						810,
 						L,
 						if I == 17 then "JELLY BEAN SHARE" elseif I == 26 then "MONDO BLESSING" else J,
 						ad[I] or 3,
 						1
 					)
-					q(960, L, F(I), 3, 1)
-					q(1026, L, if h.expiry[I] then ah(math.max(0, h.expiry[I] - h.t)) else "--", 4, 1)
+					r(960, L, af(i, I), 3, 1)
+					r(1026, L, if i.expiry[I] then ai(math.max(0, i.expiry[I] - i.t)) else "--", 4, 1)
 					H += 1
 				end
 			end
 			if H == 0 then
-				q(810, E + 140, "NO ACTIVE EFFECTS", 4, 1)
+				r(810, F + 140, "NO ACTIVE EFFECTS", 4, 1)
 			end
-			E += n + 12
-			if g.nectars then
-				u(792, E, 312, 146, "NECTARS   /   24H")
+			F += o + 12
+			if h.nectars then
+				v(792, F, 312, 146, "NECTARS   /   24H")
 				for I, J in { "COM", "MOT", "SAT", "REF", "INV" } do
 					local K = 830 + (I - 1) * 59
-					local L = math.clamp(g.nectars[I] / 24, 0, 1)
+					local L = math.clamp(h.nectars[I] / 24, 0, 1)
 					local M = ({ 8, 10, 3, 5, 9 })[I]
-					A(K, E + 64, 24, 19, { L }, { M })
-					q(K, E + 59, math.round(L * 100) .. "%", 3, 1, true)
-					t(J, K, E + 94, 18)
-					q(K, E + 119, J, M, 1, true)
+					B(K, F + 64, 24, 19, { L }, { M })
+					r(K, F + 59, math.round(L * 100) .. "%", 3, 1, true)
+					u(J, K, F + 94, 18)
+					r(K, F + 119, J, M, 1, true)
 				end
-				E += 158
+				F += 158
 			end
-			if g.planters then
-				u(792, E, 312, 160, "PLANTERS")
-				for I, J in g.planters do
+			if h.planters then
+				v(792, F, 312, 160, "PLANTERS")
+				for I, J in h.planters do
 					local K = 848 + (I - 1) * 100
 					local L = J.name:gsub(" Planter$", ""):gsub("The Planter [Oo]f Plenty", "Plenty")
-					t(J.name:gsub(" of ", " Of "), K, E + 34, 48)
-					q(K, E + 87, L, 3, 1, true)
-					q(K, E + 104, J.field:gsub(" Field$", ""):gsub(" Forest$", ""):gsub(" Patch$", ""), 4, 1, true)
-					q(K, E + 120, J.percent .. "%", 5, 1, true)
-					p(K - 37, E + 138, 74, 4, 2)
-					p(K - 37, E + 138, 0.74 * J.percent, 4, 5)
+					u(J.name:gsub(" of ", " Of "), K, F + 34, 48)
+					r(K, F + 87, L, 3, 1, true)
+					r(K, F + 104, J.field:gsub(" Field$", ""):gsub(" Forest$", ""):gsub(" Patch$", ""), 4, 1, true)
+					r(K, F + 120, J.percent .. "%", 5, 1, true)
+					q(K - 37, F + 138, 74, 4, 2)
+					q(K - 37, F + 138, 0.74 * J.percent, 4, 5)
 				end
-				E += 172
+				F += 172
 			end
-			u(792, E, 312, 118, "STATS   /   WINDOW")
-			local I = af(ai, 1).known
-			q(808, E + 41, "SAMPLES", 4, 1)
-			q(1010, E + 41, tostring(#ai), 3, 1)
-			q(808, E + 63, "OBSERVED", 4, 1)
-			q(1010, E + 63, ah(I), 3, 1)
-			q(808, E + 85, "NO SAMPLE", 4, 1)
-			q(1010, E + 85, ah(math.max(0, j - I)), 6, 1)
+			v(792, F, 312, 118, "STATS   /   WINDOW")
+			local I = ag(aj, 1).known
+			r(808, F + 41, "SAMPLES", 4, 1)
+			r(1010, F + 41, tostring(#aj), 3, 1)
+			r(808, F + 63, "OBSERVED", 4, 1)
+			r(1010, F + 63, ai(I), 3, 1)
+			r(808, F + 85, "NO SAMPLE", 4, 1)
+			r(1010, F + 85, ai(math.max(0, k - I)), 6, 1)
 		end
-		return r()
+		return s()
 	end
 	return {
-		sample = b,
-		metrics = function(d)
-			return af(ai, d)
+		sample = c,
+		metrics = function(e)
+			return ag(aj, e)
 		end,
-		render = c,
+		render = d,
 	}
 end
 end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local function aa()
@@ -51203,7 +51207,7 @@ local function h(i)
 			return nil
 		end
 	end
-	return true, j.Combo, k
+	return true, j.Combo, k, j.TimerDur
 end
 local function i()
 	local j = { balloon = ac.webhook_balloon }

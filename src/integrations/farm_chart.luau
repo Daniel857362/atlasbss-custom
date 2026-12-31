@@ -48,6 +48,23 @@ local labels = {
 	"JELLY",
 	"GUIDING",
 }
+local function liveValue(row, i)
+	local v = row.values[i]
+	if not v or v <= 0 then
+		return "0"
+	end
+	if i == 23 or i == 24 then
+		local remaining = (row.expiry[i] or row.t) - row.t
+		if remaining <= 0 then
+			return "0"
+		end
+		local duration = row.durations[i] or (if i == 24 then 14400 else 9000)
+		local f = math.clamp(remaining / duration, 0, 1)
+		local multiplier = if i == 24 then 1.01 + 0.19 * f else 1 + 5 * f
+		return string.format("X%.2f", math.floor(multiplier * 100 + 0.5) / 100)
+	end
+	return "X" .. v
+end
 local function analyze(rows, i)
 	local active, area, peak, known = 0, 0, 0, 0
 	local runs = {}
@@ -109,13 +126,16 @@ return function(number, time)
 			mode = 3
 		end
 		totals[mode] += dt
-		local r = { t = t, g = gain, b = bag, m = mode, dt = dt, values = {}, expiry = {} }
+		local r = { t = t, g = gain, b = bag, m = mode, dt = dt, values = {}, expiry = {}, durations = {} }
 		for i, name in names do
-			local ok, start, count, remaining = pcall(buff, name)
+			local ok, start, count, remaining, duration = pcall(buff, name)
 			if ok then
 				r.values[i] = if start then math.max(1, tonumber(count) or 1) else 0
 				if remaining then
 					r.expiry[i] = t + remaining
+					if (i == 23 or i == 24) and duration and duration > 0 then
+						r.durations[i] = duration
+					end
 				end
 			end
 		end
@@ -454,28 +474,12 @@ return function(number, time)
 		else
 			local y = 714
 			panel(792, y, 312, liveHeight, "BUFFS   /   NOW")
-			local function value(i)
-				local v = last.values[i]
-				if not v then
-					return "--"
-				end
-				if v == 0 then
-					return "X0"
-				end
-				if i == 23 and last.expiry[i] then
-					return string.format("X%.2f", 1 + 5 * math.clamp((last.expiry[i] - last.t) / 9000, 0, 1))
-				end
-				if i == 24 then
-					return "ON"
-				end
-				return "X" .. v
-			end
 			local live = if extra.balloon then { 21, 22, 23, 24, 26 } else { 21, 23, 24, 26 }
 			for k, i in live do
 				local x = math.round(798 + (k - 0.5) * 300 / #live)
 				icon(i, x, y + (if i == 22 or i == 24 then 57 else 38), 42)
 				box(x - 21, y + 80, 42, 18, 0)
-				text(x, y + 83, value(i), 3, 1, true)
+				text(x, y + 83, liveValue(last, i), 3, 1, true)
 			end
 			text(810, y + 115, "EFFECT", 4, 1)
 			text(960, y + 115, "STACK", 4, 1)
@@ -495,7 +499,7 @@ return function(number, time)
 						colors[i] or 3,
 						1
 					)
-					text(960, yy, value(i), 3, 1)
+					text(960, yy, liveValue(last, i), 3, 1)
 					text(1026, yy, if last.expiry[i] then time(math.max(0, last.expiry[i] - last.t)) else "--", 4, 1)
 					n += 1
 				end
