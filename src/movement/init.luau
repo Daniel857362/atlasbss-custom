@@ -167,6 +167,8 @@ const CLOUD_BOOSTS = {
 
 local Guard = require("@s/features/boss_guard")
 local guardConfig = require("@s/core/config").State
+local WindyControl = require("@s/features/windy_control")
+local WindyField = require("@s/movement/field")
 const function FarmParticle<K, V>(
 	target: Vector3 | BasePart,
 	range: number,
@@ -192,6 +194,25 @@ const function FarmParticle<K, V>(
 		end
 
 		const player_pos = root.Position
+		local t1 = State.Task1
+		if t1 and t1.Name == "windy" and WindyControl.last then
+			if WindyControl.Transition(Items.WindyMob, WindyField.Find, os.clock()) or not WindyControl.last then
+				return false
+			end
+			local body = WindyControl.Alive(WindyControl.last.id)
+			if
+				not body
+				or WindyControl.Knockback(
+					root.AssemblyLinearVelocity,
+					humanoid.WalkSpeed,
+					humanoid.FloorMaterial ~= Enum.Material.Air,
+					player_pos,
+					body.Position
+				)
+			then
+				return false
+			end
+		end
 		const pos = if moving then target.Position else target
 		if not Context.NoField and (State.FieldName == "Mountain Top Field" or State.FieldName == "Stump Field") then
 			local g = Guard.current(State, Items, guardConfig)

@@ -13,6 +13,7 @@ const Listeners = require("@s/core/listeners")
 const FindField = require("@s/movement/field").Find
 
 const Mobs = Items.Mob
+local WindyControl = require("@s/features/windy_control")
 const tracked_bosses: { [Instance]: BossKey? } = {}
 type BossKey = "CocoCrab" | "KingBeetle" | "StumpSnail" | "TunnelBear"
 
@@ -186,6 +187,15 @@ const function removed(instance: Instance)
 
 		if bucket then
 			bucket[instance] = nil
+			if
+				bucket == Items.WindyMob
+				and EnabledTasks.windy_loot
+				and WindyControl.last
+				and WindyControl.last.id == instance
+				and WindyControl.OpenLoot(os.clock())
+			then
+				Manager.CancelTask1("windy_loot")
+			end
 		end
 	end
 end

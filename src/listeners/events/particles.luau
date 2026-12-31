@@ -35,7 +35,20 @@ const function added(instance: Instance)
 			avoid[pos] = math.max(avoid[pos] or 0, radius)
 
 			const vicious = Items.Vicious
-			if vicious and State.Task2 and State.Root and (State.Root.Position - instance.Position).Magnitude < radius + 12 then
+			local t1 = State.Task1
+			if
+				t1
+				and (t1.Name == "windy" or t1.Name == "windy_loot")
+				and State.Root
+				and (State.Root.Position - instance.Position).Magnitude < radius + 12
+			then
+				Context.Cancelled2 = true
+			elseif
+				vicious
+				and State.Task2
+				and State.Root
+				and (State.Root.Position - instance.Position).Magnitude < radius + 12
+			then
 				Context.Cancelled2 = true
 			elseif instance.Size.X == 10 and State.Status == "farm" then
 				const now = clock()
@@ -71,7 +84,9 @@ const function removed(instance: Instance)
 	if name == "WarningDisk" then
 		if instance:IsA("BasePart") then
 			const pos = disks[instance]
-			if not pos then return end
+			if not pos then
+				return
+			end
 			disks[instance] = nil
 			task_delay(2, function()
 				const count = (pending[pos] or 1) - 1
@@ -93,6 +108,8 @@ const particles = workspace.Particles
 Listeners.Add("particles1", particles.ChildAdded:Connect(added))
 Listeners.Add("particles2", particles.ChildRemoved:Connect(removed))
 for _, particle in particles:GetChildren() do
-	if particle.Name == "WarningDisk" or particle.Name == "Guiding Star" then added(particle) end
+	if particle.Name == "WarningDisk" or particle.Name == "Guiding Star" then
+		added(particle)
+	end
 end
 return nil
