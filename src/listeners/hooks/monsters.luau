@@ -4,6 +4,7 @@ const StateConfig = require("@s/core/config").State
 const StateHooks = require("@s/listeners/state")
 const Hooks = StateHooks.List
 const KillTimes = StateHooks.Items.KillTime
+const ValidKill = require("@s/features/mob_timer_core").ValidKill
 
 const Events = require("@s/remotes").Events
 const func = getconnections(Events.ServerMonsterEvent.OnClientEvent)[1].Function
@@ -31,7 +32,17 @@ const function on_event(data: Types.MonsterEventData, ...: unknown): ...unknown
 		const spawner = data.Spawner
 		const kill_time = data.KillTime
 
-		if spawner and kill_time then
+		-- Existing hook only: don't let duplicate/out-of-order or invalid
+		-- events overwrite newer server-confirmed per-spawner timestamps.
+		const ok, now = pcall(workspace.GetServerTimeNow, workspace)
+		if
+			ok
+			and type(spawner) == "string"
+			and spawner ~= ""
+			and type(kill_time) == "number"
+			and ValidKill(kill_time, now)
+			and kill_time > (KillTimes[spawner] or 0)
+		then
 			KillTimes[spawner] = kill_time
 		end
 	elseif action == "Damage" and StateConfig.hide_main then

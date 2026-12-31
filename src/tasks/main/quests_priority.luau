@@ -9,6 +9,7 @@ local R = require("@s/remotes")
 local Services = require("@s/services")
 local Toys = require("@s/features/toys")
 local Shrine = require("@s/features/wind_shrine")
+local MobTimers = require("@s/features/mob_timers")
 local matches = {
 	["Memory Match"] = "memorymatch_basic",
 	["Night Memory Match"] = "memorymatch_night",
@@ -16,15 +17,8 @@ local matches = {
 	["Extreme Memory Match"] = "memorymatch_extreme",
 	["Winter Memory Match"] = "memorymatch_winter",
 }
-local fields = {
-	Ladybug = { "Mushroom Field", "Strawberry Field", "Clover Field" },
-	["Rhino Beetle"] = { "Blue Flower Field", "Bamboo Field", "Clover Field", "Pineapple Patch" },
-	Spider = { "Spider Field" },
-	Werewolf = { "Cactus Field", "Pumpkin Patch" },
-	Mantis = { "Pine Tree Forest", "Pineapple Patch" },
-	Scorpion = { "Rose Field" },
-	Rage = { "Mushroom Field", "Blue Flower Field", "Spider Field", "Rose Field", "Pine Tree Forest" },
-}
+-- Rage quests are field visits, not kills of a particular spawner.
+local rageFields = { "Mushroom Field", "Blue Flower Field", "Spider Field", "Rose Field", "Pine Tree Forest" }
 local retry = {}
 local active, untilTime
 local nextCheck = 0
@@ -66,6 +60,7 @@ local function share(now)
 end
 Manager.Add("quests_priority", function(context)
 	if not S.quest_enabled then
+		MobTimers.Clear("quest")
 		return true
 	end
 	local now = os.clock()
@@ -118,11 +113,21 @@ Manager.Add("quests_priority", function(context)
 		end
 	end
 	for _, q in list do
-		local target = if q.Type == "Rage" then "Rage" elseif q.Type == "Mob" then q.MonsterType else nil
-		if not target or not fields[target] then
+		if S.quest_mobs and q.Type == "Mob" and q.MonsterType and MobTimers.Settings[q.MonsterType] then
+			local mobTarget = MobTimers.Choose("quest", { [q.MonsterType] = true })
+			if mobTarget then
+				active = nil
+				context.ActiveQuest = q
+				context.QuestGoal = "Defeat " .. mobTarget.mob
+				Field.Set(mobTarget.field, true, true)
+				State.Console.Status(true, "Auto Quest:", mobTarget.mob, "in", mobTarget.field)
+				return "farm"
+			end
+		end
+		if q.Type ~= "Rage" then
 			continue
 		end
-		for _, f in fields[target] do
+		for _, f in rageFields do
 			if not available(f) or now < (retry[f] or 0) then
 				continue
 			end
@@ -135,17 +140,20 @@ Manager.Add("quests_priority", function(context)
 				active = nil
 				continue
 			end
+			MobTimers.Clear("quest")
 			context.ActiveQuest = q
-			context.QuestGoal = if q.Type == "Rage" then "Rage tokens" else "Defeat " .. target
+			context.QuestGoal = "Rage tokens"
 			Field.Set(f, true, true)
-			State.Console.Status(true, "Auto Quest:", target, "in", f)
+			State.Console.Status(true, "Auto Quest:", "Rage", "in", f)
 			return "farm"
 		end
 	end
+	MobTimers.Clear("quest")
 	active = nil
 	return true
 end)
 local function refresh()
+	MobTimers.Clear("quest")
 	State.QuestBounce = false
 	active = nil
 	Q.Reset()

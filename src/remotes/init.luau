@@ -105,12 +105,16 @@ const function IsGateOpen(gate_name: string, data: Types.ClientStatCache): boole
 	return false
 end
 
-const function IsMobReady(mob: string): boolean
-	const cooldown = SecureCall(
+const function GetSpawnerCooldown(mob: string): number?
+	return SecureCall(
 		ClientMonsterTools.GetSpawnerCooldown,
 		ReplicatedStorage.ClientScripts.Listeners.MonsterListener,
 		mob
 	)
+end
+
+const function IsMobReady(mob: string): boolean
+	const cooldown = GetSpawnerCooldown(mob)
 
 	if not cooldown then
 		return false
@@ -175,6 +179,7 @@ return {
 	IsPlayerFrozen = IsPlayerFrozen,
 	IsGateOpen = IsGateOpen,
 	IsMobReady = IsMobReady,
+	GetSpawnerCooldown = GetSpawnerCooldown,
 
 	--for rbc mobs
 	LocalAnimation = LocalAnimation,
