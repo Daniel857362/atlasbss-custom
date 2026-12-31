@@ -50189,6 +50189,28 @@ return function(ag, ah, ai, aj, ak)
 	}
 end
 end a.ci=function()local ab=a.cache.ci if not ab then ab={c=aa()}a.cache.ci=ab end return ab.c end end do local function aa()
+return {palette={2368553,16108023,9566607,8951192,16382453,529678,591880,482311,10662057,7830652,5543647,16054077,16248507,15723283,12987437,5781293,4092477,1552409,11643459,4085302,2171424,8960221,16711422,14211803,8209198,12488111,9298160,14788827,15789034,15982729,2894381,7566119,456710,2894381,5791328,4435278,4409865,14766897,15030093,11422004,2965542,11562818,3552820,2828587,12699847,14727204,2894381,2907346,11385470},
+[1]="JCCCCCCCCCCCCCCCCIDJJJJDCCCCCCCCCCCCCCCCdCCCCCCCCCCCCCCCIDKKKKKDDCCCCCCCCCCCCCCCJCCCCCCCCCCCCCCDKKKKKKKKKDCCCCCCCCCCCCCCdCCCCCCCCCCCCCDKKKKKKKKKKKDCCCCCCCCCCCCCJCCCCCCCCCCCCCDKKKKKKKKKKKDCCCCCCCCCCCCCJCCCCCCCCCCCCDKKKKKKKKKKKKKDCCCCCCCCCCCCJCCCCCCCCCCCCDKKKKKKKKKKKKKDCCCCCCCCCCCCJCCCCCCCCCCCCKKKKKKKKKKKKKKDCCCCCCCCCCCCJCCCCCCCCCCCCKKKKKKKKKKKKKKKCCCCCCCCCCCCJCCCCCCCCCCCCKKKKKKKKKKKKKKKCCCCCCCCCCCCJCCCCCCCCCCCCKKKKKKKKKKKKKKKCCCCCCCCCCCCdCCCCCCCCCCCCDKKKKKKKKKKKKKDCCCCCCCCCCCCdCCCCCCCCCCCCDKKKKKKKKKKKKKDCCqqqCCCCCCCdCCCCDDDKKKKDDKKKKDmmmDKKKKDqjjgjjjqCCCCdCCDDKKKKKKKKKKKKKI]]]VKKKDgggggggggjqCCJCDKKKKKKKKKKKKKKKI]]]DKKDgggggggggggjqCJIKKKKKKKKKKKKKKKDI]]]IDDgggggggggggggjqJDKKKKKKKKKKKKKKDII]]]IIJggggggggggggggjcKKKKKKKKKKKKDVVIIm]]]mIIZIjgggggggggggjcKKKKKKKKKKKKI]]]]]]]]]]]]]ZggggggggggggcKKKKKKKKKKKKI]]]]]]]]]]]]]ZggggggggggggcKKKKKKKKKKKKV]]XX]]]]XXXXXZggggggggggggcKKKKKKKKKKKKDDDDDI]]]DDDJjjggggggggggggJDKKKKKKKKKKKKKKDII]]]IIjggggggggggggggjJDKKKKKKKKKKKKKKDJI]]]DjggggggggggggggjqdCDKKKKKKKKKKKKDggZ]]]ZggggggggggggggjqCJCCIDKKKKKKKKKDgggZ]]]ZggggjgggggggjqqCCdCCCCCDDKKKDDDggggjZZZgggggqqjjjjSqqCCCCdCCCCCCCCCCCCSgggggggggggggqCCCCCCCCCCCCJCCCCCCCCCCCCjgggggggggggggjCCCCCCCCCCCCJCCCCCCCCCCCqjgggggggggggggjCCCCCCCCCCCCJCCCCCCCCCCCqjgggggggggggggjCCCCCCCCCCCCJCCCCCCCCCCCqjgggggggggggggjCCCCCCCCCCCCJCCCCCCCCCCCCjgggggggggggggjCCCCCCCCCCCCJCCCCCCCCCCCCSgggggggggggggqCCCCCCCCCCCCJCCCCCCCCCCCCqggggggggggggjqCCCCCCCCCCCCdCCCCCCCCCCCCCjgggggggggggSCCCCCCCCCCCCCdCCCCCCCCCCCCCqjgggggggggjqCCCCCCCCCCCCCJCCCCCCCCCCCCCCqjgggggggjqCCCCCCCCCCCCCCJCCCCCCCCCCCCCCCqjjgggjjqCCCCCCCCCCCCCCC",
+[4]="IEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEIWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWIWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWIWWWWWWWWWWWWWWWWWWWWWEEWWWWWWWWWWWWWWWWIWWWWWWWWWWWWWWWWWEEEXIImmX]EWWWWWWWWWWWIWWWWWWWWWWWWWEE]mIXXDDDDDDIImEWWWWWWWWWIWWWWWWWWWWE]XmmmmXEmDDDDDDDDDXWWWWWWWWWIWWWWWWWEEXmImX]EWWEmDDDDDDDDDmWWWWWWWWWIWWWWEEXmmX]EWWWWWWEIDDDDDDDDDXWWWWWWWWWIWWWE]]]EWWWWWWWWWW]IDDDDDDDDDXWWWWWWWWWIWWWWWWWWWWWWWWWWWWXDDDDDDDDDD]WWWWWWWWWIWWWWWWWWWWWWWWWWWWXDDDDDDDDDIEWWWWWWWWWIWWWWWWWWWWEXXmXXXXXIDDDDDDDDmWWWWWWWWWWIWWWWWWWWWW]DJJJJJJDDJDDDDDDDXWWWWWW]]WWIWWWWWWWWWWmJJJDDDDJJJJJJJJDIX]WWWW]IDXEIWWWWWWWWWEDJJIXXXmJJJJJJJJJJDImEWXDDDIEIWWWWWEEEEmJJJXWWWXJJJJJJJJJJDJJDIDJDI]WIWW]XmmIm]DJJIEWWWmJJJJJJJJJImIDJJJDI]WWIWWEEE]]EEXID]WWWWIJJJJJJJJJmEEXIDJIEWWWIWWWWWWWWWWE]WWWWEDJJJJJJJJJXWWWW]XEWWWWIWWWWWWWWWWWWWWWW]JJJJJJJJJDXWWWWWWWWWWWIWWWWWWWWWWWWWWWWXJJJJJJJJJD]WWWWWWWWWWWIWWWWWWWWWWWWWWWWmJJJJJJJJJDEWWWWWWWWWWWIWWWWWWWWWWWWWWWEIJJJJJJJJJIWWWWWWWWWWWWIWWWWEWWWWWWWWWWmJJJJJJJJJJmWWWWWWWWWWWWIWWWW]XEWWWWWWEmJJJJJImJJJJmWWWWWWWWWWWWIWWWEDJDm]WWWWmJccJJIE]DJJJDEWWWWWWWWWWWIWWEmccccJIm]XJccccD]WWmcccJmWWWWWWWWWWWIWWXJccccccJJJccccD]WWWEDcccDEWWWWWWWWWWIWW]mDcccccccccccD]WWWWWmcccJXWWWWWWWWWWIWWWWE]mIJJcccccJXWWWWEmJccccIWWWWWWWWWWIWWWWWWWE]XmDJcJXEWWW]IJccccDXWWWWWWWWWWIWWWWWWWWWE]]]mXWWWWXJcccccD]WWWWWWWWWWWIWWWWWWWWWWE]XXmmX]mcccccJIEWWWWWWWWWWWWIWWWWWWWWWWWWWE]XmImJcccJmEWWWWWWWWWWWWWIWWWWWWWWWWWWWWWWWWWmccJXWWWWWWWWWWWWWWWIWWWWWWWWWWWWWWWWWWWEmI]WWWWWWWWWWWWWWWWIWWWWWWWWWWWWWWWWWWWWEEWWWWWWWWWWWWWWWWWIWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWIEWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+[5]="RaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaRaaaaaaaaaaaaaaaRRRHHHRRRRaaaaaaaaaaaaaaRaaaaaaaaaaaaRRHHFFFFFFFHHHRaaaaaaaaaaaaRaaaaaaaaaaaRHFGGGGFFFGGGFFFHRaaaaaaaaaaRaaaaaaaaaaHFFGGGGFHHHFFGGGGFHRaaaaaaaaaRaaaaaaaaRHFGGGGGFHRaRRFFGGGGFFRaaaaaaaaRaaaaaaaRHFGGGGGFHRaaaaRFGGGGGFFRaaaaaaaRaaaaaaaHFGGGGGGFRaaaaaaHFGGGGFGHRaaaaaaRaaaaaaRFFGGGGGFHaaaaaaaRHFGGGFGFHRaaaaaRaaaaaRFFGGGGGGFRaaaaaaaaHFGGGGGFFRaaaaaRaaaaaHFGGGGGGFHaaaaaaaaaRFGGGGGGFFRaaaaRaaaaRFGGGGGGGFRaaaaaaaaaRHGGGGGGGFHRaaaRaaaRFGGGFFGGGFRaaaaaaaaaaHFGGGGGGGFRaaaRaaRHFGGGGGGGGHRaaaaaaaaaaHFGGGGGGGGHRaaRaaRFFFGGGGGGGHaaaaaaaaaaaRFGGGGGGGGFHaaRaRHFGGGGGGGGGHaaaaaaaaaaaRFGGGGGGGGFFRaRaHFGGGGGGFGGFHaaaaaaaaaaaRFGGGGGGGGGFRaRaRFGGGGGGGGGFHaaaaaaaaaaaRFGGGGGGGGGFRaRaaHFGGGGGGGGGHaaaaaaaaaaaRFGGGGGGGGFHRaRaaRHFGGGGGGGGHRaaaaaaaaaaRFGGGGGGFGFRaaRaaaRFGGFFGGGGHRaaaaaaaaaaHFGGGGGGGFHaaaRaaaRHFGFFGGGGFRaaaaaaaaaaHGGGGGGGGHRaaaRaaaaRHGGGGGGGFRaaaaaaaaaRFGFGGGGGFRaaaaRaaaaaRFGGGGGGGHRaaaaaaaaRFGGGGGGFHRaaaaRaaaaaaHFGGGGGGFRaaaaaaaRHFGGGFGGHRaaaaaRaaaaaaRHFGGFGGFHRaaaaaaRFGGGGGGFRaaaaaaRaaaaaaaRHFGFGGGFHaaaaaRHFGGGGGFHaaaaaaaRaaaaaaaaRHGFGGGGFHRaaRHFGGGFGFHRaaaaaaaRaaaaaaaaaRHFFGGGFFHRRHFGGGGFFHRaaaaaaaaRaaaaaaaaaaRHFFGGGGFFFGGGGFFHRRaaaaaaaaaRaaaaaaaaaaaaRHFFFGGGGGGFFHRRaaaaaaaaaaaRaaaaaaaaaaaaaaRRHHHHHHHHRaaaaaaaaaaaaaaRaaaaaaaaaaaaaaaaaRRRRRaaaaaaaaaaaaaaaaaRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaRRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
+[6]="UUUUUUUUUUUUUUUUUUUccUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUDcUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUmJUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU_]IUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUcEmUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUDWXlUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUAmWEkUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUkXWWcUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUcEWWDUUUUUUUUUUUUA_UUUUUUUUUUUUUUUUUUUUUJEWWmAUUUUUUUUUUkJkUUUUUUUUkcUUUUUUUUUUADEWWX_UUUUUUUUUcmcUUUUUUUUUlmITlUUUUUUU_mEWWETUUUUUUUkD]IlUUUUUUUUUUc]XDcUUUUUUkXWWWEcUUUUUUcmEXTUUUUUUUUUUUlIEE]DkUUUUc]WWWEJAUUUAJ]E]cUUUUUUUUUUUUUc]WWWXJkUUJEWEWEDAUAkIEWEDUUUUUUUUUUUUUUADEWWWEmJkIWWm]WIlAJXEWWmkUUUUUUUUUUUUUUU_XWWWWWEXXWWJXWmkIEWWWEcUUUUUUUUUUUUUUUUUJ]WWWWWWWW]TmW]XWWWWEJUUUUUUUUUUUUUUUUUUkmWWWWWWWWmADWWWWWWEIlUUUUUUUUUUUUUUUUUUUcEWWWEWWEJUJEEEEWWXTUUUUUUUUUUUUUllAUUUUlIWWWXIIITUcmDJXEEJAUUUUUUUUUUUUlJIIIDDJJDEWWXTlAAUAk_DEWEmDJckAUUUUUUUUUUcm]EWWWWWWWWm_UUUUUJ]WWWWWWE]XIDcck_UUUUUkJmEWWWWWWWEDUUUUTXWWWWWWWWWWWWEXDTAUUUUUUlcXEWWWWWEJUUUUcEWWWWWWWWWW]mJkAUUUUUUUUUUkDXWWWWmkkcckAIEWWWWWEXmJTUUUUUUUUUUUUUUUkmWWWEDDXE]mDJ]WWW]IJT_UUUUUUUUUUUUUUUUlDWWWWWWWWWWWWEEWWWmlUUUUUUUUUUUUUUUUUUlD]WWWWWWWWWWWWWWWWWXTUUUUUUUUUUUUUUUUUlDEWWWWWWWWWWWEWWWWWWEJAUUUUUUUUUUUUUUUlJEWWE]]XmEWWW]JIEWWWWWmUUUUUUUUUUUUUUUAJXXmIJcTkT]WWWmklJXWWWW]TUUUUUUUUUUUUUUkcTk_lUUUUkXWWWDUUAcXWWEWIUUUUUUUUUUUUUUUUUUUUUUUUAmWW]kUUUUkmEWW]kUUUUUUUUUUUUUUUUUUUUUUUUDWEDUUUUUUkD]WWJUUUUUUUUUUUUUUUUUUUUUUUUJWXkUUUUUUUUJ]WIlUUUUUUUUUUUUUUUUUUUUUUUT]IUUUUUUUUUUcmXTUUUUUUUUUUUUUUUUUUUUUUU_mcUUUUUUUUUUUkIJUUUUUUUUUUUUUUUUUUUUUUUAJ_UUUUUUUUUUUUAcUUUUUUUUUUUUUUUUUUUUUUUU_UUUUUUUUUUUUUUUUUUUUUUU",
+[7]="SLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLLLnnnLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLqqqJJJqqqLLLLLLLLLLLLLLLLSLLLLLLLLLLLLqqJJpppppJJJqLLLLLLLLLLLLLLSLLLLLLLLLLLqJppppppppppJJqLLLLLLLLLLLLLSLLLLLLLLLLqJpppppppppppppJqLLLLLLLLLLLLSLLLLLLLLLqJpppppppppppppppJqLLLLLLLLLLLSLLLLLLLLqJpppppppppppppppppJSLLLLLLLLLLSLLLLLLLLDppppppppppppppppppJqLLLLLLLLLLSLLLLLLLSJpppppppppppppppppppJSLLLLLLLLLSLLLLLLLSJpppppppppppppppppppJSLLLLLLLLLSLLLLLLLqJpppppppppppppppppppJSLLLLLLLLLSLLLLLLLqJpppppppppppppppppppJqLLLLLLLLLSLLLLLLLqJppppppppppppppppppppJLLLLLLLLLSLLLLLLLqJpppppppppppppppppppcJLLLLLLLLLSLLLLLLLSJpppppppppppppppppppJqLLLLLLLLLSLLLLLLLSJpppppppppppppppppppJSLLLLLLLLLSLLLLLLLLDpppppppppppppppppppJSLLLLLLLLLSLLLLLLLLqJppppppppppppppppppJSLLLLLLLLLSLLLLLLLLLSJpppppppppppppppppJSLLLLLLLLLSLLLLLLLLLnqJppppppppppppppppDLLLLLLLLLLSLLLLLLLLLLLqJppppppppppppppcqLLLLLLLLLLSLLLLLLLLLLLLSJJppppppppppppJqLLLLLLLLLLSLLLLLLLLLLLLLSqJJJJpppppppJJDSLLLLLLLLLSLLLLLLLLLLLLLLLLLSSJJJpppJDJJSLLLLLLLLLSLLLLLLLLLLLLLLLLLLLLqqJJJJJJJSLLLLLLLLLSLLLLLLLLLLLLLLLLLLLLLLSJJJcJqLLLLLLLLLLSLLLLLLLLLLLLLLLLnSSnLSSSqJJSLLLLLLLLLLLSLLLLLLLLLLLLLLLnSSSSSSSnSSSLLLLLLLLLLLLSLLLLLLLLLLLLLLLSSSSSSSnLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLSSLLLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLnSSLLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLLS`SLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLLSSnLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLLnnLLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+[8]="SLLLLLLLLLLLLLLLLLLM]MLLLLLLLLLLLLLNNLLLSNNNNNNNNNNNNNNNNN^]W]LNNNNNNNNNNNNNNNNLSNNNNNNNNNNNNNNNNLMEWE^LNNNNNNNNNNNNNNNLSNNNNNNNNNNNNNNNN^EWWWMLNNNNNNNNNNNNNNNLSNNNNNNNNNNNNNNNLMEEEEE^LNNNNNNNNNNNNNNLSNNNNNNNNNNNNNNNLMWWWEWMLNNNNNNNNNNNNNNLSNNNNNNNNNNNNNNL^EWWWWWE^NNNNNNNNNNNNNNLSNNNNNNNNNNNNNNLMWWWWWWWMLNNNNNNNNNNNNNLSNNNNNNNNNNNNNL^EWWWWWWWE^LNNNNNNNNNNNNLSNNNNNNNNNNNNNLMWWWWWWWWWMLNNNNNNNNNNNNLSNNNNNNNNNNNNN^EWWWWWWWEWE^NNNNNNNNNNNNLSNNNNNNNNNNNLLMWEWWWWWWEEEMLNNNNNNNNNNNLSNNNNNNLLL^^MMEWWWWWWWWWWWEMM^^LLLNNNNNLSLLL^^MMMMEEEEWWWWWWWWWWWWWEEEE]MM^^^^LLqM]EEEEEWWWWWWWWWWWWWWWWWWWWEEEEWWEEEEMMIEEEWWWWWWEWWWWWWWWWWWWWWWWWWWWWWWWEEEWEqEEEWWWWWWWWWWWWWWWWWWWWWWWWWWWWEEWEEWE]S^EWEEWWWWWWWWWWWWWWWWWWWWWWWWWWWWWEWWM^SL^MWWWWEWWWWWWWWWWWWWWWWWWWWWWWWWEWEM^LSLL^MWWWWWEWWWWWWWWWWWWWWWWWWWWEEWWWM^LLSNNL^EEWWWEWWWWWWWWWWWWWWWWWWWEWWWW]^NNNSNNNL^]WWWWWWWWWWWWWWWWWWWWWWWEWWWM^LNNNSNNNNL^]EWWWWWWWWWWWWWWWWWWWWWWWEM^LNNNNSLNNNNL^EWEWWWWWWWWWWWWWWWWWWWWWM^LNNNNNSNNNNNNL^]WWWWWWWWWWWWWWWWWWWEE]^LNNNNNLSNNNNNNNLMEWWWWWWWWWWWWWWWWWWEEMLNNNNNNLSNNNNNNNN^EWWWWWWWWWWWWWWWWWWWE^NNNNNNNLSNNNNNNNLMWWWWWWWWWWWWWWWWWWWWE^NNNNNNNLSNNNNNNNLMWWWWWWWWWWWWWWWWWWWWEMLNNNNNNLSNNNNNNNLMWWWWWWWWWWWWWWWWWWWWEMLNNNNNNLSNNNNNNNLEEWWWWWWWEWWWWWWWWWWWEELNNNNNNLSNNNNNNN^EWWWWWWWWWWWWWWWWWWWWEELNNNNNNLSNNNNNNN^EWWWWWWWWWEEEWWWWWWWWWE^NNNNNNLSNNNNNNLMEWWWWWWWWEE]EEEWWWWWWWW^LNNNNNLSNNNNNNLMWWWWWWWWEM^L^MEEWWWEWWWMLNNNNNLSNNNNNNLMWWWWWWEM^LLNNL^MEWWEWWWMLNNNNNLSNNNNNNL]WEEWEM^LLNNNNNNLM]EWWWW]LNNNNNNSNNNNNN^EWWEEM^LNNNNNNNNNL^MEEWWE^NNNNNLSNNNNNL^EEEM^LNNNNNNNNNNNNNL^MEEE^NNNNNLSLLLLLL^MM^LLLLLLLLLLLLLLLLLL^^MM^LLLLLL",
+[9]="YOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOhOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOYYOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOYPkYOOOOOOOOOOOOOOOOOhPPYOOOOhOOYPYPPOOOOOOOOOOOOOOOOOYPcPYOOOhOOPYYPPOOOOOOOOOOOOOOOOOYPYPPPPhYYYPjYPYOOOOOOOOOOOOOOOOOYPYPkkPPPPPPYYPYOOOOOOOOOOOOOOOOOYP`YPkcP_cPPYYPYOOOOOOOOOOOOOOOOOYPjYPPcP_YYYYYPPOOOOOOOOOOOOOOOOOYPjYPYYPkPYYYYPPhOOOOOOOOOOOOOOOOYYYYYYPkPPPYYYPPPOOOOOOOOOOOOOOOOPcYYYPPPhYPPPYYPPPhOOYYPPPYYYYYhYPYYYPPPhhYPkkYYYPkPPPPkiTTTTTTkPPYYYPPPYOYPTPkPYYYYPPTQQQddddddQTPYYPkkPhOYPPYYYYYYYYcQddQQQQQdddQTYYPkkPPOhYPkPPPPYYcQddQkkkkkTQdQQYYYPPPPOOOhPPPPPkPcdQQkYhOOYPkQQQTPYYPPhOOOOOhYYYPkQdQkYOOOOOOYPQdQiPPPYOOhOOOOOOOPTdQTYOOOOOOOOYkdQTPPYOOOOOOOOOOhPQdQPhOOOhOOOOhPQQTYOOOOOOOOOOOOhkQdTPOOYPPPPYOhkQQTYOOOOOOOOOOOOYkdQTPOhPYhYYPPhPQQTYOOOOOOOOOOOOYkdQTPOPPjjhhYPYPQQkYOOOOOOOOOOOOhkQQTPhPYgjhhYPYPQQkYOOOOOOOOOOOOOPQQQPhPYhhhhYPYPQQkYOOOOOOOOOOOOOPTQQPhPPYYYYPPYPQQTPOOOOOOOOOOOOhPQQTPOYPPPPPPhhPQQTPOOOOOOOOOOOOhPQQPYOOhYPPYhOOYPTkYOOOOOOOOOOOOOYPPYOOOOOOOOOOOhYYYOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOhOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOhOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+[10]="FFFFiQQQQQQQQQQQQQQQQQQQQQQQTFFFFFFFFFiQQQQQQQQQQQQQQQQQQQQQTFFFFFFFFFFFiQQQQQQQQQQQQQQQQQQQTFFFFFFFFFFFFFiQQQQQQQQQQQQQQQQQTFFFFFFFiFFFFFFFiQQQQQQQQQQQQQQQTFFFFFFFiTTFFFFFFFiTTTTTTTTTTTTTTFFFFFFFiQTQTFFFFFFFFUiieeeeiieiUFFFFFFFiQQTQQTFFFFFFeSnnnnnnnnnn`FFFFFFiQQQTQQQTFFFFUnnnnnnnnnnnNneFFGFiQQQQTQQQQTFFF`nnnSSSSSSSSnnjFFFiQQQQQTQQQQQiFennn`````````SnneFlQQQQQQTQQQQTUUSnn```````````nnSFUQQQQQQTQQQQiF`nnS```````````SnneFiQQQQQTQQQTFennn`````````````nnnUUTQQQQTQQQUUSNnj`````````````Snn`FiQQQQTQQQU`nnn```````````````nnnUiQQQQTQQQUUSnn```````````````nnnUiQQQQTQQQiFennn`````````````Snn`FTQQQQTQQQTUF`nnj````````````nnSUiQQQQQTQQQQTFUnnn```````````nnneFTQQQQQTQQQQQiF`nnS`````````jnnjFiQQQQQQTQQQQQTUFSnnj````````nnSUiQQQQQQQTQQQQQTFFennnnnnnnnnnnn`GFiQQQQQQTQQQQTFFFF`nnnnnnnnnnnjUFFFiQQQQQTQQQTFFFFFFeeeeeeeeeeeUFFFFFiQQQQTQQTFFFFFFFiiiiiiiiiiiFFFFFFFiQQQTQTFFFFFFFiQQQQQQQQQQQTFFFFFFFiQQTTFFFFFFFiQQQQQQQQQQQQQTFFFFFFFiQiFFFFFFFiQQQQQQQQQQQQQQQTFFFFFFFiFFFFFFFiQQQQQQQQQQQQQQQQQTFFFFFFFFFFFFFiQQQQQQQQQQQQQQQQQQQTFFFFFFFFFFFiQQQQQQQQQQQQQQQQQQQQQTFFFFFFFFFiQQQQQQQQQQQQQQQQQQQQQQQTFFFF",
+[11]="FFFUkTTTTTTTTTTTTTTTTTTTTTTTTAFFFFFFFUQQQQQQQQQQQQQQQQQQQQQQQiFFFFFFFFFUTQQQQQQQQQQQQQQQQQQQQiFFFFFFFFFFFUQQQQQQQQQQQTQQQQQQQiFFFFFFUFFFFFFUTQQQQTUUiiUiTQQQQiFFFFFFFTUFFFFFFUQQQTFUJqqTFUQQQiFFFFFFFTTTUFFFFFFUQQUUS^^^^`FTQiFFFFFFFTQTQTUFFFFFFUTUT^^^^^^UTiFFFFFFFTQQTQQTUFFGFiUFFT^^^^^^UUFUUFFFFTQQQTQQQTFFTqqqcUT^^^^^qUiSqqJUFiQQQQTQQQQUi^^^^^`e^^^^^jiq^^^^`FTQQQQTQQQQUc^^^^^^q^^^^^^q^^^^^qFTQQQQTQQQQU`^^^^^^^^^^^^^^^^^^^qFTQQQQTQQQQUc^^^^^^^qPii`^^^^^^^qFTQQQQTQQQQiUJ^^^^^qiFFFU`^^^^^qiFTQQQQTQQQQTUFTJq^^SFFFFFU^^^S`iFiQQQQQTQQQQQiFFUS^^SFFFFFU^^^PUFFTQQQQQTQQQQiFiq^^^^qUFFFFi^^^^q`UUTQQQQTQQQQUiq^^^^^^`UFFkq^^^^^^JFTQQQQTQQQQU`^^^^^^^^qqq^^^^^^^^qFTQQQQTQQQQU`^^^^^^^^^^^^^^^^^^^qFTQQQQTQQQQUT^^^^^q`^^^^^qj^^^^^qFTQQQQTQQQQiF`^^^qiP^^^^^qU`^^^qiFTQQQQTQQQQTUFTJTUFT^^^^^^UFT`TUFTQQQQQTQQQQiFFFFFFFT^^^^^^UFFFFFFUQQQQQTQQQiFFFFFFFFk^^^^^qUUFFFFFFUQQQQTQQiFFFFFFFTiFTq^^qUFTUFFFFFFUTQQTQiFFFFFFFTQQiFiiiUFiQTUFFFFFFUTQTiFFFFFFFTQQQQiiiiiTQQQTUFFFFFFUQiFFFFFFFTQQQQQQQQQQQQQQQTUFFFFFFUFFFFFFFTQQQQQQQQQQQQQQQQQQUFFFFFFFFFFFFTQQQQQQQQQQQQQQQQQQQTUFFFFFFFFFFTQQQQQQQQQQQQQQQQQQQQQTUFFFF",
+[12]="UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUTQQQQQQQQQQQTTTTTTTTTQQQQQQQQQQQQTQQQQQQQQQQQTiTkTTikiQQQQQQQQQQQQTQQQQQQQQQQQTcmIckJIcTTQQQQQQQQQQTQQQQQQQQQQiTcDmmDIIDcTTQQQQQQQQQTQQQQQQQQQTTIIImXmIImmITTkiiTQQQQTQQQQQQTTTTDmmmXXXmmXXmckPYPiTQQQTQQQQQTikkJIXXmXXXmXXXIDPhhYPTQQQTQQQQTkPPkcIImXmXXmXXmIJYhhYPkQQQTQQQQkYYPTQJDDZjZZZZZqJjYYYYYkQQQTQQQTPYhYcQcJJjghghggj`cQ`YYYPiQQTQQTkYhYYJIIIIZhhhhhhYcQQSSYYYkQQTQQkYhYJm]XmmIZjhYYhZmDJQqJ`PPkQQTQQPhY`J]]mIIJhhYkPYhqmXIQQQkkTQQTQQkPYcJ]]mJcYhYPTTPhhcJXDJJcTTQQTTTkPY`D]]IJTYYPTQTkYhYcmmm^JTiQQkkkkq^jm]XqqTkkiQQQkYYTcmXqj`YiTQkImI^^jq]mJcTTTTQQQTkkTQI]qjJJckTkcIXqjjmmDcTkTQQQQQQTkTQJX]XX]XITTkkDXmmmIcQiTQQQQQQQQiTQQJm]]XmDTTTIXXmIJQQQTiTQQQQQQQiQQQ`jDImIkkTicDJcQQQQQcTTQQQQQQTiQQQQQQQcIcTTTTk`qdQQJKcikTQQQQTkT``ccQQQTTkTTQQTT`QQQcJcQTiTTTTPYjgggjSqTiTTQTQQQTiQcc`QQQQkkiikYggggggj`iTQQQTQQQQkYjgghhY``ccYYgffhhhOYkTQQQQTQQQQkhgffhhhhggghhhhhhhhOhkTQQQQTQQQQkhgOhhhhhggfhhhhhhhhhYkTQQQQTQQQQiYhOhhhhhggfhhhhhhhhYPiQQQQQTQQQQTPYhhhhhhhhYYYYYYYYPkiQQQQQQTQQQQQTkYhhhhYYPkkPYYYYYkTQQQQQQQTQQQQQQTkhYYYYkTQTTkkPkkTQQQQQQQQTQQQQQQQikPPPkiQQQQQTTTTQQQQQQQQQ",
+[13]="UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUAll____lAAUUUUUUUUUUUUUUUUUUUUAl_ikk_iiiik__AUUUUUUUUUUUUUUUUU__i`SSe`````S`ei_AUUUUUUUUUUUUUAki`SLLS``````LLqSTklUUUUUUUUUUUlkTSLLLLS``````LLLLq`k_UUUUUUUUUlk`qLLLS`````````SnLLLSk_UUUUUUUlk`SLLS``````q``````SLLLSilUUUUUUk`qLLS```````mJ`qmq```LLL`ilUUUU_iSLLS```````qmI`XEX````LLL`lUUUUk`LLS````````ImmJqXq````SLLSilUU_iSLL````SJ``JmmVI````````SLL`_UUk`LLS```m]]m`I[[VI`````````LLSiAUkSLL````]EE]II[[VVD``````e`SLLT__TqLS`JqJ]]]]II[[VVVV[mmmIq`SLL`__TSS`e`JJm]]mJV[[V[[[[[[[I`e`SS`__kiieee`JJIIJIVVVV[[[[[[I`eeeeeik_kkkeeeeeJIVVVJJJV[[[[[DTeeeeeeik_k_ieeeeeecV[JmXIDV[[[DTeeeeeeeik_TSS`eeeeeeJVJXXXDV[[ITeeeee`SS`_lT^LSeeeeeeJ[Jm[mJ[[[ITeeeee`LL`_UkSLSeeeeeeD[VJDJV[[[VTeeeeeSLLT_Uk`LL`eeeeeV[[[[VV[[[[QeeeeeSLqk_U_eLLSeeeeT[[[[DQJV[[[Jeeee`LL`_AUAkSLL`eeec[[IQieeTD[[IeeeeSLST_UUUkTqLS`eiJmJieeeeeeQIITeeSLL`iAUUUAk`LLSeecTieeeeeeeeicTeSLLSi_UUUUU_iSLLS`eeeeeeeeUeeUeeSLLqT_AUUUUUU_iSLLLSeeUUUUUUeee`SLLSekAUUUUUUUU_i`^LLLS`UUUUUeSSLLLSekAUUUUUUUUUA_i`SLLLSUUUUUeLLLS`ikUUUUUUUUUUUUA_ki`S^S____iT^q`Tk_AUUUUUUUUUUUUUUAl_iTTkkkkkkTTk_AUUUUUUUU",
+[14]="XWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXWWWWWWWWWWWWWWWWWWWWWWEE]mmEWWWWXWWWWWWWWWWWWWWWWWWEEE]mJlFcEWWWWXWWWWWWWWWEEWWWEE]mIJTUGGGGDEWWWWXWWWWWWWWEmmIDJckUGGGGGGGGGXWWWWWXWWWWWWWWETFGGGGGGGGGGGGGGA]WWWWWXWWWWWWWWWJGGGGGGGGGGGFUAUTEWWWWWXWWWWWWWWWmFGGGGGFUkcImXXDcEWWWWWXWWWWWWWWWXAGGGUJIXEWWWWEJJEWWWWWXWWWWWWWWWEkAcI]EEEWWWWWEJJEWWWWWXWWWWWWWWWWcJEWWWWWWWWWWEcDEWWWWWXWWWWWWWWWWDJEWWWWWWWWWWEcDEWWWWWXWWWWWWWWWWIcEWWWWWWWWWWEcDEWWWWWXWWWWWWWWWWmcEWWWWWWWWWWEJJEWWWWWXWWWWWWWWWWXT]WWWWWWWWWWEJJEWWWWWXWWWWWWWWWWXT]WWWWWWWWWWEDcEWWWWWXWWWWWWWWWWXT]WWWWWWWE]]]mTEWWWWWXWWWWWWWWWWXT]WWWWWEmc_AkJk]WWWWWXWWWWWWWWWWXT]WWWWEIUGGGGGF]WWWWWXWWWWWWEEEWmc]WWWEmFGGGGGGGmWWWWWXWWWWEmDJJIIcEWWW]TGGGGGGGGmWWWWWXWWW]JFGGGGFcEWWW]lGGGGGGGF]WWWWWXWWEDGGGGGGGcEWWW]cGGGGGGGDEWWWWWXWEmFGGGGGGGJEWWWEIUGGGGUJ]WWWWWWXWEDGGGGGGGGDWWWWWEmcTTJXEWWWWWWWXWEIGGGGGGGkXEWWWWWWWWWWWWWWWWWWWXWE]TGGGGGkmEEWWWWWWWWWWWWWWWWWWWXWWW]JAUlD]EWWWWWWWWWWWWWWWWWWWWWXWWWWE]]]EEWWWWWWWWWWWWWWWWWWWWWWXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWmEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+[15]="YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjYYYPPYjjjjjjjjYPPYYhjjjjjjjjjjjYYYYUGGUjjjjjjjYGGGPYYYhjjjjjjjYYYYYYPGGGYjjjjjjYFGGUYYYYYhjjjhYYYYYYYYGGGYjjjjjjYlGGUYYYYYYYjYYYYYYYYYPGGGYjjjjjjYlGGUYYYYYYYYPYYYYYYYYGGGGYjjjjjjPGGGUYYYYYYYYPYYYYYYYPGGGGYjjjjjjlGGGUYYYYYYYYPYYYYYYYPGGGGYjjjjjjlGGGUYYYYYYYYPYYYYYYYPGGGGYjjjjjjlGGGUYYYYYYYYPYYYYYYYYUGGUjjjjjjjPGGGlYYYYYYYYPYYYYYYYYPllYjjjjjjjjPGlYYYYYYYYYPYYYYYYYYYYYjjjjjjjjjjYYYYYYYYYYYPYYYYYYYYYYjjjjjjjjjjjjYYYYYYYYYYPYYYYYYYYYjjjjjjjjjjjjjYYYYYYYYYYPYYYYYYYYYjjjjjjjjjjjjjjYYYYYYYYYPYYYYYYYYjjjjjYYYYYYjjjjYYYYYYYYYPYYYYYYYYjjjjYGGGGGGYjjjjYYYYYYYYPYYYYYYYhjjjjPGGGGGGPjjjjYYYYYYYYPYYYYYYYjjjjjYGGGGGGYjjjjYYYYYYYYPYYYYYYYjjjjjjPGGGGPjjjjjYYYYYYYYPYYYYYYYjjjjjjjPUGPjjjjjjYYYYYYYYPYYYYYYYYjjjjjjjjjjjjjjjjYYYYYYYYPYYYYYYYYjjjjjjjjjjjjjjjjYYYYYYYYPYYYYYYYYhjjjjjjjjjjjjjjYYYYYYYYYPYYYYYYYYYjjjjjjjjjjjjjYYYYYYYYYY",
+[16]="V[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[V[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[V[[[[[[VVVVVVV[[[[[[[[[V[[[[[[[[[V[[[[VcccJJJcccV[[[[DcccccJV[[[[[V[[[JcJZ\\BBB\\\\JcV[DccJZ\\ZZccJV[[[V[[DcmBBBBBBBB\\JTccD\\\\\\\\\\\\\\Zcc[[[V[VcDBBBBBBBBBB\\JcZ\\\\\\\\\\\\\\\\\\ZcV[[V[JJBBBBBBBBBBB\\\\\\\\\\\\\\\\\\\\\\\\\\\\JJ[[V[cZBBBBBBBB\\\\\\\\\\\\\\\\\\Z\\\\\\\\\\\\\\Zc[[V[cZBBBBBBB\\Z\\\\\\\\\\\\\\DcJ\\\\\\\\\\\\Zc[[V[cZBBBBBB\\JcJ\\\\\\JJ\\\\ZZggZ\\\\\\Zc[[V[cZBBBBBB\\JcD\\\\\\Z\\\\\\\\ZZZ\\\\\\\\Zc[[V[cZBBBBBZZgZ\\\\\\\\\\\\Z\\\\\\\\\\\\\\\\\\Zc[[V[cDBBBB\\gggZ\\\\JJJJcZ\\\\\\\\\\\\\\\\JJ[[V[Dc\\BBB\\\\\\\\\\\\\\JDDDcZ\\\\\\\\\\\\\\ZcD[[V[[cJ\\BB\\\\\\\\\\\\\\JZmDJ\\\\\\\\\\\\\\\\Jc[[[V[[Vcc\\\\\\\\\\\\\\\\\\DccJ\\\\\\\\\\\\\\\\JcV[[[V[[[VccZ\\\\\\\\\\\\\\\\\\Z\\\\\\\\\\\\\\\\ZTD[[[[V[[[[VJcJ\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\DcD[[[[[V[[[[[[Vcc\\\\\\\\\\\\\\\\\\\\\\\\\\ZJcD[[[[[[V[[[[[[[[ccZ\\\\\\\\\\\\\\\\\\\\ZccV[[[[[[[V[[[[[[[[VJTZ\\\\\\\\\\\\\\\\ZcJV[[[[[[[[V[[[[[[[[[[DcZ\\\\\\\\\\\\ZcD[[[[[[[[[[V[[[[[[[[[[[Jc\\\\\\\\\\ZcJ[[[[[[[[[[[V[[[[[[[[[[[VcJ\\\\\\Zcc[[[[[[[[[[[[V[[[[[[[[[[[[VTZ\\\\JcV[[[[[[[[[[[[V[[[[[[[[[[[[[cJ\\ZcI[[[[[[[[[[[[[V[[[[[[[[[[[[[DcZcJ[[[[[[[[[[[[[[V[[[[[[[[[[[[[[cccV[[[[[[[[[[[[[[V[[[[[[[[[[[[[[DJV[[[[[[[[[[[[[[[V[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[V[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[ccccccccccccccccccccccccccccccccc",
+[17]="\\BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\\BBBBBBBBBBZZZZZ\\BBBBBBBBBBBBBBBB\\BBBBBBBBBZJZ\\\\ZJZ\\\\ZZZBBBBBBBBBB\\BBBBBBBBBJZBBB\\\\JJZZZDD\\BBBBBBBB\\BBBBBBBBBJ\\BBBB\\Z\\\\\\\\\\ZZBBBBBBBB\\BBBBBBBBBJZBBZ\\\\\\\\J\\\\\\ZDBBBBBBBB\\BBBBBBBBBZD\\\\Z\\\\\\\\\\\\\\ZZDBBBBBBBB\\BBBBBBBBB\\JZ\\\\\\ZDZ\\\\\\ZZDBBBBBBBB\\BBBBBBBBBBZJ\\\\\\\\\\\\\\\\ZZZDBBBBBBBB\\BBBBBBBBB\\mJcZ\\\\B\\ZZZZJ\\BBBBBBBB\\BBBBBBBZcPkkPc\\B\\\\DJJJZBBBBBBBBB\\BBBBBBJPPYhhYc\\\\DcJZ\\BBBBBBBBBBB\\BBBBBZPJZjhhhYZJcTcccD\\BBBBBBBBB\\BBBBBJPDZjhhhYccJqqqcTcZBBBBBBBBmZZZZZJDDchhjZIDIqqq^mqckZBBBBBBBJD\\\\ZJZ\\\\DhJIVVVVVIqqqSSckDBBBBBBc\\B\\\\\\ZZ\\DJIXXVVVVVISSSSqckJ\\BBBBcZ\\\\Z\\ZZZJDVX][VVVVVIDSSqJJDJZBBBDJZ\\\\ZZ\\ZcDV[[VVVKKKVIDJJD\\\\\\DZBBm\\DcZ\\\\\\cYIVVVVVVKKKKKVDc\\\\D\\ZJ\\B\\BmPJJZZYhIVVVVVVKKKKKKVJ\\\\\\\\\\ZZJ\\BDPZJJJhhDVVVVVVVKKKVVVJ\\\\Z\\Z\\\\D\\BDPjjhhhhcKKVVVVVVVVVVDD\\\\\\\\\\\\\\D\\BZPhhhhOhYDKKVVVVVVVVVDZ\\\\\\\\\\ZZJ\\B\\PYhOhhhhJVKKVVVVV[XXDZDJcJZDJZ\\BBJPYhOOYOYDKKKKKVV[]XDDDJkD\\\\BB\\BB\\cPYYhYYYcDKKKKKVVVVVVVcJBBBBB\\BBBBDcPPPPkkkJKKKKKKKKVVJkZBBBBBmBBBBB\\ZDcJDZJkcpKKKKKKKckcBBBBBBmBBBBBBBBBBBB\\JccccpcccTcD\\BBBBBB\\BBBBBBBBBBBBBB\\ZJccccccZBBBBBBBB\\BBBBBBBBBBBBBBBBBB\\\\BBBBBBBBBBBBZ\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
+[18]="mXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXm]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]m]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]m]]]]]]]]]]]]]]]MM]]]]]]]]]]]]]]]m]]]]]]]]]]]]]]MM^]]]]]]]]]]]]]]]m]]]]]]]]]]]]]MM^^M]]]]]]]]]]]]]]m]]]]]]]]]]\\ZZZM^^qgZ\\]]]]]]]]]]]m]]]]]]]]XZgZZM]Jmj^ZgZ\\]]]]]]]]]m]]]]]]]XZZ\\]]MXXmJM]MZg\\]]]]]]]]m]]]]]]]]\\]]]MMmIXj^M]]\\M]]]]]]]]m]]]]]XZ]]]]]MMMq^S^M]]]]ZZ]]]]]]m]]]]]ZZ]]]]MMMMSq^^^]]]]\\gX]]]]]m]]]]M^^MMMMMMMM`S^^^MMMMM^^M]]]]m]MMM^^^^^^^^^M^P`^^^^^^^^^^^^^M]m]M^^^^^^^^^^^^SkPq^^^^^^^^^^^^M]m]]M^^^^^^^^^^^`keS^^^^^^^^^^M]]]m]]]^^^^^^^^^^^eie`^^^^^^^^^^M]]]m]]]\\^^^^^^^^^jeiiP^^^^^^^^^Z]]]]m]]]]]MM^^^^^^S````^^^^^^^M]]]]]]m]]]Xm]]M^^^^^^S^^S^^^^^^M]Xm]]]]m]]]XVX]]M^^^^^j^SS^^^^^M]]VV]]]]m]]]XKX]]M^^^^^Sqjq^^^^^M]]Km]]]]m]]]]VV]]M^^^^^SjS^^^^^^M]XKX]]]]m]]]]XVX]M^^^^^^`S^^^^^^M]VV]]]]]m]]]]]VV]^^^^^^^Sq^^^^^^MmVX]]]]]m]]]]]XVX^^^^^^^^^^^^^^^MmX]]]]]]m]]]]]]]M^^^^^^M]MM^^^^^^M]]]]]]]m]]]]]]]M^^^^^MXXmXM^^^^^M]]]]]]]m]]]]]]]M^^^ImX]]XXmII^^^M]]]]]]]m]]]]]]M^^MXmVVmXXDVVXM^^M]]]]]]]m]]]]]]MMM]]]]]]]mX]]]]]MM]]]]]]]m]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]m]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+["Pesticide Planter"]="_____________________________lllll_____ll_l________________________________________________l____ll_kkkkkkkkkkkkk_lll___________________________________________lll__kkkkiiiiiiiiikkkkk_ll__________________________________________llkkkkkiTQddddddddQTikkk_l________________________________________ll_kkkiTQddddddddddddddQikk_lll____________________________________ll_kkiTddddddddddddddddddQkkklll___________________________________ll_kkTQddddddQQQQQQQQQQQdddikk_llll_________________________________llkkiddddQQQQQQQQQQQQQQQdddQikk_lll_________________________________l_kiQddddddQQQQQQQQQQQdddddQ`kkklll__________________________________kkkQddddddddddddddddddddddQSPkk_____________________________________kkkQQdddddddddddddddddddddQS`kkkll_________________________________kki`S`QddddddddddddddddddddQ``ikk_lll____________________________l__kk`nn`QdddddddddQ`Qddddddddd```kkk_l_____________________________llkkk`nS`TdddddddddQS`QddddddddQSn`kkk_llll_________________________l_kkT`S``TddddddddQ`nn`QdddddddQSn`kkkkllll__________________________kki``SSSTddddddddQSnnSQdddddddQ`n`ekkkklll_______________________ll_kkT`SnNSTddddddddT`nS``Qddddddd`nS`kkkk_ll_______________________l_kkkTP`nNnTQddddddQ`P``SS`Qdddddd`SSTTTikkll_______________________l_kkk`SSnNnTQddddddTSnS`Snn`QdddddQTTQddikk_l_______________________l_kkQTTSSnS`Qdddddd`nNS``nNSQddddddQddddQikk________________________l_kTddQiTTTTQdddddQSNn`ieSNn`QdddddddddddTkk_________________________kkiddddQQQQddddddQSnn```SS`TQdddddddddddTkk__________________________kkTdddddddddddddT```````TTQdddddddddddQikk__________________________kkkQddddddddddddQQQQQQQdddddddddddddddTkkkl_______________________ll_kkkQddddddddddddddddddddddddddddddddQikk_l________________________ll_kkiQddddddddddddddddddddddddddddddQTikkll________________________lll_kkiQdddddddddddddddddddddddddddddQikk_ll_________________________ll_kkkTddddddddddddddddddddddddddddQikkk_ll_________________________lll_kkiQdddddddddddddddddddddddddddTkkk_lll____________________________l_kkiQdddddddddddddddddddddddddQikkkl_______________________________llkkkTddddddddddddddddddddddddQTkkk_l_______________________________l__kkTddddddddddddddddddddddddQikk_ll__________________________________kiQdddddddddddddddddddddddddikkk___________________________________kkTddddddddddddddddddddddddddTTkk_l________________________________kkkQdddddddddddddddddddddddddQ``kkklll______________________________kkkTdddddddddddddddddddddddddd`S`kkk_l__________________________l__kkP`TddddddddddddddQQQdddddddddTSSkkkkll_________________________ll_kk`S`dddddddddddddQ``TdddddddddT`ekkkkl__________________________l_kkTSn`QdddddddddddQTSn`TddddddddT```Tkkklll________________________kkk`SS`QddddddddddQTSnNn`QdddddddT`SS`kkk_ll_____________________l__kkTS`PTQddddddddddT`nNNNSeQddddddQ`nn`kkkk_______________________llkkkk`TkkQdddddddddT`nNNNNn`TddddddQTSn``Tkkkl_______________________kkkP``TTQddddddddQTSSnNNNS``TddddddT`nSS`ikk___________________lll_kkk`SSSSTdddddddddi``e`nNnTT`TQdddddQ`nS`TQikkl_________________ll_kkkk`nNNnTddddddddQTSTkPSnSPk`STdddddQTS`TddTkk__________________l__kkTk`nNNnTdddddddQT`Sei`````e`S`QdddddTTTdddQkkkll_______________ll_kPSSSnNNnedddddddT`nnSSS`e`nnnNSeQddddddddddQikkll_______________llkki``SnNNnTddddddQTSNNNNn``SNNNNn`TddddddddddQikkll_________________kkQdQT`SSSTddddddT`nNNNNSPk`nNNNNn`QdddddddddTikkll_________________kiQdddQTTTTdddddQTSNNNNn`kkeSNNNnS`TddddddddQikk_l__________________kkQddddddQddddddQTSSSnnS`TT`SSS```TTdddddddQTkkk_ll_________________kkkQddddddddddddQikeeTTTTTTTeTiiiTQQdddddddQikkk__________________ll_kkiddddddddddddddQQTTTTTTTTTQQQQddddddddddTkkk___________________lllkkkQdddddddddddddddddddddddddddddddddddddQikk_l__________________lll_kkiQdddddddddddddddddddddddddddddddddddQTkkk_l____________________llkkkTQddddddddddddddddddddddddddddddddddQikkkll____________________lllkkkTdddddddddddddddddddddddddddddddddQTkkk_ll_____________________ll_kkiQdddddddddddddddddddddddddddddddQTkkk_l________________________ll_kkiQddddddddddddddddddddddddddddddQkkkklll_________________________lkkkTdddddddddddddddddddddddddddddQikkk_ll____________________________kkkQdddddddddddddddddddddddddddQTkkk_ll___________________________ll_kkiQddddddddddddddddddddddddQQTikk_lll_____________________________lkkkTQdddddddddddddddddddddQQTikkkkllll_______________________________kkkiTQQQQdddddddddddddQQTikkkkkk_ll_______________________________ll_kkkkkiTTTTQQQQQQQQQQTikkkkkkkk_lll________________________________ll_kkkkkkkkkkkkkkiiikkkkkkkkk_llllll_________________________________ll___kkkkkkkkkkkkkkkkkkk___lllll____________________________________ll_______kkkkkkkkkkkkk_l____llll_______________",
+["Plastic Planter"]="____________________llllllllllll_______ll______________l______________________________l_lllll______kkkkkkkkkkkkkkkkkkkkkkk______lllllll__________________lllll__kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk_lllllll_________________ll_kkkkkkkkkkkkPPPPYYYYYYYYYhhYYYYPPkkkkkkkkkk__lll_____________lllll_kkkkkkkPPYYYhhhjgggggggggggggfffhhhYYPPkkkkkkkk_l_____________lll_kkkkkPYYhhjggggggggggggggggggggffffffffhhYYPkkkkkkl__________lllll_kkkkPYhgggfgggggggggggggggggggffffffffffffffhYPkkkkkl_________llll_kkkPYhggggggggggffffffffhhhhhhhhhhhhhhhffffffffhYPkkk__________ll_kkkkPYgggggggfffffffhhhhhhhhhhhhhhhhhhhhhhhhffggffhYPkkk_______lll_kkkkPhgggfffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfgggffhYkkk_______ll_kkkkPhggfffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfgggffhPkk_______ll_kkkYhggfffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfgggfhPkk_______ll_kkYhfgfffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhffggfffYkk_______ll_kkYffffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfgggfffYkk_______ll_kPhfffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfgggffffYkk_______ll_kkhffffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfgggfffffYkk_______ll_kkYffffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhffggggfffffhkk_______ll_kkYffffffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhffggggggffffffhkk_______ll_kkYffffffffffhhhhhhhhhhhhhhhhhhhhhhhhffggggggggffffffffhPk_______ll_kkYfffffffffffffffffffffffffffffffffgggggggffffffffffffhPk_______ll_kkPhffffffffffggggggggffggggggggggggggggfffffffffffffffhPk_______ll_kkPhffffffffffffggggggggggggggggggggfffffffffffffffffffhPk_______ll_kkPhfffffffffffffffffffggggggffffffffffffffffffffffffffhPk_______lllkkkYfffffffffffffffffffffffffffffffffffffffffffffffffffhPk________llkkkYfffffffffffffffffffffffffffffffffffffffffffffffffffhPk________llkkkYfffffffffffffffffffffffffffffffffffffffffffffffffffhPk_________lkkkPhffffffffffffffffffffffffffffffffffffffffffffffffffYkk_________l_kkPhfffffffffffffffffffffffffffffffffffffffffffffffffhYkk_________l_kkkYfffffffffffffffffffffffffffffffffffffffffffffffffhPkk__________lkkkPhffffffffffffffffffffffffffffffffffffffffffffffhhPkkk__________l_kkkPhffffffffffffffffffffffffffffffffffffffffffffhhYkkkk____________kkkkYhffffffffffffffffffffffffffffffffffffffffffhhhYkkkk_____________kkkPhffffffffffffffffffffffffffffffffffffffffhhhhhPkkk_____________l_kkkYhfffffffffffffffffffffffffffffffffffffhhhhhhhPkkk______________lkkkPhhffffffffffffffffffffffffffffffffhhhhhhhhhhhPkkk_____________l_lkkPYhhhhhhhfffffffffffffffffhhhhhhhhhhhhhhhhhhhYPkkkk_____________llkkkYhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYPkkkk_____________llkkkPhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYPkkk_____________ll_kkPhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYYYPkk____________ll_kkkPYhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYYYPkk____________llkkkkPYhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYhhhhhhhhhYYPkkk____________llkkkPYYhhhhhhhhhhhhhYhhhhhhhhhhhhhhhhYYYYhhhhhhhYYPPkkk____________llkkkPYYhhhhhhhhhhhYYYYhhhhhhhhhhhhhhhYYYYhhhhhhYYYPkkkk____________llkkkPYYYYYhhhhhhhYYYYYhYhhhhhhhhhhhhYYYYhhhhhYYYYPkkkkk____________llkkkkPPYYYYhhhhhYYYYYhhhhYYhhhhhhhYYYYYhhhhhhYYYYPkkkkl____________ll_kkkkkPYYYYYhYYYYYYhhhhhhhhhhhhYYYYYYhhhhhhhhhhYkkkk_l____________lll_kkkkPYYYYYYYYYYhhhhhhhhhhhhYYYYYYYhhhhhhhhhhhYkkkkll____________lll__kkkPYhYYYYYYhhhhhhhhhhhhhYYYYYYhhhhhhhhhhhhhPkkk_ll____________lll_l_kkkYhhhhhhhhhhhhhhhhhhhhhhYYYhhhhhhhhhhhhhhPkkk___________________l_kkkYhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhPkk_ll_________________llkkkPhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYPkkkll__________________l_kkPYhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYkkkkll__________________llkkkYhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYkkkkll____________________kkkPhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYkkkkll__________________ll_kkkYhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhPkkk_ll__________________ll_kkkPhhhhhhhhhhhhhhhhhhhhhhhhhhhhhYhhhhYhPkkk_ll_____________________kkkkYhhhhhhhhhhhhhhhhhhhhhhhhhhhYYhhhhYYPkkkl______________________llkkkPhhhYYhhhhhhhYhhhhhhhYYhhhhhYYhhhhhPkkkklll____________________llkkkkYhhhYYhhhhhYYhhhhhhhYYhhhhhhhhhhhYkkkkklll____________________lllkkkPYhhYYhhhhhYYYhhhhhhYYhhhhhhhhhYPkkkkk_lll____________________lll_kkkYhhhhhhhhhhYhhhhhhhhhhhhhhhhYPPkkkkk_llll_____________________lllkkkPYhhhhhhhhhhhhhhhhhhhhhhYYYPkkkkkkkk_l________________________lll_kkkPYhhhhhhhhhhhhhhhhYYYYPPkkkkkkkkkklll__________________________l_kkkkPPPPPPPYYYYYYYPPPPkkkkkkkkkkkk__ll____________________________l__kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk_lllll_____________________________l_kkkkkkkkkkkkkkkkkkkkkkkkkkkk__lllllll______________________________l_______kkkkkkkkkkkkk_____lllllllll____________________________________lllll_kkkkkkkkkkk_llllllllllllll_________",
+["Tacky Planter"]="_____________________lllllllll_______________lllll_________________________________llll__lllll____kkkkkkkkkkkkkkkkk__l___ll____________________________llll___kkkkkkkkkkkkkkkkkkkkkkkkkkkk___l_____________________________ll__kkkkkkkkkkTTcccJJDIIIIIDJckkkkkkkk_l________________________lll__kkkkkkkcJJDDImmXXXXX]]]]]]]mIDJcTkkkkkk_llll___________________ll_kkkkkTcDImX]]]]]]]]XXXXXXXXXXXmmXmIJckkkkkllll________________ll__kkkkkTJIX]]]]XXXmmIIIIIIIDDDIIImmm]]]XmJckkkklll________________ll_kkkkcDmX]]XmmIIDDDDDDDDDDDDDDDDDDIImX]]]mIckkklll__________________kkkTJm]]]mmIDDDDDDDDDDDDDDDDDDDDDDDDDIX]]XmITkk_ll_______________l_kkkcIX]]XIDDDDDDDDDDDDDDDDDDDDDDDDDDDDImX]XmIckkkll_____________ll_kkkJmX]XmIDDDDDDDDDDDDDDDDDDDDDDDDDDDDDImX]Xmmckkk_l_____________l_kkkcIX]XmIDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDIX]]Xmmckkk_l_______________kkkDmXXmmIDDDDDDDDDDDDDDDDDDDDDDDDDDDIImX]]XmmDJkkk_l_______________kkcImmmmmmIIIDDDDDDDDDDDDDDDDDDDDIImmXX]]]XmqSqJkkk_l_______________kkTImmmmmmmmmmIIIIIDDDDDDDDDIIImmXX]]]]]XmmnnnSJkkk_l_______________kkkJDmmmmmmmmmmmmmmmmmmmmmXXX]]]]]]]XXXmDDqnNNnDkkk_l_______________kkkJDqnnnqqqmmmmmX]]]]]]]]]]XX]XM^m^^qmDdJSnNnnqkkk_l_______________kkkJIqnNNnnnqmmmmmXXXM^^XXmZDImmqnnnnSDJJJSnnnnqckk_l_______________kkkJmqnNNnnNnmmIJDqSnnnnqmZJJJImnnNNnSJJIIqnNNnqckk_llll___________l_kkJmmnnnNnNnqIJDDSnnnNnnIDJZJJqnnNNNndImmqnnNnqckkk_lll___________llkkJmmnnnNNNnqJDIIqnNnNNnDJZmZJJnnNnNnqmmmmnnNnSckkkklll__________lllkkcmmqnnNNNnSDImmqnNnNNnJDmmmmqnnNnNnqmmmInnNnSckkkklll__________lllkkcmmqnnNNNnSImmmqnNnNNnqmmmmmqnnNnNnqmmmISnNnSckkkklll__________lllkkTImqnnNNNnnmmmmqnNnNNnqmmmmmmnnNnNnqmmmDSnNnnckkkkl_____________llkkkImmnNNNNnnmmmmqnNNNNnqmmmmmmnNNNnnqmmmJSnNnn`kkk_______________llkkkDmmnNNNNnnmmmmqnNNnNnSImmmmmnNNNNnSDmZJSnNnn`kkk_______________ll_kkJmmSnNNNNnmmmm^nnNnNnSJImmmmnnNNNnSJDDJSnNnn`kkk_______________ll_kkcmISnNnNNnqmmmqnnNnNnSJJImmqSnNNNnqDJJJqnnS`Pkkk_______________ll_kkTDDqnNnNNnqmmIqnNNnNnqIJDIIDSnNNNnqmZJDIqqqckkkk_lll___________lllkkkcImnnnnnnSImDjnNNnNnSmIJJDJSnNnnnqmVKppKIqqckkkklll___________lllkkkkJIqnnnnnSDZJqnnnNNnnmmIJddSnnnnqDKppppppDqq`kkkkll___________lll_kkkcpKDSnnnqJJDmqnNnNnnmmmIJJqqqqqIpppppppppDSSYkkk_____________lll_kkkJKppDqqqqDJImqnnnnnnSqqqqDqqqqqDpppKKpppppDnjPkkk____________lll_kkTDDpppDqqqqqIIqqSnnnnnnnSqqqqqqqKpppDIDpppppjSYkkkll__________ll_kkkJqIpppKIqqqqqqqqSnnnnSnnnnqqqqqIKpppIqIDpppppDJkkk_ll_________ll_kkTqqqKpppDIqqqqqqSnnnnSqSnnnnSqqqDpppKIqqIDpppppDckkk_l_________ll_kkcqqqIppppDqqqqqqnnnnSqqqSnnnnSqqKpppKIqqqIDpppppJkkkkl_________ll_kkJqqjqDpppKIqqqqSnnnnqqqqqSnnnnSqKpppDqffjqIDpppppkkkkl________lll_kkJqSfjIppppDIqqSnnnnqqqqqqqSnnnnqppppIqfffjqqJppppckkk_l_______l_l_kkJqfffqDppppIqSnnnnSqqqqqqqqqnnnDpppKIqffffSSnDppppkkk_l_______l_lkkkJqfffSqKpppKqnnnnSqqqqjSqqqqqnnDpppDqSffffjSnnqKppkkk_l_______lllkkkqjffffqIppppqnnnSqqqqSffSqqqqqqDpppIqqffffgnnnSIDckkk_l_______lllkkkqfffffqIKpppJSnnqqqqqjfffqqqqqIppppSqqffffSnnnSqqckkk_l_______lllkkkjfffffjqIppppDSqqqqqqfffffqqqqDpppJnnqSfffSnnnSqqTkkk_l_______l_lkkkSfffffSqqDppppDqqqqqjfffffjqqqDpppJnnnqjfjSnnnqqDkkkk___________lkkkJSfffgqqqqJpppKIqqqqfffffffqqIKpppqnnnSSfSSnnnqqDkkk____________l_kkJqgffSqqSnSppppDqqqqffffffjqqIpppKqnnnnnSqSnnnqqJkkkl___________l_kkJqqfjqqqnnnJppppDqqqgfffffqqqDpppDqSnnnnSqSnnnqqJkkkl__________ll_kkcqqqqqqSnnnqKpppKIqqSffffSqqIKpppDqqqnnnnSSnnnqqJkkkl__________ll_kkTqqqqqSnnnnqDppppKIqqffffqqqIppppIqqqSnnnnnnnnqqckkkl__________ll_kkkjSqqqnnnnqqqKppppDqqjffjqqIDpppKqqqqqSnnnnnnnqqTkkkl__________lllkkkjnSqSnnnSqqqIKppppIqqffqqqIKpppDqqqqqqSnnnnnSqckkkk___________lll_kkYnnSnnnSqqqqqDppppKIqqqqqqDpppKIqqqqqqqSnnnnSJTkkk______________l_kkkjnnnnnqqqqqqqDppppDqqqqqIKpppDqqqqqqqqqSnnnSTkkkk______________llkkkPjnnnqqqqqqqqIKppppIqqqqIppppIqqqqqqqqqqSnSYkkkk________________l_kik`SnSqqqqqqqqqIKpppKIqqIKpppKIqqqqqqqqqqqSYkkkk_ll______________llkkkkjqqqqqqqqqqqqDppppKIqIppppDqqqqqqqqqqqDTkkkkk_ll_______________llkkiTDqqqqqqqqqqqIKppppDIDpppKIqqqqqqqqqqJckkkk_____________________l_kkkTDqqqqqqqqqqqIKppppVKpppDqqqqqqqqqqJTkkkk______________________llkkkkTJqqqqqqqqqqqDppppKppppIqqqqqqqqDckkkkk_ll____________________lll_kkkTcqqqqqqqqqqqDpppppppKIqqqqqqJcTkkkkk_ll_____________________llll_kkkkcJqqqqqqqqqIKppppppDqqqqDJcTkkkkkk_lll_____________________lllll_kkkkkTJqqqqqqqqIKpppppIqJcTkkkkkkkkk_llll_________________________ll_kkkkkkTTcJJJDDDJppppccTkkkkkkkkkk_l______________________________l_ll_kkkkkkkkkkkTkkccckkkkkkkkkkk__lll_______________________________lllll_kkkkkkkkkkkkkkkkkkkkkk__lllllll___________________________________ll_____k__kkkkkkkkkk____llllll__________________________________________llllllllllkkkk_lllll_lllll__________________",
+}
+end a.cj=function()local ab=a.cache.cj if not ab then ab={c=aa()}a.cache.cj=ab end return ab.c end end do local function aa()
 
 return {
 {
@@ -50330,7 +50352,7 @@ Z="00000000000000000000000000000000000000000000000000000000000000000000000000000
 [" "]="000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
 },
 }
-end a.cj=function()local ab=a.cache.cj if not ab then ab={c=aa()}a.cache.cj=ab end return ab.c end end do local function aa()
+end a.ck=function()local ab=a.cache.ck if not ab then ab={c=aa()}a.cache.ck=ab end return ab.c end end do local function aa()
 
 local function ab(ac)
 	return string.char(bit32.extract(ac, 24, 8), bit32.extract(ac, 16, 8), bit32.extract(ac, 8, 8), ac % 256)
@@ -50355,118 +50377,148 @@ local function ad(ae, af)
 	return ab(#af) .. ag .. ab(bit32.bnot(ah))
 end
 local ae = a.cj()
-return function(af, ag, ah)
-	af, ag = af * 2, ag * 2
-	local ai = buffer.create((af + 1) * ag)
-	local function aj(ak, b, c, d, e)
-		ak, b, c, d = math.round(ak * 2), math.round(b * 2), math.round(c * 2), math.round(d * 2)
-		local f = math.max(0, ak)
-		local g = math.min(af, ak + c) - f
-		if g <= 0 then
+local af = a.ck()
+return function(ag, ah, ai)
+	ag, ah = ag * 2, ah * 2
+	local aj = buffer.create((ag + 1) * ah)
+	local function ak(b, c, d, e, f)
+		b, c, d, e = math.round(b * 2), math.round(c * 2), math.round(d * 2), math.round(e * 2)
+		local g = math.max(0, b)
+		local h = math.min(ag, b + d) - g
+		if h <= 0 then
 			return
 		end
-		for h = math.max(0, b), math.min(ag, b + d) - 1 do
-			buffer.fill(ai, h * (af + 1) + 1 + f, e, g)
+		for i = math.max(0, c), math.min(ah, c + e) - 1 do
+			buffer.fill(aj, i * (ag + 1) + 1 + g, f, h)
 		end
 	end
 
-local ak = {}
-	for b = 3, 10 do
-		local c = { [0] = 1, [15] = b }
-		ak[b] = c
-		for d = 1, 14 do
-			local e = 0
-			for f, g in { 16, 8, 0 } do
-				e = e * 256
+local b = {}
+	for c = 3, 24 do
+		if c >= 11 and c <= 14 then
+			continue
+		end
+		local d = { [0] = 1, [15] = c }
+		b[c] = d
+		for e = 1, 14 do
+			if c > 10 and e % 2 == 0 then
+				d[e] = d[e - 1]
+				continue
+			end
+			local f = 0
+			for g, h in { 16, 8, 0 } do
+				f = f * 256
 					+ math.round(
-						(bit32.extract(ah[2], g, 8) * (15 - d) + bit32.extract(ah[b + 1], g, 8) * d)
+						(bit32.extract(ai[2], h, 8) * (15 - e) + bit32.extract(ai[c + 1], h, 8) * e)
 							/ 15
 					)
 			end
-			c[d] = #ah
-			table.insert(ah, e)
-		end
-	end
-	local function b(c, d, e, f, g, h)
-		g = g or 2
-		local i = ({ 24, 32, 44 })[g]
-		local j = ae[g]
-		c, d = math.round(c * 2), math.round(d * 2) - math.floor(i * 0.1)
-		e = string.upper(e)
-		if h then
-			for k in e:gmatch"."do
-				c -= #(j[k] or j["?"]) / i / 2
-			end
-			c = math.round(c)
-		end
-		for k in e:gmatch"."do
-			local l = j[k] or j["?"]
-			local m = #l / i
-			for n = 0, #l - 1 do
-				local o = string.byte(l, n + 1)
-				if o > 48 then
-					local p, q = c + n % m, d + n // m
-					if p >= 0 and p < af and q >= 0 and q < ag then
-						buffer.writeu8(ai, q * (af + 1) + 1 + p, ak[f][if o > 57 then o - 87 else o - 48])
-					end
-				end
-			end
-			c += m
+			d[e] = #ai
+			table.insert(ai, f)
 		end
 	end
 	local function c(d, e, f, g, h, i)
-		d, e, f, g = d * 2, e * 2, f * 2, g * 2
-		local j, k = f - d, g - e
-		local l = math.max(j * j + k * k, 1e-10)
-		for m = math.floor(math.min(e, g)) - 2, math.ceil(math.max(e, g)) + 2 do
-			for n = math.floor(math.min(d, f)) - 2, math.ceil(math.max(d, f)) + 2 do
-				local o = math.clamp(((n - d) * j + (m - e) * k) / l, 0, 1)
-				local p = math.sqrt((n - d - o * j) ^ 2 + (m - e - o * k) ^ 2)
-				local q = math.round(math.min(1, i + 0.5 - p) * 15)
-				if q > 0 then
-					local r = m * (af + 1) + 1 + n
-					local s = buffer.readu8(ai, r)
-					local t = ak[h]
-					if s ~= h and (s < t[1] or s > t[14] or s < t[q] or q == 15) then
-						buffer.writeu8(ai, r, t[q])
+		h = h or 2
+		local j = ({ 24, 32, 44 })[h]
+		local k = af[h]
+		d, e = math.round(d * 2), math.round(e * 2) - math.floor(j * 0.1)
+		f = string.upper(f)
+		if i then
+			for l in f:gmatch"."do
+				d -= #(k[l] or k["?"]) / j / 2
+			end
+			d = math.round(d)
+		end
+		for l in f:gmatch"."do
+			local m = k[l] or k["?"]
+			local n = #m / j
+			for o = 0, #m - 1 do
+				local p = string.byte(m, o + 1)
+				if p > 48 then
+					local q, r = d + o % n, e + o // n
+					if q >= 0 and q < ag and r >= 0 and r < ah then
+						buffer.writeu8(aj, r * (ag + 1) + 1 + q, b[g][if p > 57 then p - 87 else p - 48])
+					end
+				end
+			end
+			d += n
+		end
+	end
+	local function d(e, f, g, h, i, j)
+		e, f, g, h = e * 2, f * 2, g * 2, h * 2
+		local k, l = g - e, h - f
+		local m = math.max(k * k + l * l, 1e-10)
+		for n = math.floor(math.min(f, h)) - 2, math.ceil(math.max(f, h)) + 2 do
+			for o = math.floor(math.min(e, g)) - 2, math.ceil(math.max(e, g)) + 2 do
+				local p = math.clamp(((o - e) * k + (n - f) * l) / m, 0, 1)
+				local q = math.sqrt((o - e - p * k) ^ 2 + (n - f - p * l) ^ 2)
+				local r = math.round(math.min(1, j + 0.5 - q) * 15)
+				if r > 0 then
+					local s = n * (ag + 1) + 1 + o
+					local t = buffer.readu8(aj, s)
+					local u = b[i]
+					if t ~= i and (t < u[1] or t > u[14] or t < u[r] or r == 15) then
+						buffer.writeu8(aj, s, u[r])
 					end
 				end
 			end
 		end
 	end
-	local function d()
-		local e = ""
-		for f, g in ah do
-			e ..= ab(g):sub(2)
+	local function e()
+		local f = ""
+		for g, h in ai do
+			f ..= ab(h):sub(2)
 		end
-		local f = buffer.tostring(ai)
-		local g = { "\120\001" }
-		local h, i = 1, 0
-		for j = 1, #f, 65535 do
-			if j % 131070 == 1 and task then
+		local g = buffer.tostring(aj)
+		local h = { "\120\001" }
+		local i, j = 1, 0
+		for k = 1, #g, 65535 do
+			if k % 131070 == 1 and task then
 				task.wait()
 			end
-			local k = f:sub(j, j + 65534)
-			local l = #k
+			local l = g:sub(k, k + 65534)
+			local m = #l
 			table.insert(
-				g,
-				string.char(if j + l > #f then 1 else 0, l % 256, l // 256, 255 - l % 256, 255 - l // 256) .. k
+				h,
+				string.char(if k + m > #g then 1 else 0, m % 256, m // 256, 255 - m % 256, 255 - m // 256) .. l
 			)
-			for m = 1, l do
-				h = (h + string.byte(k, m)) % 65521
-				i = (i + h) % 65521
+			for n = 1, m do
+				i = (i + string.byte(l, n)) % 65521
+				j = (j + i) % 65521
 			end
 		end
 		return "\137PNG\r\n\26\n"
-			.. ad("IHDR", ab(af) .. ab(ag) .. string.char(8, 3, 0, 0, 0))
-			.. ad("PLTE", e)
-			.. ad("IDAT", table.concat(g) .. ab(i * 65536 + h))
+			.. ad("IHDR", ab(ag) .. ab(ah) .. string.char(8, 3, 0, 0, 0))
+			.. ad("PLTE", f)
+			.. ad("IDAT", table.concat(h) .. ab(j * 65536 + i))
 			.. ad("IEND", "")
 	end
-	return aj, b, d, c
+	local f = #ai
+	for g, h in ae.palette do
+		table.insert(ai, h)
+	end
+local _=#ai <= 256
+local function g(h, i, j, k)
+		local l = ae[h]
+		if not l then
+			return false
+		end
+		local m = math.sqrt(#l)
+		local n = k * 2
+		for o = 0, n - 1 do
+			local p = math.floor((o + 0.5) * m / n) * m
+			local q = (2 * j + o) * (ag + 1) + 1 + 2 * i - k
+			for r = 0, n - 1 do
+				local s = string.byte(l, p + math.floor((r + 0.5) * m / n) + 1) - 65
+				buffer.writeu8(aj, q + r, f + s)
+			end
+		end
+		return true
+	end
+	return ak, c, e, d, g
 end
-end a.ck=function()local ab=a.cache.ck if not ab then ab={c=aa()}a.cache.ck=ab end return ab.c end end do local function aa()
-local ab = a.ck()
+end a.cl=function()local ab=a.cache.cl if not ab then ab={c=aa()}a.cache.cl=ab end return ab.c end end do local function aa()
+local ab = a.cl()
 local ac = {
 	"Blue Boost",
 	"Red Boost",
@@ -50484,7 +50536,7 @@ local ac = {
 	"Melody",
 	"Bear Morph",
 	"Baby Love",
-	"Gummy Star Aura",
+	"Jelly Bean Sharing Bonus",
 	"Guiding Star Aura",
 	"Scorching Star Aura",
 	"Precision",
@@ -50494,99 +50546,133 @@ local ac = {
 	"Tide Blessing",
 	"Puppy Love",
 }
-local ad = { 8, 9, 3, 3, 5, 7, 8, 6, 9, 6, 5, 9, 8, 3, 6, 10, 10, 6, 9, 9 }
-local function ae(af, ag)
-	local ah, ai, aj, ak = 0, 0, 0, 0
-	local b = {}
-	for c, d in af do
-		local e = d.values[ag]
-		if e then
-			aj = math.max(e, aj)
+local ad = { 8, 9, 3, 3, 15, 16, 17, 18, 19, 20, 18, 19, 21, 3, 22, 23, 24, 6, 9, 9 }
+local ae = {
+	"BOOST",
+	"",
+	"",
+	"HASTE",
+	"FOCUS",
+	"BOMB",
+	"AURA",
+	"INSPIRE",
+	"REINDEER",
+	"HONEY",
+	"POLLEN",
+	"FESTIVE",
+	"POP STAR",
+	"MELODY",
+	"BEAR",
+	"BABY",
+	"JELLY",
+	"GUIDING",
+}
+local function af(ag, ah)
+	local ai, aj, ak, b = 0, 0, 0, 0
+	local c = {}
+	local d, e = 0, 0
+	for f, g in ag do
+		local h = g.values[ah]
+		if h then
+			ak = math.max(h, ak)
 		end
-		local f = af[c + 1]
-		if not f or not e or f.dt > 2.5 then
+		local i = ag[f + 1]
+		if not i or not h or i.dt > 2.5 then
 			continue
 		end
-		local g = f.dt
-		ak += g
-		if e > 0 then
-			local h = math.min(f.t, d.expiry[ag] or f.t)
-			local i = math.max(0, h - d.t)
-			ah += i
-			ai += i * e
-			local j = b[#b]
-			if j and j.to == d.t and j.v == e then
-				j.to = h
-			elseif i > 0 then
-				table.insert(b, { from = d.t, to = h, v = e })
+		local j = i.dt
+		b += j
+		if g.m == 1 then
+			d += j
+		end
+		if h > 0 then
+			local k = math.min(i.t, g.expiry[ah] or i.t)
+			local l = math.max(0, k - g.t)
+			ai += l
+			if g.m == 1 then
+				e += l
+			end
+			aj += l * h
+			local m = c[#c]
+			if m and m.to == g.t and m.v == h then
+				m.to = k
+			elseif l > 0 then
+				table.insert(c, { from = g.t, to = k, v = h })
 			end
 		end
 	end
-	return { active = ah, known = ak, mean = ai / math.max(0.001, ak), peak = aj, runs = b }
+	return {
+		perMinute = if d > 0 then 60 * e / d else nil,
+		active = ai,
+		known = b,
+		mean = aj / math.max(0.001, b),
+		peak = ak,
+		runs = c,
+	}
 end
 
-return function(af, ag)
-	local ah, ai = {}, {}
-	local aj = { 0, 0, 0 }
-	local function ak(b, c, d, e, f)
-		local g = ah[#ah]
-		if g and b < g.t then
-			ah, ai, aj = {}, {}, { 0, 0, 0 }
-			g = nil
+return function(ag, ah)
+	local ai, aj = {}, {}
+	local ak = { 0, 0, 0 }
+	local function b(c, d, e, f, g)
+		local h = ai[#ai]
+		if h and c < h.t then
+			ai, aj, ak = {}, {}, { 0, 0, 0 }
+			h = nil
 		end
-		if g and b <= g.t then
+		if h and c <= h.t then
 			return
 		end
-		local h = if g then b - g.t else 0
-		if h > 15 then
-			e = 3
+		local i = if h then c - h.t else 0
+		if i > 15 then
+			f = 3
 		end
-		aj[e] += h
-		local i = { t = b, g = c, b = d, m = e, dt = h, values = {}, expiry = {} }
-		for j, k in ac do
-			local l, m, n, o = pcall(f, k)
-			if l then
-				i.values[j] = if m then math.max(1, tonumber(n) or 1) else 0
-				if o then
-					i.expiry[j] = b + o
+		ak[f] += i
+		local j = { t = c, g = d, b = e, m = f, dt = i, values = {}, expiry = {} }
+		for k, l in ac do
+			local m, n, o, p = pcall(g, l)
+			if m then
+				j.values[k] = if n then math.max(1, tonumber(o) or 1) else 0
+				if p then
+					j.expiry[k] = c + p
 				end
 			end
 		end
-		table.insert(ah, i)
-		while #ah > 1 and ah[2].t <= b - 3600 do
-			table.remove(ah, 1)
-		end
-		if #ai == 0 or b - ai[#ai].t >= 120 then
-			table.insert(ai, i)
-		end
-		while #ai > 1 and ai[2].t <= b - 43200 do
+		table.insert(ai, j)
+		while #ai > 1 and ai[2].t <= c - 3600 do
 			table.remove(ai, 1)
 		end
+		if #aj == 0 or c - aj[#aj].t >= 120 then
+			table.insert(aj, j)
+		end
+		while #aj > 1 and aj[2].t <= c - 43200 do
+			table.remove(aj, 1)
+		end
 	end
-	local function b(c, d, e, f)
-		f = f or {}
-		local g = ah[#ah]
-		if not g then
+	local function c(d, e, f, g)
+		g = g or {}
+		local h = ai[#ai]
+		if not h then
 			return
 		end
-		local h = ah[1]
-		local i = g.t - h.t
-		local j = g.g - h.g
-		local k = math.max(60, i)
-		local l = 0
-		for m, n in g.values do
-			if n > 0 and (m ~= 22 or f.balloon) then
-				l += 1
+		local i = ai[1]
+		local j = h.t - i.t
+		local k = h.g - i.g
+		local l = math.max(60, j)
+		local m = 0
+		for n, o in h.values do
+			if o > 0 and (n ~= 22 or g.balloon) then
+				m += 1
 			end
 		end
-		local m = math.max(257, 72 + l * 18)
-		local n = if d
+		local n = math.max(257, 72 + m * 18)
+		local o = if e
 			then math.max(
 				1494,
-				714 + m + 12 + (if f.nectars then 136 else 0) + (if f.planters then 172 else 0) + 134
+				714 + n + 12 + (if g.nectars then 136 else 0) + (if g.planters then 172 else 0) + 134
 			)
 			else 560
-		local o, p, q, r = ab(1120, n, {
+		local p, q, r, s, t = ab(1120, o, {
 			0x141418,
 			0x242429,
 			0x34343c,
@@ -50602,324 +50688,367 @@ return function(af, ag)
 			0x28455d,
 			0x86692e,
 			0x45505e,
+			0x33ef12,
+			0xaaaaaa,
+			0x5067ff,
+			0xffee14,
+			0xee3830,
+			0xff9d20,
+			0x148bda,
+			0xa76541,
+			0x83dcf0,
+			0xff92cc,
 		})
-		p(24, 18, "ATLAS / FARM REPORT", 3, 3)
-		p(810, 22, "WINDOW " .. ag(i), 4)
-		local function s(t, u, v, w, x)
-			o(t, u, v, w, 1)
-			p(t + v / 2, u + 12, x, 3, 2, true)
+		q(24, 18, "ATLAS / FARM REPORT", 3, 3)
+		q(810, 22, "WINDOW " .. ah(j), 4)
+		local function u(v, w, x, y, z)
+			p(v, w, x, y, 1)
+			q(v + x / 2, w + 12, z, 3, 2, true)
 		end
-		local function t(u, v)
-			for w = 0, 4 do
-				o(105, u + v * w / 4, 650, 1, 2)
+		local function v(w, x)
+			for y = 0, 4 do
+				p(105, w + x * y / 4, 650, 1, 2)
 			end
-			for w = 0, 6 do
-				local x = 105 + 108 * w
-				o(x, u, 1, v, 2)
-				p(
-					x,
-					u + v + 9,
-					if w == 6
+			for y = 0, 6 do
+				local z = 105 + 108 * y
+				p(z, w, 1, x, 2)
+				q(
+					z,
+					w + x + 9,
+					if y == 6
 						then "NOW"
-						elseif k >= 360 then "-" .. math.round(k * (6 - w) / 360) .. "M"
-						else "-" .. math.round(k * (6 - w) / 6) .. "S",
+						elseif l >= 360 then "-" .. math.round(l * (6 - y) / 360) .. "M"
+						else "-" .. math.round(l * (6 - y) / 6) .. "S",
 					4,
 					1,
 					true
 				)
 			end
 		end
-		local function u(v, w, x, y, z, A, B, C, D, E, F)
-			local G = g.t
-			local H, I
-			local J = {}
-			for K, L in v do
-				local M = x + z * math.clamp(1 - (G - L.t) / B, 0, 1)
-				local N = math.clamp((L[w] - E) / C, 0, 1)
-				local O = y + A - A * N
-				local P = if w == "b" and N >= 0.9 then 9 elseif w == "b" and N >= 0.7 then 6 else D
-				if H then
-					local Q = F
-					if (w == "rate" or v == ah and w == "g") and e then
-						P = 4 + L.m
-						Q = ({ 11, 13, 14 })[L.m]
+		local function w(x, y, z, A, B, C, D, E, F, G, H)
+			local I = h.t
+			local J, K
+			local L = {}
+			for M, N in x do
+				local O = z + B * math.clamp(1 - (I - N.t) / D, 0, 1)
+				local P = math.clamp((N[y] - G) / E, 0, 1)
+				local Q = A + C - C * P
+				local R = if y == "b" and P >= 0.9 then 9 elseif y == "b" and P >= 0.7 then 6 else F
+				if J then
+					local S = H
+					if (y == "rate" or x == ai and y == "g") and f then
+						R = 4 + N.m
+						S = ({ 11, 13, 14 })[N.m]
 					end
-					if Q and M > H then
-						for R = math.ceil(H * 2), math.ceil(M * 2) - 1 do
-							local S = I + (O - I) * (R / 2 - H) / (M - H)
-							o(R / 2, S, 0.5, y + A - S, Q)
+					if S and O > J then
+						for T = math.ceil(J * 2), math.ceil(O * 2) - 1 do
+							local U = K + (Q - K) * (T / 2 - J) / (O - J)
+							p(T / 2, U, 0.5, A + C - U, S)
 						end
 					end
-					table.insert(J, { H, I, M, O, P })
+					table.insert(L, { J, K, O, Q, R })
 				end
-				H, I = M, O
+				J, K = O, Q
 			end
-			for K, L in J do
-				r(L[1], L[2], L[3], L[4], L[5], if w == "stack" then 1 else 1.5)
+			for M, N in L do
+				s(N[1], N[2], N[3], N[4], N[5], if y == "stack" then 1 else 1.5)
 			end
 		end
-		local v = 0
-		local w = { 0, 0, 0 }
-		local x = 1
-		for y, z in ah do
-			if y > 1 then
-				w[z.m] += z.dt
+		local x = 0
+		local y = { 0, 0, 0 }
+		local z = 1
+		for A, B in ai do
+			if A > 1 then
+				y[B.m] += B.dt
 			end
-			while x + 1 < y and ah[x + 1].t <= z.t - 60 do
-				x += 1
+			while z + 1 < A and ai[z + 1].t <= B.t - 60 do
+				z += 1
 			end
-			local A = ah[x]
-			z.rate = (z.g - A.g) / math.max(1, z.t - A.t)
-			v = math.max(v, z.rate)
+			local C = ai[z]
+			B.rate = (B.g - C.g) / math.max(1, B.t - C.t)
+			x = math.max(x, B.rate)
 		end
-		s(16, 54, 762, 210, "HONEY/SEC   /   60S ROLLING AVG")
-		t(100, 132)
-		for y = 0, 3 do
-			p(29, 95 + y * 33, af(v * (4 - y) / 4), 4, 1)
+		u(16, 54, 762, 210, "HONEY/SEC   /   60S ROLLING AVG")
+		v(100, 132)
+		for A = 0, 3 do
+			q(29, 95 + A * 33, ag(x * (4 - A) / 4), 4, 1)
 		end
-		p(29, 226, "0", 4, 1)
-		u(ah, "rate", 105, 100, 648, 132, k, math.max(1, v), 5, 0, 11)
-		if i < 5 then
-			p(300, 152, "COLLECTING SAMPLES", 4)
+		q(29, 226, "0", 4, 1)
+		w(ai, "rate", 105, 100, 648, 132, l, math.max(1, x), 5, 0, 11)
+		if j < 5 then
+			q(300, 152, "COLLECTING SAMPLES", 4)
 		end
-		if c then
-			s(16, 276, 762, 135, "BACKPACK")
-			t(316, 70)
-			p(34, 316, "100%", 4)
-			p(44, 345, "50%", 4)
-			p(55, 374, "0%", 4)
-			u(ah, "b", 105, 316, 648, 70, k, 1, 5, 0, 11)
+		if d then
+			u(16, 276, 762, 135, "BACKPACK")
+			v(316, 70)
+			q(34, 316, "100%", 4)
+			q(44, 345, "50%", 4)
+			q(55, 374, "0%", 4)
+			w(ai, "b", 105, 316, 648, 70, l, 1, 5, 0, 11)
 		end
-		local function y(z, A, B, C, D, E)
-			for F = -B * 2, B * 2 do
-				for G = -B * 2, B * 2 do
-					local H = G * G + F * F
-					if H <= 4 * B * B and H >= 4 * C * C then
-						local I = (math.atan2(G, -F) / (2 * math.pi)) % 1
-						local J = 2
-						for K, L in D do
-							I -= L
-							if I < 0 then
-								J = E[K]
+		local function A(B, C, D, E, F, G)
+			for H = -D * 2, D * 2 do
+				for I = -D * 2, D * 2 do
+					local J = I * I + H * H
+					if J <= 4 * D * D and J >= 4 * E * E then
+						local K = (math.atan2(I, -H) / (2 * math.pi)) % 1
+						local L = 2
+						for M, N in F do
+							K -= N
+							if K < 0 then
+								L = G[M]
 								break
 							end
 						end
-						o(z + G / 2, A + F / 2, 0.5, 0.5, J)
+						p(B + I / 2, C + H / 2, 0.5, 0.5, L)
 					end
 				end
 			end
 		end
-		local function z(A, B, C, D)
-			for E = 0, 6 do
-				local F = D * (6 - E) / 6
-				p(
-					A + C * E / 6,
-					B,
-					if E == 6
+		local function B(C, D, E, F)
+			for G = 0, 6 do
+				local H = F * (6 - G) / 6
+				q(
+					C + E * G / 6,
+					D,
+					if G == 6
 						then "NOW"
-						elseif D >= 7200 then string.format("-%.1fH", F / 3600)
-						elseif D >= 360 then "-" .. math.round(F / 60) .. "M"
-						else "-" .. math.round(F) .. "S",
+						elseif F >= 7200 then string.format("-%.1fH", H / 3600)
+						elseif F >= 360 then "-" .. math.round(H / 60) .. "M"
+						else "-" .. math.round(H) .. "S",
 					4,
 					1,
 					true
 				)
 			end
 		end
-		if d then
-			local A = if c then 423 else 276
-			s(16, A, 762, 1054, "BUFF UPTIME   /   ACTIVE TIME AND STACKS")
-			local B = A + 65
-			p(30, A + 39, "TIME / UPTIME / STACKS", 4, 1)
-			z(230, A + 39, 520, k)
-			local function C(D)
-				return 230 + 520 * math.clamp(1 - (g.t - D) / k, 0, 1)
+		if e then
+			local C = if d then 423 else 276
+			u(16, C, 762, 1054, "BUFF UPTIME")
+			local D = C + 42
+			local function E(F)
+				return 105 + 648 * math.clamp(1 - (h.t - F) / l, 0, 1)
 			end
-			for D = 1, 20 do
-				local E = D <= 9 or D == 20
-				local F = if E then 60 else 29
-				local G = ad[D]
-				local H = ae(ah, D)
-				local I = math.max(H.peak, if D == 8 then 5 else 10)
-				local J = B + F - 3
-				o(230, B, 520, F, 0)
+			for F, G in { 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 } do
+				local H = G <= 9
+				local I = if G == 1 then 100 elseif H then 78 else 44
+				local J = D + I - 2
+				p(105, D, 648, I, 0)
 				for K = 0, 6 do
-					o(230 + 520 * K / 6, B, 0.5, F, 2)
+					p(105 + 108 * K, D, 0.5, I, 2)
 				end
-				if E then
-					o(230, B + F / 2, 520, 0.5, 2)
+				if H then
+					p(105, D + I / 2, 648, 0.5, 2)
 				end
-				for K, L in ah do
-					if K > 1 and (L.dt > 2.5 or not ah[K - 1].values[D]) then
-						local M = C(ah[K - 1].t)
-						o(M, B, math.max(0.5, C(L.t) - M), F, 2)
+				local K = if G == 8 then 5 else 10
+				local L = {}
+				for M = G, if G == 1 then 3 else G do
+					local N = af(ai, M)
+					L[M] = N
+					K = math.max(K, N.peak)
+				end
+				for M, N in ai do
+					if M > 1 and (N.dt > 2.5 or not ai[M - 1].values[G]) then
+						local O = E(ai[M - 1].t)
+						p(O, D, math.max(0.5, E(N.t) - O), I, 2)
 					end
 				end
-				local K, L
-				for M, N in H.runs do
-					local O, P = C(N.from), C(N.to)
-					if E then
-						local Q = J - (F - 6) * N.v / I
-						o(O, Q, P - O, J - Q, if G == 8 then 12 elseif G == 5 then 11 elseif G == 6 then 13 else 2)
-						if K and K < O then
-							r(K, L, K, J, G, 1)
+				for M = G, if G == 1 then 3 else G do
+					local N = L[M]
+					local O = ad[M]
+					local P, Q
+					for R, S in N.runs do
+						local T, U = E(S.from), E(S.to)
+						if H then
+							local V = J - (I - 4) * S.v / K
+							if M == G then
+								p(
+									T,
+									V,
+									U - T,
+									J - V,
+									if O == 8 then 12 elseif O == 15 then 11 elseif O == 18 then 13 else 2
+								)
+							end
+							if P and P < T then
+								s(P, Q, P, J, O, 0.9)
+							end
+							if S.from > i.t then
+								s(T, if P == T then Q else J, T, V, O, 0.9)
+							end
+							s(T, V, U, V, O, 1)
+							P, Q = U, V
+						else
+							p(T, D + 2, math.max(0.5, U - T), I - 4, O)
 						end
-						if N.from > h.t then
-							r(O, if K == O then L else J, O, Q, G, 1)
-						end
-						r(O, Q, P, Q, G, 1)
-						K, L = P, Q
+					end
+					if P and P < 753 then
+						s(P, Q, P, J, O, 0.9)
+					end
+					if H then
+						q(
+							60,
+							D + 2 + (M - G) * 12,
+							if N.known > 0 then string.format("X%.3f", N.mean) else "--",
+							O,
+							1,
+							true
+						)
 					else
-						o(O, B + 3, math.max(0.5, P - O), F - 6, G)
+						q(
+							60,
+							D + 1,
+							if N.perMinute then string.format("%.1fS/M", N.perMinute) else "--",
+							O,
+							1,
+							true
+						)
 					end
 				end
-				if K and K < 750 then
-					r(K, L, K, J, G, 1)
+				if H then
+					q(60, J - 12, "X0-" .. K, 3, 1, true)
 				end
-				local M = if H.known > 0 then string.format("%.1f%%", 100 * H.active / H.known) else "--"
-				if E then
-					p(30, B + 2, ac[D], G)
-					p(30, B + 23, ag(math.round(H.active)) .. "   /   " .. M, 3, 1)
-					p(30, B + 40, string.format("AVG X%.3f   MAX X%d", H.mean, H.peak), 4, 1)
-				else
-					p(30, B + 1, ac[D], G, 1)
-					p(30, B + 15, ag(math.round(H.active)) .. "   /   " .. M, 3, 1)
+				local M = if H then 36 else 28
+				local N = if H then J - 16 - M else D + 14
+				if not t(G, 60, N, M) then
+					q(60, N + 6, ae[G], 3, 1, true)
 				end
-				B += F + 3
+				D += I + 2
 			end
-			z(230, B + 3, 520, k)
-			p(30, B + 3, "GRAY / NO SAMPLE", 4, 1)
+			B(105, D + 5, 648, l)
 		end
-		local function A(B, C, D, E, F, G)
-			s(792, B, 312, if d then 318 else 236, C)
-			for H, I in
+		local function C(D, E, F, G, H, I)
+			u(792, D, 312, if e then 318 else 236, E)
+			for J, K in
 				{
-					{ "EARNED", af(D) },
-					{ "PER HOUR", af(D * 3600 / math.max(1, E)) },
-					{ "TIME", ag(E) },
+					{ "EARNED", ag(F) },
+					{ "PER HOUR", ag(F * 3600 / math.max(1, G)) },
+					{ "TIME", ah(G) },
 				}
 			do
-				p(808, B + 18 + H * 24, I[1], 4)
-				p(948, B + 18 + H * 24, I[2], if H == 1 then 5 else 3)
+				q(808, D + 18 + J * 24, K[1], 4)
+				q(948, D + 18 + J * 24, K[2], if J == 1 then 5 else 3)
+			end
+			if f then
+				local J = {}
+				for K, L in { "GATHER", "CONVERT", "OTHER" } do
+					local M = H[K] / math.max(1, G)
+					J[K] = M
+					local N = D + 129 + 26 * (K - 1)
+					q(904, N, L, 4 + K, 1)
+					q(977, N, ah(H[K]), 3, 1)
+					q(1050, N, math.round(M * 100) .. "%", 4, 1)
+				end
+				A(849, D + 161, 39, 0, J, { 5, 6, 7 })
 			end
 			if e then
-				local H = {}
-				for I, J in { "GATHER", "CONVERT", "OTHER" } do
-					local K = F[I] / math.max(1, E)
-					H[I] = K
-					local L = B + 129 + 26 * (I - 1)
-					p(904, L, J, 4 + I, 1)
-					p(977, L, ag(F[I]), 3, 1)
-					p(1050, L, math.round(K * 100) .. "%", 4, 1)
-				end
-				y(849, B + 161, 39, 0, H, { 5, 6, 7 })
-			end
-			if d then
-				local H = if e then B + 218 else B + 120
-				local I = B + 284 - H
-				o(814, H, 266, I, 0)
-				local J = math.max(60, g.t - G[1].t)
-				u(G, "g", 814, H, 266, I, J, math.max(1, g.g - G[1].g), 8, G[1].g, 12)
-				z(814, B + 295, 266, J)
+				local J = if f then D + 218 else D + 120
+				local K = D + 284 - J
+				p(814, J, 266, K, 0)
+				local L = math.max(60, h.t - I[1].t)
+				w(I, "g", 814, J, 266, K, L, math.max(1, h.g - I[1].g), 8, I[1].g, 12)
+				B(814, D + 295, 266, L)
 			end
 		end
-		local B = table.clone(ai)
-		table.insert(B, g)
-		A(54, "LAST HOUR", j, i, w, ah)
-		A(if d then 384 else 302, "SESSION", g.g, g.t, aj, B)
-		if not d then
-			s(16, 423, 762, 115, "SESSION GAIN / 12H")
-			p(32, 462, "+" .. af(g.g - B[1].g) .. " / " .. ag(g.t - B[1].t), 4, 1)
-			u(
-				B,
+		local D = table.clone(aj)
+		table.insert(D, h)
+		C(54, "LAST HOUR", k, j, y, ai)
+		C(if e then 384 else 302, "SESSION", h.g, h.t, ak, D)
+		if not e then
+			u(16, 423, 762, 115, "SESSION GAIN / 12H")
+			q(32, 462, "+" .. ag(h.g - D[1].g) .. " / " .. ah(h.t - D[1].t), 4, 1)
+			w(
+				D,
 				"g",
 				32,
 				479,
 				730,
 				43,
-				math.max(120, g.t - B[1].t),
-				math.max(1, g.g - B[1].g),
+				math.max(120, h.t - D[1].t),
+				math.max(1, h.g - D[1].g),
 				8,
-				B[1].g,
+				D[1].g,
 				12
 			)
 		else
-			local C = 714
-			s(792, C, 312, m, "BUFFS   /   NOW")
-			p(810, C + 43, "EFFECT", 4, 1)
-			p(960, C + 43, "STACK", 4, 1)
-			p(1026, C + 43, "LEFT", 4, 1)
-			local D = 0
-			for E, F in ac do
-				if E == 22 and not f.balloon then
+			local E = 714
+			u(792, E, 312, n, "BUFFS   /   NOW")
+			q(810, E + 43, "EFFECT", 4, 1)
+			q(960, E + 43, "STACK", 4, 1)
+			q(1026, E + 43, "LEFT", 4, 1)
+			local F = 0
+			for G, H in ac do
+				if G == 22 and not g.balloon then
 					continue
 				end
-				local G = g.values[E]
-				if G and G > 0 then
-					local H = C + 64 + D * 18
-					p(810, H, F, ad[E] or 3, 1)
-					p(
+				local I = h.values[G]
+				if I and I > 0 then
+					local J = E + 64 + F * 18
+					q(810, J, if G == 17 then "JELLY BEAN SHARE" else H, ad[G] or 3, 1)
+					q(
 						960,
-						H,
-						if E == 23 and g.expiry[E]
-							then string.format("X%.2f", 1 + 5 * math.clamp((g.expiry[E] - g.t) / 9000, 0, 1))
-							elseif E == 24 then "-"
-							else "X" .. G,
+						J,
+						if G == 23 and h.expiry[G]
+							then string.format("X%.2f", 1 + 5 * math.clamp((h.expiry[G] - h.t) / 9000, 0, 1))
+							elseif G == 24 then "-"
+							else "X" .. I,
 						3,
 						1
 					)
-					p(1026, H, if g.expiry[E] then ag(math.max(0, g.expiry[E] - g.t)) else "--", 4, 1)
-					D += 1
+					q(1026, J, if h.expiry[G] then ah(math.max(0, h.expiry[G] - h.t)) else "--", 4, 1)
+					F += 1
 				end
 			end
-			if D == 0 then
-				p(810, C + 68, "NO ACTIVE EFFECTS", 4, 1)
+			if F == 0 then
+				q(810, E + 68, "NO ACTIVE EFFECTS", 4, 1)
 			end
-			C += m + 12
-			if f.nectars then
-				s(792, C, 312, 124, "NECTARS   /   24H")
-				for E, F in { "COM", "MOT", "SAT", "REF", "INV" } do
-					local G = 830 + (E - 1) * 59
-					local H = math.clamp(f.nectars[E] / 24, 0, 1)
-					local I = ({ 8, 10, 3, 5, 9 })[E]
-					y(G, C + 64, 24, 19, { H }, { I })
-					p(G, C + 59, math.round(H * 100) .. "%", 3, 1, true)
-					p(G, C + 97, F, I, 1, true)
+			E += n + 12
+			if g.nectars then
+				u(792, E, 312, 124, "NECTARS   /   24H")
+				for G, H in { "COM", "MOT", "SAT", "REF", "INV" } do
+					local I = 830 + (G - 1) * 59
+					local J = math.clamp(g.nectars[G] / 24, 0, 1)
+					local K = ({ 8, 10, 3, 5, 9 })[G]
+					A(I, E + 64, 24, 19, { J }, { K })
+					q(I, E + 59, math.round(J * 100) .. "%", 3, 1, true)
+					q(I, E + 97, H, K, 1, true)
 				end
-				C += 136
+				E += 136
 			end
-			if f.planters then
-				s(792, C, 312, 160, "PLANTERS")
-				for E, F in f.planters do
-					local G = C + 41 + (E - 1) * 38
-					p(808, G, F.name, 3, 1)
-					p(808, G + 15, F.field, 4, 1)
-					p(1036, G, F.percent .. "%", 5, 1)
-					o(1000, G + 18, 86, 4, 2)
-					o(1000, G + 18, 0.86 * F.percent, 4, 5)
+			if g.planters then
+				u(792, E, 312, 160, "PLANTERS")
+				for G, H in g.planters do
+					local I = 848 + (G - 1) * 100
+					local J = H.name:gsub(" Planter$", ""):gsub("The Planter [Oo]f Plenty", "Plenty")
+					t(H.name, I, E + 34, 48)
+					q(I, E + 87, J, 3, 1, true)
+					q(I, E + 104, H.field:gsub(" Field$", ""):gsub(" Forest$", ""):gsub(" Patch$", ""), 4, 1, true)
+					q(I, E + 120, H.percent .. "%", 5, 1, true)
+					p(I - 37, E + 138, 74, 4, 2)
+					p(I - 37, E + 138, 0.74 * H.percent, 4, 5)
 				end
-				C += 172
+				E += 172
 			end
-			s(792, C, 312, 118, "STATS   /   WINDOW")
-			local E = ae(ah, 1).known
-			p(808, C + 41, "SAMPLES", 4, 1)
-			p(1010, C + 41, tostring(#ah), 3, 1)
-			p(808, C + 63, "OBSERVED", 4, 1)
-			p(1010, C + 63, ag(E), 3, 1)
-			p(808, C + 85, "NO SAMPLE", 4, 1)
-			p(1010, C + 85, ag(math.max(0, i - E)), 6, 1)
+			u(792, E, 312, 118, "STATS   /   WINDOW")
+			local G = af(ai, 1).known
+			q(808, E + 41, "SAMPLES", 4, 1)
+			q(1010, E + 41, tostring(#ai), 3, 1)
+			q(808, E + 63, "OBSERVED", 4, 1)
+			q(1010, E + 63, ah(G), 3, 1)
+			q(808, E + 85, "NO SAMPLE", 4, 1)
+			q(1010, E + 85, ah(math.max(0, j - G)), 6, 1)
 		end
-		return q()
+		return r()
 	end
 	return {
-		sample = ak,
-		metrics = function(c)
-			return ae(ah, c)
+		sample = b,
+		metrics = function(d)
+			return af(ai, d)
 		end,
-		render = b,
+		render = c,
 	}
 end
-end a.cl=function()local ab=a.cache.cl if not ab then ab={c=aa()}a.cache.cl=ab end return ab.c end end do local function aa()
+end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local function aa()
 local function ab(ac)
 	return string.format("%.0f", ac)
 end
@@ -50992,7 +51121,7 @@ return function(ac)
 	end
 	return { finish = ak, sample = b, snapshot = c }
 end
-end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local function aa()
+end a.cn=function()local ab=a.cache.cn if not ab then ab={c=aa()}a.cache.cn=ab end return ab.c end end do local function aa()
 local ab = a.g()
 local ac = ab.State
 local ad = a.a()
@@ -51005,7 +51134,7 @@ local ai = a.ca().GetNectarHours
 local aj = a.ca()local ak = a.q()
 local b = a.ci()
 local c = table.clone(ae.Cache().Eggs or {})
-local d = a.cl()
+local d = a.cm()
 local e = a.H()
 local f = d(ah, a.b5()
 .FormatTime)
@@ -51080,7 +51209,7 @@ local function j()
 		h
 	)
 end
-local k = a.cm()
+local k = a.cn()
 local l = k(ae.QuestData)
 local m = ae.Events:FindFirstChild"ServerQuestEvent"
 if m and m:IsA"RemoteEvent"then
@@ -51219,7 +51348,7 @@ ag.Add("atlas_chart", function()
 	end
 end)
 return nil
-end a.cn=function()local ab=a.cache.cn if not ab then ab={c=aa()}a.cache.cn=ab end return ab.c end end do local function aa()a.b()
+end a.co=function()local ab=a.cache.co if not ab then ab={c=aa()}a.cache.co=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.a()
 .LocalPlayer
@@ -51413,14 +51542,14 @@ ag(af.hide_textures)
 ae.OnChange("hide_decorations", ah)
 ah(af.hide_decorations)
 return nil
-end a.co=function()local ab=a.cache.co if not ab then ab={c=aa()}a.cache.co=ab end return ab.c end end do local function aa()
+end a.cp=function()local ab=a.cache.cp if not ab then ab={c=aa()}a.cache.cp=ab end return ab.c end end do local function aa()
 const ab = a.ak()
 ab()
 return nil
-end a.cp=function()local ab=a.cache.cp if not ab then ab={c=aa()}a.cache.cp=ab end return ab.c end end do local function aa()
+end a.cq=function()local ab=a.cache.cq if not ab then ab={c=aa()}a.cache.cq=ab end return ab.c end end do local function aa()
 
 return nil
-end a.cq=function()local ab=a.cache.cq if not ab then ab={c=aa()}a.cache.cq=ab end return ab.c end end do local function aa()a.b()
+end a.cr=function()local ab=a.cache.cr if not ab then ab={c=aa()}a.cache.cr=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.g().Values
 
@@ -51722,7 +51851,7 @@ for v in t do
 h.Status(true, `{b[i.GameType.Name]} Rewards: {table.concat(u, ", ")}`)
 	return true
 end
-end a.cr=function()local ab=a.cache.cr if not ab then ab={c=aa()}a.cache.cr=ab end return ab.c end end do local function aa()
+end a.cs=function()local ab=a.cache.cs if not ab then ab={c=aa()}a.cache.cs=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.O()
 
@@ -51732,7 +51861,7 @@ const ae = ad.Context
 const af = a.a()
 const ag = af.LocalPlayer
 
-const ah = a.cr()
+const ah = a.cs()
 const ai = ag.PlayerGui.ScreenGui.MinigameLayer
 
 const aj = ag.PlayerGui.ScreenGui.NPC
@@ -51813,7 +51942,7 @@ end)
 
 ab.EnabledTasks.menus = true
 return nil
-end a.cs=function()local ab=a.cache.cs if not ab then ab={c=aa()}a.cache.cs=ab end return ab.c end end do local function aa()
+end a.ct=function()local ab=a.cache.ct if not ab then ab={c=aa()}a.cache.ct=ab end return ab.c end end do local function aa()
 local ab = {}
 local ac = {
 	Red = { Precise = 8, Spicy = 8, Riley = 4, Fire = 3 },
@@ -51883,7 +52012,7 @@ local ai = math.sqrt(ad) / math.max(ae, 1)
 	return ai - 0.65 * ag - 0.13 * math.min(ah, 5) - 0.25 / math.max(af - ai, 0.5)
 end
 return ab
-end a.ct=function()local ab=a.cache.ct if not ab then ab={c=aa()}a.cache.ct=ab end return ab.c end end do local function aa()a.b()
+end a.cu=function()local ab=a.cache.cu if not ab then ab={c=aa()}a.cache.cu=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.g().State
 
@@ -51962,7 +52091,7 @@ return {
 	Donate = c,
 	CheckFavour = d,
 }
-end a.cu=function()local ab=a.cache.cu if not ab then ab={c=aa()}a.cache.cu=ab end return ab.c end end do local function aa()a.b()
+end a.cv=function()local ab=a.cache.cv if not ab then ab={c=aa()}a.cache.cv=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.F().Items.Sprout
 
@@ -51971,7 +52100,7 @@ const ae = ad.Context
 const af = a.g().State
 
 const ag = a.d()
-const ah = a.cu()
+const ah = a.cv()
 
 const ai = a.F().Items
 const aj = a.cb().Farm
@@ -52339,7 +52468,7 @@ return {
 	DoToy = q,
 	GetCooldown = n,
 }
-end a.cv=function()local ab=a.cache.cv if not ab then ab={c=aa()}a.cache.cv=ab end return ab.c end end do local function aa()a.b()
+end a.cw=function()local ab=a.cache.cw if not ab then ab={c=aa()}a.cache.cw=ab end return ab.c end end do local function aa()a.b()
 local _=a.g()
 .State
 
@@ -52441,7 +52570,7 @@ return {
 	Equip = ak,
 
 }
-end a.cw=function()local ab=a.cache.cw if not ab then ab={c=aa()}a.cache.cw=ab end return ab.c end end do local function aa()a.b()
+end a.cx=function()local ab=a.cache.cx if not ab then ab={c=aa()}a.cache.cx=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.g().State
 
@@ -52449,8 +52578,8 @@ const ad = a.f()
 const ae = ad.Context
 
 const af = a.d()
-const ag = a.cv()
-const ah = a.cw().Equip
+const ag = a.cw()
+const ah = a.cx().Equip
 
 const ai = a.q().Find
 const aj = a.bS().GummyLeave
@@ -52564,7 +52693,7 @@ return {
 	Run = k,
 	GetBagPercentage = f,
 }
-end a.cx=function()local ab=a.cache.cx if not ab then ab={c=aa()}a.cache.cx=ab end return ab.c end end do local function aa()
+end a.cy=function()local ab=a.cache.cy if not ab then ab={c=aa()}a.cache.cy=ab end return ab.c end end do local function aa()
 local ab = a.l()
 local ac = a.g()
 local ad = ac.State
@@ -52572,7 +52701,7 @@ local ae = a.f()
 local af = a.a()
 local ag = a.d()
 local ah = a.e()
-local ai = a.ct()
+local ai = a.cu()
 local aj = a.q()
 local ak = a.P()
 local b = a.bS().Move
@@ -52789,7 +52918,7 @@ return false
 	end
 	aj.Set(C, true, true)
 	t.RbcAdaptive = ad.rbc_adaptive
-	t.RbcConvert = A and not z and a.cx().GetBagPercentage() >= 20
+	t.RbcConvert = A and not z and a.cy().GetBagPercentage() >= 20
 	if z and z.Type == "Collect Goo" and ad.rbc_goo_method == "Gumdrops" then
 		t.Gumdrops = true
 		ab.EnabledTasks.materials = true
@@ -52844,8 +52973,6 @@ end
 ac.Subscribe("rbc_enabled", t)
 t()
 return nil
-end a.cy=function()local ab=a.cache.cy if not ab then ab={c=aa()}a.cache.cy=ab end return ab.c end end do local function aa()
-return nil
 end a.cz=function()local ab=a.cache.cz if not ab then ab={c=aa()}a.cache.cz=ab end return ab.c end end do local function aa()
 return nil
 end a.cA=function()local ab=a.cache.cA if not ab then ab={c=aa()}a.cache.cA=ab end return ab.c end end do local function aa()
@@ -52857,6 +52984,8 @@ return nil
 end a.cD=function()local ab=a.cache.cD if not ab then ab={c=aa()}a.cache.cD=ab end return ab.c end end do local function aa()
 return nil
 end a.cE=function()local ab=a.cache.cE if not ab then ab={c=aa()}a.cache.cE=ab end return ab.c end end do local function aa()
+return nil
+end a.cF=function()local ab=a.cache.cF if not ab then ab={c=aa()}a.cache.cF=ab end return ab.c end end do local function aa()
 local ab = a.q()
 local ac = a.g().State
 local ad = a.d()
@@ -52883,15 +53012,15 @@ local function af(ag)
 	return ah or ak, ai, aj
 end
 return af
-end a.cF=function()local ab=a.cache.cF if not ab then ab={c=aa()}a.cache.cF=ab end return ab.c end end do local function aa()
+end a.cG=function()local ab=a.cache.cG if not ab then ab={c=aa()}a.cache.cG=ab end return ab.c end end do local function aa()
 local ab = a.l()
 local ac = a.g()
 local ad = ac.State
 local ae = a.f()
 local af = a.q()
 local ag = a.d()
-local ah = a.cv()
-local ai = a.cF()
+local ah = a.cw()
+local ai = a.cG()
 local aj = { "Field Booster", "Blue Field Booster", "Red Field Booster" }
 local ak = { "Glitter", "Field Dice", "Smooth Dice", "Loaded Dice" }
 local b = { dice = 0, glitter = 0 }
@@ -52998,7 +53127,7 @@ end
 ac.Subscribe("boosters_enabled", h)
 h()
 return nil
-end a.cG=function()local ab=a.cache.cG if not ab then ab={c=aa()}a.cache.cG=ab end return ab.c end end do local function aa()
+end a.cH=function()local ab=a.cache.cH if not ab then ab={c=aa()}a.cache.cH=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.g()
 const ad = ac.State
@@ -53094,7 +53223,7 @@ k()
 ac.OnChange("mondo", k)
 
 return nil
-end a.cH=function()local ab=a.cache.cH if not ab then ab={c=aa()}a.cache.cH=ab end return ab.c end end do local function aa()
+end a.cI=function()local ab=a.cache.cI if not ab then ab={c=aa()}a.cache.cI=ab end return ab.c end end do local function aa()
 const ab = a.a()
 const ac = `atlas/_vicious_{ab.LocalPlayer.UserId}.txt`
 
@@ -53119,7 +53248,7 @@ return {
 	Record = af,
 	Claimed = function()return ae == ad() end,
 }
-end a.cI=function()local ab=a.cache.cI if not ab then ab={c=aa()}a.cache.cI=ab end return ab.c end end do local function aa()
+end a.cJ=function()local ab=a.cache.cJ if not ab then ab={c=aa()}a.cache.cJ=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.g()
 const ad = ac.State
@@ -53127,7 +53256,7 @@ const ae = a.f()
 const af = a.q()
 const ag = a.F().Items
 
-const ah = a.cI()
+const ah = a.cJ()
 const ai = a.e()
 const aj = a.d()
 .Events
@@ -53254,7 +53383,7 @@ end
 ac.Subscribe("vicious", i)
 i()
 return nil
-end a.cJ=function()local ab=a.cache.cJ if not ab then ab={c=aa()}a.cache.cJ=ab end return ab.c end end do local function aa()a.b()
+end a.cK=function()local ab=a.cache.cK if not ab then ab={c=aa()}a.cache.cK=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.l()
 
@@ -53536,7 +53665,7 @@ return s(w, x)
 return if r() then t() else true
 end)
 return nil
-end a.cK=function()local ab=a.cache.cK if not ab then ab={c=aa()}a.cache.cK=ab end return ab.c end end do local function aa()a.b()
+end a.cL=function()local ab=a.cache.cL if not ab then ab={c=aa()}a.cache.cL=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.l()
 
@@ -53698,7 +53827,7 @@ if m then
 return true
 end)
 return nil
-end a.cL=function()local ab=a.cache.cL if not ab then ab={c=aa()}a.cache.cL=ab end return ab.c end end do local function aa()
+end a.cM=function()local ab=a.cache.cM if not ab then ab={c=aa()}a.cache.cM=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -53728,9 +53857,9 @@ end)
 
 ab.EnabledTasks.interrupt = ad.scorching or ad.pop_star or ad.gummy_star or nil
 return nil
-end a.cM=function()local ab=a.cache.cM if not ab then ab={c=aa()}a.cache.cM=ab end return ab.c end end do local function aa()
-return nil
 end a.cN=function()local ab=a.cache.cN if not ab then ab={c=aa()}a.cache.cN=ab end return ab.c end end do local function aa()
+return nil
+end a.cO=function()local ab=a.cache.cO if not ab then ab={c=aa()}a.cache.cO=ab end return ab.c end end do local function aa()
 
 const ab= {
 	Blue = {
@@ -53757,7 +53886,7 @@ const ab= {
 }
 
 return ab
-end a.cO=function()local ab=a.cache.cO if not ab then ab={c=aa()}a.cache.cO=ab end return ab.c end end do local function aa()a.b()
+end a.cP=function()local ab=a.cache.cP if not ab then ab={c=aa()}a.cache.cP=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.q()
 const ad = a.d()
@@ -53899,7 +54028,7 @@ return {
 	Harvest = e,
 	Plant = g,
 }
-end a.cP=function()local ab=a.cache.cP if not ab then ab={c=aa()}a.cache.cP=ab end return ab.c end end do local function aa()a.b()
+end a.cQ=function()local ab=a.cache.cQ if not ab then ab={c=aa()}a.cache.cQ=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.g().Values
 
@@ -54041,7 +54170,7 @@ return {
 	Harvest = e,
 	Plant = f,
 }
-end a.cQ=function()local ab=a.cache.cQ if not ab then ab={c=aa()}a.cache.cQ=ab end return ab.c end end do local function aa()a.b()
+end a.cR=function()local ab=a.cache.cR if not ab then ab={c=aa()}a.cache.cR=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.g().Values
 
@@ -54141,7 +54270,7 @@ return {
 	Harvest = ai,
 	Plant = aj,
 }
-end a.cR=function()local ab=a.cache.cR if not ab then ab={c=aa()}a.cache.cR=ab end return ab.c end end do local function aa()a.b()
+end a.cS=function()local ab=a.cache.cS if not ab then ab={c=aa()}a.cache.cS=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.l()
 
@@ -54158,12 +54287,12 @@ const ai = a.ca().RetryAt
 const aj = a.O()const ak = a.cf()
 
 const b = a.a4()
-const c = a.cO()
+const c = a.cP()
 
 const d= {
-	Nectar = a.cP(),
-	Cycles = a.cQ(),
-	Manual = a.cR(),
+	Nectar = a.cQ(),
+	Cycles = a.cR(),
+	Manual = a.cS(),
 }
 
 const e = 1
@@ -54290,7 +54419,7 @@ end
 
 h()
 return nil
-end a.cS=function()local ab=a.cache.cS if not ab then ab={c=aa()}a.cache.cS=ab end return ab.c end end do local function aa()a.b()
+end a.cT=function()local ab=a.cache.cT if not ab then ab={c=aa()}a.cache.cT=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.l()
 
@@ -54467,11 +54596,11 @@ o()
 af.OnChange("quest_claim", o)
 
 return nil
-end a.cT=function()local ab=a.cache.cT if not ab then ab={c=aa()}a.cache.cT=ab end return ab.c end end do local function aa()
-return nil
 end a.cU=function()local ab=a.cache.cU if not ab then ab={c=aa()}a.cache.cU=ab end return ab.c end end do local function aa()
 return nil
 end a.cV=function()local ab=a.cache.cV if not ab then ab={c=aa()}a.cache.cV=ab end return ab.c end end do local function aa()
+return nil
+end a.cW=function()local ab=a.cache.cW if not ab then ab={c=aa()}a.cache.cW=ab end return ab.c end end do local function aa()
 local ab = a.l()
 local ac = a.g()
 local ad = ac.State
@@ -54481,8 +54610,8 @@ local ag = a.q()
 local ah = a.P()
 local ai = a.d()
 local aj = a.a()
-local ak = a.cv()
-local b = a.cu()
+local ak = a.cw()
+local b = a.cv()
 local c = {
 	["Memory Match"] = "memorymatch_basic",
 	["Night Memory Match"] = "memorymatch_night",
@@ -54629,9 +54758,9 @@ end
 ac.Subscribe("quest_enabled", k)
 k()
 return nil
-end a.cW=function()local ab=a.cache.cW if not ab then ab={c=aa()}a.cache.cW=ab end return ab.c end end do local function aa()
+end a.cX=function()local ab=a.cache.cX if not ab then ab={c=aa()}a.cache.cX=ab end return ab.c end end do local function aa()
 return nil
-end a.cX=function()local ab=a.cache.cX if not ab then ab={c=aa()}a.cache.cX=ab end return ab.c end end do local function aa()a.b()
+end a.cY=function()local ab=a.cache.cY if not ab then ab={c=aa()}a.cache.cY=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.f()
 const ad = a.d()
@@ -54671,7 +54800,7 @@ const f = math.max(e // 1, 1)
 	const g = ae((f + 1 - e) * ak.Value)
 	ai(af, `Gingerbread Bears ready: {f}\nNext one in {g}`)
 end
-end a.cY=function()local ab=a.cache.cY if not ab then ab={c=aa()}a.cache.cY=ab end return ab.c end end do local function aa()a.b()
+end a.cZ=function()local ab=a.cache.cZ if not ab then ab={c=aa()}a.cache.cZ=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.l()
 const ad = a.f()
@@ -54684,8 +54813,8 @@ const ah = a.bQ().GetPath
 const ai = a.bw()
 
 const aj = a.d()
-const ak = a.cv()
-const b = a.cu()
+const ak = a.cw()
+const b = a.cv()
 
 local c, d = 0, 0
 local e
@@ -54921,10 +55050,8 @@ m()
 end)
 
 ae.OnChange("windshrine_check_favour", b.CheckFavour)
-ae.OnChange("check_gingerbread_house", a.cY())
+ae.OnChange("check_gingerbread_house", a.cZ())
 
-return nil
-end a.cZ=function()local ab=a.cache.cZ if not ab then ab={c=aa()}a.cache.cZ=ab end return ab.c end end do local function aa()
 return nil
 end a.c_=function()local ab=a.cache.c_ if not ab then ab={c=aa()}a.cache.c_=ab end return ab.c end end do local function aa()
 return nil
@@ -54935,6 +55062,8 @@ return nil
 end a.c2=function()local ab=a.cache.c2 if not ab then ab={c=aa()}a.cache.c2=ab end return ab.c end end do local function aa()
 return nil
 end a.c3=function()local ab=a.cache.c3 if not ab then ab={c=aa()}a.cache.c3=ab end return ab.c end end do local function aa()
+return nil
+end a.c4=function()local ab=a.cache.c4 if not ab then ab={c=aa()}a.cache.c4=ab end return ab.c end end do local function aa()
 const ab = a.f()
 const ac = a.l()
 const ad = a.q()
@@ -54991,13 +55120,13 @@ aj()
 end)
 
 return nil
-end a.c4=function()local ab=a.cache.c4 if not ab then ab={c=aa()}a.cache.c4=ab end return ab.c end end do local function aa()
+end a.c5=function()local ab=a.cache.c5 if not ab then ab={c=aa()}a.cache.c5=ab end return ab.c end end do local function aa()
 local ab = a.l()
 local ac = a.g()
 local ad = ac.State
 local ae = a.f()
 local af = a.q()
-local ag = a.cF()
+local ag = a.cG()
 ab.Add("field_boost", function()
 	if not ad.boosters_enabled then
 		return true
@@ -55016,7 +55145,7 @@ end
 ac.Subscribe("boosters_enabled", ah)
 ah()
 return nil
-end a.c5=function()local ab=a.cache.c5 if not ab then ab={c=aa()}a.cache.c5=ab end return ab.c end end do local function aa()
+end a.c6=function()local ab=a.cache.c6 if not ab then ab={c=aa()}a.cache.c6=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.g().State
 const ad = a.f()
@@ -55081,7 +55210,7 @@ const g = ad.Console	g.Status(true, `Farming {f} (winds x{d})`)
 	return "farm"
 end)
 return nil
-end a.c6=function()local ab=a.cache.c6 if not ab then ab={c=aa()}a.cache.c6=ab end return ab.c end end do local function aa()
+end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local function aa()
 local ab = a.l()
 local ac = a.g()
 local ad = ac.State
@@ -55139,9 +55268,9 @@ end
 ac.Subscribe("guiding", aj)
 aj()
 return nil
-end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local function aa()
-return nil
 end a.c8=function()local ab=a.cache.c8 if not ab then ab={c=aa()}a.cache.c8=ab end return ab.c end end do local function aa()
+return nil
+end a.c9=function()local ab=a.cache.c9 if not ab then ab={c=aa()}a.cache.c9=ab end return ab.c end end do local function aa()
 local ab = a.l()
 local ac = a.g()
 local ad = a.f()
@@ -55173,7 +55302,7 @@ end
 ac.Subscribe("snail", aj)
 aj()
 return nil
-end a.c9=function()local ab=a.cache.c9 if not ab then ab={c=aa()}a.cache.c9=ab end return ab.c end end do local function aa()
+end a.da=function()local ab=a.cache.da if not ab then ab={c=aa()}a.cache.da=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 const ad = a.g().State
@@ -55207,7 +55336,7 @@ return true
 end)
 
 return nil
-end a.da=function()local ab=a.cache.da if not ab then ab={c=aa()}a.cache.da=ab end return ab.c end end do local function aa()
+end a.db=function()local ab=a.cache.db if not ab then ab={c=aa()}a.cache.db=ab end return ab.c end end do local function aa()
 const ab= {
 
 White = { "Dandelion Field", "Spider Field", "Coconut Field" },
@@ -55225,7 +55354,7 @@ White = { "Dandelion Field", "Spider Field", "Coconut Field" },
 }
 
 return ab
-end a.db=function()local ab=a.cache.db if not ab then ab={c=aa()}a.cache.db=ab end return ab.c end end do local function aa()a.b()
+end a.dc=function()local ab=a.cache.dc if not ab then ab={c=aa()}a.cache.dc=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.l()
 const ad = a.f()
@@ -55241,7 +55370,7 @@ const aj = a.q()
 const ak = aj.FieldNames
 
 const b = a.P()
-const c = a.db()
+const c = a.dc()
 
 const d= {
 	["Stump Field"] = { "Pine Tree Forest", "Bamboo Field" },
@@ -55392,9 +55521,9 @@ end)
 
 l()
 return nil
-end a.dc=function()local ab=a.cache.dc if not ab then ab={c=aa()}a.cache.dc=ab end return ab.c end end do local function aa()
-return nil
 end a.dd=function()local ab=a.cache.dd if not ab then ab={c=aa()}a.cache.dd=ab end return ab.c end end do local function aa()
+return nil
+end a.de=function()local ab=a.cache.de if not ab then ab={c=aa()}a.cache.de=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.g().State
 const ad = a.q()
@@ -55414,7 +55543,7 @@ end)
 
 ab.EnabledTasks.set_field = true
 return nil
-end a.de=function()local ab=a.cache.de if not ab then ab={c=aa()}a.cache.de=ab end return ab.c end end do local function aa()a.b()
+end a.df=function()local ab=a.cache.df if not ab then ab={c=aa()}a.cache.df=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.l()
 const ad = a.g().State
@@ -55426,10 +55555,10 @@ const ag = a.bw()
 const ah = a.q().Find
 const ai = a.bS().Move
 
-const aj = a.cx()
+const aj = a.cy()
 const ak = a.aE()
 .Run
-const b = a.cw().Equip
+const b = a.cx().Equip
 
 const c = a.f()
 const d = c.Context
@@ -55747,9 +55876,9 @@ end, { "ComboField", "NoField", "SkipConvert" })
 
 ac.EnabledTasks.convert = true
 return nil
-end a.df=function()local ab=a.cache.df if not ab then ab={c=aa()}a.cache.df=ab end return ab.c end end do local function aa()
+end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local function aa()
 const ab = a.l()
-const ac = a.cw().Equip
+const ac = a.cx().Equip
 
 const ad = a.f()
 const ae = a.g()
@@ -55772,7 +55901,7 @@ ag()
 ae.OnChange("convert_honey_mask", ag)
 ae.OnChange("convert_honey_mask_wreath", ag)
 return nil
-end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local function aa()
+end a.dh=function()local ab=a.cache.dh if not ab then ab={c=aa()}a.cache.dh=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -55815,7 +55944,7 @@ end, { "NoField" })
 
 ab.EnabledTasks.move_to_field = true
 return nil
-end a.dh=function()local ab=a.cache.dh if not ab then ab={c=aa()}a.cache.dh=ab end return ab.c end end do local function aa()a.b()
+end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cache.di=ab end return ab.c end end do local function aa()a.b()
 
 return function(ac)
 const ad = ac.Avoid or {}
@@ -55830,7 +55959,7 @@ ac.SkipMask = true
 
 return ad
 end
-end a.di=function()local ab=a.cache.di if not ab then ab={c=aa()}a.cache.di=ab end return ab.c end end do local function aa()
+end a.dj=function()local ab=a.cache.dj if not ab then ab={c=aa()}a.cache.dj=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -55839,7 +55968,7 @@ const ae = a.F().Items
 
 const af = a.aE()
 .Run
-const ag = a.di()
+const ag = a.dj()
 
 local ah
 ab.Add("avoid_mondo", function(ai)
@@ -55884,7 +56013,7 @@ ai.Range = nil
 	return true
 end, { "NoField" })
 return nil
-end a.dj=function()local ab=a.cache.dj if not ab then ab={c=aa()}a.cache.dj=ab end return ab.c end end do local function aa()
+end a.dk=function()local ab=a.cache.dk if not ab then ab={c=aa()}a.cache.dk=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 const ad = a.g().State
@@ -55894,7 +56023,7 @@ const af = a.a()
 
 const ag = a.aE()
 .Run
-const ah = a.di()
+const ah = a.dj()
 
 local ai
 ab.Add("avoid_snail", function(aj)
@@ -55951,12 +56080,12 @@ aj.Range = nil
 	return true
 end, { "NoField" })
 return nil
-end a.dk=function()local ab=a.cache.dk if not ab then ab={c=aa()}a.cache.dk=ab end return ab.c end end do local function aa()
+end a.dl=function()local ab=a.cache.dl if not ab then ab={c=aa()}a.cache.dl=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
 const ad = a.F().Items
-const ae = a.di()
+const ae = a.dj()
 
 ab.Add("avoid_vicious", function(af)
 	const ag = ad.Vicious
@@ -55989,12 +56118,12 @@ if aj and aj:IsA"BasePart"then
 return true
 end, { "NoField" })
 return nil
-end a.dl=function()local ab=a.cache.dl if not ab then ab={c=aa()}a.cache.dl=ab end return ab.c end end do local function aa()a.b()
+end a.dm=function()local ab=a.cache.dm if not ab then ab={c=aa()}a.cache.dm=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.l()
 const ad = a.f()
 
-const ae = a.di()
+const ae = a.dj()
 const af = a.F().Items.Aphid
 
 local ag
@@ -56032,9 +56161,9 @@ ai.Origin = ak.Root.Position
 return true
 end, { "NoField" })
 return nil
-end a.dm=function()local ab=a.cache.dm if not ab then ab={c=aa()}a.cache.dm=ab end return ab.c end end do local function aa()
+end a.dn=function()local ab=a.cache.dn if not ab then ab={c=aa()}a.cache.dn=ab end return ab.c end end do local function aa()
 return nil
-end a.dn=function()local ab=a.cache.dn if not ab then ab={c=aa()}a.cache.dn=ab end return ab.c end end do local function aa()a.b()
+end a.dp=function()local ab=a.cache.dp if not ab then ab={c=aa()}a.cache.dp=ab end return ab.c end end do local function aa()a.b()
 
 local ac = a.bR()
 local ad = a.f()
@@ -56079,7 +56208,7 @@ if r * r + s * s + t * t < h then
 
 return false
 end
-end a.dp=function()local ab=a.cache.dp if not ab then ab={c=aa()}a.cache.dp=ab end return ab.c end end do local function aa()a.b()
+end a.dq=function()local ab=a.cache.dq if not ab then ab={c=aa()}a.cache.dq=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.f()
 const ad = a.a()
@@ -56139,7 +56268,7 @@ while not ae.Cancelled and not ae.Cancelled2 and af[ag] do
 
 return true
 end
-end a.dq=function()local ab=a.cache.dq if not ab then ab={c=aa()}a.cache.dq=ab end return ab.c end end do local function aa()
+end a.dr=function()local ab=a.cache.dr if not ab then ab={c=aa()}a.cache.dr=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -56147,11 +56276,11 @@ const ad = a.g().State
 const ae = a.F().Items.ComboCoconut
 
 const af = a.r()
-const ag = a.dp()
+const ag = a.dq()
 
 const ah = a.d()
 .GetBuffInfo
-const ai = a.dq()
+const ai = a.dr()
 
 ab.Add("combo", function(aj, ak)
 	if not next(ae) then
@@ -56208,10 +56337,10 @@ if not f then
 return ai(aj, ae, f, 64, ak)
 end, { "NoFarm", "NoWait" })
 return nil
-end a.dr=function()local ab=a.cache.dr if not ab then ab={c=aa()}a.cache.dr=ab end return ab.c end end do local function aa()
+end a.ds=function()local ab=a.cache.ds if not ab then ab={c=aa()}a.cache.ds=ab end return ab.c end end do local function aa()
 
 return nil
-end a.ds=function()local ab=a.cache.ds if not ab then ab={c=aa()}a.cache.ds=ab end return ab.c end end do local function aa()
+end a.dt=function()local ab=a.cache.dt if not ab then ab={c=aa()}a.cache.dt=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 const ad = a.g().State
@@ -56219,7 +56348,7 @@ const ae = a.p()
 
 const af = a.n()
 const ag = a.bS().FarmParticle
-const ah = a.dp()
+const ah = a.dq()
 
 const ai = a.d()
 const aj = ai.Event
@@ -56312,7 +56441,7 @@ ac.SprinklersField = d
 	return true
 end, { "ComboField", "NoFarm", "SkipSprinklers" })
 return nil
-end a.dt=function()local ab=a.cache.dt if not ab then ab={c=aa()}a.cache.dt=ab end return ab.c end end do local function aa()
+end a.du=function()local ab=a.cache.du if not ab then ab={c=aa()}a.cache.du=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.aE()
 .Run
@@ -56338,7 +56467,7 @@ end
 ag()
 ae.OnChange("materials", ag)
 return nil
-end a.du=function()local ab=a.cache.du if not ab then ab={c=aa()}a.cache.du=ab end return ab.c end end do local function aa()
+end a.dv=function()local ab=a.cache.dv if not ab then ab={c=aa()}a.cache.dv=ab end return ab.c end end do local function aa()
 return function(ab, ac, ad)
 	if ac and ad then
 		const ae = ab.X - ac.X
@@ -56352,7 +56481,7 @@ if ag > ad * ad then
 
 return true
 end
-end a.dv=function()local ab=a.cache.dv if not ab then ab={c=aa()}a.cache.dv=ab end return ab.c end end do local function aa()
+end a.dw=function()local ab=a.cache.dw if not ab then ab={c=aa()}a.cache.dw=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -56360,8 +56489,8 @@ const ad = a.F().Items
 const ae = ad.Flame
 
 const af = a.r()
-const ag = a.dv()
-const ah = a.dp()
+const ag = a.dw()
+const ah = a.dq()
 
 const ai = a.g().State
 const aj = a.d()
@@ -56521,7 +56650,7 @@ if
 return if s then ak(s, 5) else true
 end, { "NoFarm" })
 return nil
-end a.dw=function()local ab=a.cache.dw if not ab then ab={c=aa()}a.cache.dw=ab end return ab.c end end do local function aa()
+end a.dx=function()local ab=a.cache.dx if not ab then ab={c=aa()}a.cache.dx=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -56529,7 +56658,7 @@ const ad = a.F().Items
 const ae = ad.Precise
 
 const af = a.g().State
-const ag = a.dp()
+const ag = a.dq()
 
 const ah = a.bS().FarmParticle
 const ai = a.d()
@@ -56618,7 +56747,7 @@ aj(function()
 return true
 end, { "Avoid", "NoFarm", "Range", "Origin" })
 return nil
-end a.dx=function()local ab=a.cache.dx if not ab then ab={c=aa()}a.cache.dx=ab end return ab.c end end do local function aa()const ab = a.l()
+end a.dy=function()local ab=a.cache.dy if not ab then ab={c=aa()}a.cache.dy=ab end return ab.c end end do local function aa()const ab = a.l()
 const ac = a.f()
 
 const ad = a.g().State
@@ -56630,8 +56759,8 @@ const ag = af.PreciseCollected
 const ah = af.PreciseGroup
 const ai = af.Precise
 
-const aj = a.dv()
-const ak = a.dp()
+const aj = a.dw()
+const ak = a.dq()
 
 const b = a.a()
 const c = b.LocalPlayer.CoreStats
@@ -56753,7 +56882,7 @@ if o and p and q then
 return true
 end, { "NoFarm" })
 return nil
-end a.dy=function()local ab=a.cache.dy if not ab then ab={c=aa()}a.cache.dy=ab end return ab.c end end do local function aa()const ab = a.l()
+end a.dz=function()local ab=a.cache.dz if not ab then ab={c=aa()}a.cache.dz=ab end return ab.c end end do local function aa()const ab = a.l()
 const ac = a.f()
 const ad = a.d()
 .GetBuffInfo
@@ -56777,14 +56906,14 @@ for ah, ai in ab.Fallback do
 return true
 end, { "NoFarm" })
 return nil
-end a.dz=function()local ab=a.cache.dz if not ab then ab={c=aa()}a.cache.dz=ab end return ab.c end end do local function aa()a.b()
+end a.dA=function()local ab=a.cache.dA if not ab then ab={c=aa()}a.cache.dA=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.f()
 
-const ad = a.dq()
+const ad = a.dr()
 const ae = a.r()
-const af = a.dv()
-const ag = a.dp()
+const af = a.dw()
+const ag = a.dq()
 
 const function ah(ai, aj)
 const ak, b = aj.X - ai.X, aj.Z - ai.Z
@@ -56921,12 +57050,12 @@ if not ad(ak, b, u, e, g) then
 
 return true
 end
-end a.dA=function()local ab=a.cache.dA if not ab then ab={c=aa()}a.cache.dA=ab end return ab.c end end do local function aa()
+end a.dB=function()local ab=a.cache.dB if not ab then ab={c=aa()}a.cache.dB=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
 const ad = a.F().Items.Shower
-const ae = a.dA()
+const ae = a.dB()
 
 ab.Add("showers", function(af, ag)
 	if not next(ad) then
@@ -56940,7 +57069,7 @@ const ah = ac.FieldName
 return ae(af, ad, ah, 1.75, 25, true, ag)
 end, { "NoFarm", "NoWait" })
 return nil
-end a.dB=function()local ab=a.cache.dB if not ab then ab={c=aa()}a.cache.dB=ab end return ab.c end end do local function aa()a.b()
+end a.dC=function()local ab=a.cache.dC if not ab then ab={c=aa()}a.cache.dC=ab end return ab.c end end do local function aa()a.b()
 
 const ac = 3
 const ad = (ac * 2) ^ 2
@@ -57104,9 +57233,9 @@ if y * y + z * z + A * A < ad then
 
 return g, h
 end
-end a.dC=function()local ab=a.cache.dC if not ab then ab={c=aa()}a.cache.dC=ab end return ab.c end end do local function aa()a.b()
+end a.dD=function()local ab=a.cache.dD if not ab then ab={c=aa()}a.cache.dD=ab end return ab.c end end do local function aa()a.b()
 
-const ac = a.dC()
+const ac = a.dD()
 
 local ad
 
@@ -57172,19 +57301,19 @@ const e= {
 ad = e
 	return e
 end
-end a.dD=function()local ab=a.cache.dD if not ab then ab={c=aa()}a.cache.dD=ab end return ab.c end end do local function aa()
+end a.dE=function()local ab=a.cache.dE if not ab then ab={c=aa()}a.cache.dE=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
 const ad = a.g().State
 const ae = a.bS().FarmParticle
-const af = a.dp()
+const af = a.dq()
 
 const ag = a.F().Items
 const ah = ag.Precise
 const ai = ag.PreciseCollected
 
-const aj = a.dD()
+const aj = a.dE()
 const ak = a.bQ().GetPath
 const b = a.d()
 .GetBuffInfo
@@ -57313,7 +57442,7 @@ return true
 return true
 end, { "NoFarm" })
 return nil
-end a.dE=function()local ab=a.cache.dE if not ab then ab={c=aa()}a.cache.dE=ab end return ab.c end end do local function aa()
+end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cache.dF=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.g()
 const ad = a.f()
@@ -57329,8 +57458,8 @@ const aj = a.d()
 .GetBuffInfo
 
 const ak = a.r()
-const b = a.dv()
-const c = a.dp()
+const b = a.dw()
+const c = a.dq()
 
 const d = a.a()
 const e = d.RunService
@@ -57472,14 +57601,14 @@ while
 return not h.Cancelled and not h.Cancelled2
 end, { "NoFarm" })
 return nil
-end a.dF=function()local ab=a.cache.dF if not ab then ab={c=aa()}a.cache.dF=ab end return ab.c end end do local function aa()a.b()
+end a.dG=function()local ab=a.cache.dG if not ab then ab={c=aa()}a.cache.dG=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.f()
 const ad = a.bS().FarmParticle
 
 const ae = a.r()
-const af = a.dv()
-const ag = a.dp()
+const af = a.dw()
+const ag = a.dq()
 
 const ah = a.a()
 const ai = ah.RunService
@@ -57554,7 +57683,7 @@ while
 
 return true
 end
-end a.dG=function()local ab=a.cache.dG if not ab then ab={c=aa()}a.cache.dG=ab end return ab.c end end do local function aa()
+end a.dH=function()local ab=a.cache.dH if not ab then ab={c=aa()}a.cache.dH=ab end return ab.c end end do local function aa()
 const ab = a.l()
 
 const ac = a.g().State
@@ -57566,7 +57695,7 @@ const af = a.V()
 const ag = a.d()
 .GetBuffInfo
 
-const ah = a.dG()
+const ah = a.dH()
 
 const ai = {}
 for aj, ak in af do
@@ -57588,7 +57717,7 @@ return ah(aj, ae, function(ak, b)
 	end)
 end, { "NoFarm" })
 return nil
-end a.dH=function()local ab=a.cache.dH if not ab then ab={c=aa()}a.cache.dH=ab end return ab.c end end do local function aa()const ab = a.l()
+end a.dI=function()local ab=a.cache.dI if not ab then ab={c=aa()}a.cache.dI=ab end return ab.c end end do local function aa()const ab = a.l()
 const ac = a.g().Values
 const ad = a.f()
 
@@ -57596,8 +57725,8 @@ const ae = a.O().State.Tasks
 const af = a.F().Items.Field
 const ag = a.bS().FarmParticle
 
-const ah = a.dv()
-const ai = a.dp()
+const ah = a.dw()
+const ai = a.dq()
 
 ab.Add("petals", function(aj)
 	const ak = ae.Petals
@@ -57660,7 +57789,7 @@ g = k
 return if h and g then ag(h, 5, d, g, true) else true
 end, { "NoFarm" })
 return nil
-end a.dI=function()local ab=a.cache.dI if not ab then ab={c=aa()}a.cache.dI=ab end return ab.c end end do local function aa()
+end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cache.dJ=ab end return ab.c end end do local function aa()
 const ab = a.l()
 
 const ac = a.O().State.Tasks
@@ -57668,7 +57797,7 @@ const ad = a.F().Items.DupedTokens
 
 const ae = a.g().State
 
-const af = a.dG()
+const af = a.dH()
 
 ab.Add("duped_tokens", function(ag)
 	if not next(ad) then
@@ -57693,14 +57822,14 @@ return false
 	end)
 end, { "NoFarm" })
 return nil
-end a.dJ=function()local ab=a.cache.dJ if not ab then ab={c=aa()}a.cache.dJ=ab end return ab.c end end do local function aa()
+end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cache.dK=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
 const ad = a.g().State
 const ae = a.F().Items.Coconut
 
-const af = a.dA()
+const af = a.dB()
 
 const ag = a.a()
 const ah = ag.LocalPlayer.CoreStats
@@ -57735,7 +57864,7 @@ return af(
 	)
 end, { "NoFarm", "NoWait" })
 return nil
-end a.dK=function()local ab=a.cache.dK if not ab then ab={c=aa()}a.cache.dK=ab end return ab.c end end do local function aa()
+end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cache.dL=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -57748,8 +57877,8 @@ const ag = a.bS().FarmParticle
 const ah = a.g().Values
 
 const ai = a.r()
-const aj = a.dv()
-const ak = a.dp()
+const aj = a.dw()
+const ak = a.dq()
 
 const b= {}
 for c, d in ae do
@@ -57856,13 +57985,13 @@ af(function()
 return not c.Cancelled and not c.Cancelled2
 end, { "NoFarm" })
 return nil
-end a.dL=function()local ab=a.cache.dL if not ab then ab={c=aa()}a.cache.dL=ab end return ab.c end end do local function aa()
+end a.dM=function()local ab=a.cache.dM if not ab then ab={c=aa()}a.cache.dM=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
 const ad = a.bS().FarmParticle
-const ae = a.dv()
-const af = a.dp()
+const ae = a.dw()
+const af = a.dq()
 
 const ag = a.F().Items
 const ah = ag.Field
@@ -57918,13 +58047,13 @@ end, { "IgnoreTokenLink" })
 
 ab.EnabledTasks.token_link = true
 return nil
-end a.dM=function()local ab=a.cache.dM if not ab then ab={c=aa()}a.cache.dM=ab end return ab.c end end do local function aa()
+end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cache.dN=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
 const ad = a.bS().FarmParticle
-const ae = a.dv()
-const af = a.dp()
+const ae = a.dw()
+const af = a.dq()
 const ag = a.d()
 .GetBuffTile
 
@@ -58020,7 +58149,7 @@ if m then
 					break
 				end
 			end
-			local y = a.ct()
+			local y = a.cu()
 .token(
 				v,
 				f,
@@ -58080,7 +58209,7 @@ const F = aj[w]
 			end
 
 if m then
-				local G = a.ct()
+				local G = a.cu()
 .token(
 					B,
 					f,
@@ -58108,13 +58237,13 @@ end, { "IgnorePrio" })
 
 ab.EnabledTasks.prio_token = true
 return nil
-end a.dN=function()local ab=a.cache.dN if not ab then ab={c=aa()}a.cache.dN=ab end return ab.c end end do local function aa()const ab = a.l()
+end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cache.dO=ab end return ab.c end end do local function aa()const ab = a.l()
 const ac = a.f()
 
 const ad = a.F().Items.Cloud
 const ae = a.r()
-const af = a.dv()
-const ag = a.dp()
+const af = a.dw()
+const ag = a.dq()
 
 const ah = a.bS().FarmParticle
 const ai = a.d()
@@ -58171,7 +58300,7 @@ e = h
 return if f and e then ah(f, 8, ad, e, nil, nil, true, true) else true
 end, { "NoFarm" })
 return nil
-end a.dO=function()local ab=a.cache.dO if not ab then ab={c=aa()}a.cache.dO=ab end return ab.c end end do local function aa()
+end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cache.dP=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -58180,7 +58309,7 @@ const ae = a.F().Items.Bloom
 const af = a.g().Values
 
 const ag = a.r()
-const ah = a.dp()
+const ah = a.dq()
 
 const function ai(aj)
 if not aj or #aj == 0 then
@@ -58260,13 +58389,13 @@ if d then
 return true
 end, { "Avoid", "NoFarm", "Range", "Origin", "Passive" })
 return nil
-end a.dP=function()local ab=a.cache.dP if not ab then ab={c=aa()}a.cache.dP=ab end return ab.c end end do local function aa()
+end a.dQ=function()local ab=a.cache.dQ if not ab then ab={c=aa()}a.cache.dQ=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
 const ad = a.r()
-const ae = a.dv()
-const af = a.dp()
+const ae = a.dw()
+const af = a.dq()
 
 const ag = a.F().Items.Fuzzbomb
 const ah = a.bS().FarmParticle
@@ -58313,7 +58442,7 @@ c = f
 return if d and c then ah(d, 2, ag, c, true, nil, true) else true
 end, { "NoFarm" })
 return nil
-end a.dQ=function()local ab=a.cache.dQ if not ab then ab={c=aa()}a.cache.dQ=ab end return ab.c end end do local function aa()
+end a.dR=function()local ab=a.cache.dR if not ab then ab={c=aa()}a.cache.dR=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -58325,8 +58454,8 @@ const ag = a.d()
 .GetBuffInfo
 
 const ah = a.r()
-const ai = a.dv()
-const aj = a.dp()
+const ai = a.dw()
+const aj = a.dq()
 
 const ak = 8.5
 
@@ -58383,15 +58512,15 @@ h = k
 return if i and h then af(i, ak, ad, h, true) else true
 end, { "NoFarm" })
 return nil
-end a.dR=function()local ab=a.cache.dR if not ab then ab={c=aa()}a.cache.dR=ab end return ab.c end end do local function aa()const ab = a.l()
+end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cache.dS=ab end return ab.c end end do local function aa()const ab = a.l()
 const ac = a.f()
 
 const ad = a.F().Items.Flame
 const ae = a.g().State
 
 const af = a.r()
-const ag = a.dv()
-const ah = a.dp()
+const ag = a.dw()
+const ah = a.dq()
 
 const ai = a.d()
 .GetBuffInfo
@@ -58479,7 +58608,7 @@ if
 return if p then aj(p, 5) else true
 end, { "NoFarm" })
 return nil
-end a.dS=function()local ab=a.cache.dS if not ab then ab={c=aa()}a.cache.dS=ab end return ab.c end end do local function aa()
+end a.dT=function()local ab=a.cache.dT if not ab then ab={c=aa()}a.cache.dT=ab end return ab.c end end do local function aa()
 const ab = a.l()
 const ac = a.f()
 
@@ -58701,16 +58830,16 @@ ak = g(e(j))
 end, { "NoFarm" })
 
 return h
-end a.dT=function()local ab=a.cache.dT if not ab then ab={c=aa()}a.cache.dT=ab end return ab.c end end do local function aa()a.b()
+end a.dU=function()local ab=a.cache.dU if not ab then ab={c=aa()}a.cache.dU=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.l()
 const ad = a.f()
 
 const ae = a.g().State
-const af = a.dT()
-const ag = a.dv()
+const af = a.dU()
+const ag = a.dw()
 const ah = a.bS().FarmParticle
-const ai = a.dp()
+const ai = a.dq()
 
 const aj = a.F().Items
 const ak = aj.Field
@@ -58767,7 +58896,7 @@ if o or af(u) then
 				end
 
 if n then
-					local z = a.ct()
+					local z = a.cu()
 .token(
 						x,
 						h,
@@ -58835,7 +58964,7 @@ const z = b[t]
 				end
 
 if n then
-					local A = a.ct()
+					local A = a.cu()
 .token(
 						y,
 						h,
@@ -58893,7 +59022,7 @@ end)
 
 ac.EnabledTasks.token = true
 return nil
-end a.dU=function()local ab=a.cache.dU if not ab then ab={c=aa()}a.cache.dU=ab end return ab.c end end do local function aa()const ab = a.l()
+end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cache.dV=ab end return ab.c end end do local function aa()const ab = a.l()
 const ac = a.f()
 
 const ad = a.F().Items.Leaves
@@ -58903,11 +59032,11 @@ const af = a.bS().FarmParticle
 const ag = a.a()
 .RunService
 
-const ah = a.dT()
-const ai = a.dv()
+const ah = a.dU()
+const ai = a.dw()
 
 const aj = a.r()
-const ak = a.dp()
+const ak = a.dq()
 
 ab.Add("leaves", function(b)
 	if not next(ad) then
@@ -58968,15 +59097,15 @@ while not b.Cancelled and not b.Cancelled2 and f and ad[f] do
 return true
 end, { "NoFarm" })
 return nil
-end a.dV=function()local ab=a.cache.dV if not ab then ab={c=aa()}a.cache.dV=ab end return ab.c end end do local function aa()const ab = a.l()
+end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cache.dW=ab end return ab.c end end do local function aa()const ab = a.l()
 const ac = a.f()
 
-const ad = a.dT()
-const ae = a.dv()
+const ad = a.dU()
+const ae = a.dw()
 const af = a.a()
 .WaitWhile
 
-const ag = a.dD()
+const ag = a.dE()
 const ah = a.bQ().GetPath
 const ai = a.bS().FarmParticle
 
@@ -59065,7 +59194,7 @@ end, { "SkipFlower" })
 
 ab.EnabledTasks.flower = true
 return nil
-end a.dW=function()local ab=a.cache.dW if not ab then ab={c=aa()}a.cache.dW=ab end return ab.c end end do local function aa()a.b()
+end a.dX=function()local ab=a.cache.dX if not ab then ab={c=aa()}a.cache.dX=ab end return ab.c end end do local function aa()a.b()
 const ac = a.g()const ad = a.l()
 
 const ae = a.f()
@@ -59107,36 +59236,35 @@ ac.OnChange("farm_priorities", ah)
 ah(ac.State.farm_priorities)
 
 return nil
-end a.dX=function()local ab=a.cache.dX if not ab then ab={c=aa()}a.cache.dX=ab end return ab.c end end do local function aa()a.b6()
+end a.dY=function()local ab=a.cache.dY if not ab then ab={c=aa()}a.cache.dY=ab end return ab.c end end do local function aa()a.b6()
 a.b7()
 a.b8()
 a.ch()
-a.cn()
 a.co()
 a.cp()
 a.cq()
-a.cs()
-a.cy()
+a.cr()
+a.ct()
 a.cz()
 a.cA()
 a.cB()
 a.cC()
 a.cD()
 a.cE()
-a.cG()
+a.cF()
 a.cH()
-a.cJ()
+a.cI()
 a.cK()
 a.cL()
 a.cM()
 a.cN()
-a.cS()
+a.cO()
 a.cT()
 a.cU()
 a.cV()
 a.cW()
 a.cX()
-a.cZ()
+a.cY()
 a.c_()
 a.c0()
 a.c1()
@@ -59149,29 +59277,29 @@ a.c7()
 a.c8()
 a.c9()
 a.da()
-a.dc()
+a.db()
 a.dd()
 a.de()
 a.df()
 a.dg()
 a.dh()
-a.dj()
+a.di()
 a.dk()
 a.dl()
 a.dm()
 a.dn()
-a.dr()
+a.dp()
 a.ds()
 a.dt()
 a.du()
-a.dw()
+a.dv()
 a.dx()
 a.dy()
 a.dz()
-a.dB()
-a.dE()
+a.dA()
+a.dC()
 a.dF()
-a.dH()
+a.dG()
 a.dI()
 a.dJ()
 a.dK()
@@ -59188,9 +59316,10 @@ a.dU()
 a.dV()
 a.dW()
 a.dX()
+a.dY()
 
 return nil
-end a.dY=function()local ab=a.cache.dY if not ab then ab={c=aa()}a.cache.dY=ab end return ab.c end end end
+end a.dZ=function()local ab=a.cache.dZ if not ab then ab={c=aa()}a.cache.dZ=ab end return ab.c end end end
 
 while not game:IsLoaded() do
 	task.wait()
@@ -59261,5 +59390,5 @@ end
 const af = a.bT()
 af()
 a.b4()
-a.dY()
+a.dZ()
 a.cb().Start()

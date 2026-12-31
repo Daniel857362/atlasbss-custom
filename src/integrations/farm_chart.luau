@@ -16,7 +16,7 @@ local names = {
 	"Melody",
 	"Bear Morph",
 	"Baby Love",
-	"Gummy Star Aura",
+	"Jelly Bean Sharing Bonus",
 	"Guiding Star Aura",
 	"Scorching Star Aura",
 	"Precision",
@@ -26,10 +26,31 @@ local names = {
 	"Tide Blessing",
 	"Puppy Love",
 }
-local colors = { 8, 9, 3, 3, 5, 7, 8, 6, 9, 6, 5, 9, 8, 3, 6, 10, 10, 6, 9, 9 }
+local colors = { 8, 9, 3, 3, 15, 16, 17, 18, 19, 20, 18, 19, 21, 3, 22, 23, 24, 6, 9, 9 }
+local labels = {
+	"BOOST",
+	"",
+	"",
+	"HASTE",
+	"FOCUS",
+	"BOMB",
+	"AURA",
+	"INSPIRE",
+	"REINDEER",
+	"HONEY",
+	"POLLEN",
+	"FESTIVE",
+	"POP STAR",
+	"MELODY",
+	"BEAR",
+	"BABY",
+	"JELLY",
+	"GUIDING",
+}
 local function analyze(rows, i)
 	local active, area, peak, known = 0, 0, 0, 0
 	local runs = {}
+	local farm, uptime = 0, 0
 	for j, r in rows do
 		local v = r.values[i]
 		if v then
@@ -41,10 +62,16 @@ local function analyze(rows, i)
 		end
 		local dt = nextRow.dt
 		known += dt
+		if r.m == 1 then
+			farm += dt
+		end
 		if v > 0 then
 			local stop = math.min(nextRow.t, r.expiry[i] or nextRow.t)
 			local secs = math.max(0, stop - r.t)
 			active += secs
+			if r.m == 1 then
+				uptime += secs
+			end
 			area += secs * v
 			local tail = runs[#runs]
 			if tail and tail.to == r.t and tail.v == v then
@@ -54,7 +81,14 @@ local function analyze(rows, i)
 			end
 		end
 	end
-	return { active = active, known = known, mean = area / math.max(0.001, known), peak = peak, runs = runs }
+	return {
+		perMinute = if farm > 0 then 60 * uptime / farm else nil,
+		active = active,
+		known = known,
+		mean = area / math.max(0.001, known),
+		peak = peak,
+		runs = runs,
+	}
 end
 
 return function(number, time)
@@ -118,7 +152,7 @@ return function(number, time)
 				714 + liveHeight + 12 + (if extra.nectars then 136 else 0) + (if extra.planters then 172 else 0) + 134
 			)
 			else 560
-		local box, text, png, line = canvas(1120, height, {
+		local box, text, png, line, icon = canvas(1120, height, {
 			0x141418,
 			0x242429,
 			0x34343c,
@@ -134,6 +168,16 @@ return function(number, time)
 			0x28455d,
 			0x86692e,
 			0x45505e,
+			0x33ef12,
+			0xaaaaaa,
+			0x5067ff,
+			0xffee14,
+			0xee3830,
+			0xff9d20,
+			0x148bda,
+			0xa76541,
+			0x83dcf0,
+			0xff92cc,
 		})
 		text(24, 18, "ATLAS / FARM REPORT", 3, 3)
 		text(810, 22, "WINDOW " .. time(span), 4)
@@ -260,67 +304,98 @@ return function(number, time)
 		end
 		if buffs then
 			local y = if bag then 423 else 276
-			panel(16, y, 762, 1054, "BUFF UPTIME   /   ACTIVE TIME AND STACKS")
-			local top = y + 65
-			text(30, y + 39, "TIME / UPTIME / STACKS", 4, 1)
-			ticks(230, y + 39, 520, period)
+			panel(16, y, 762, 1054, "BUFF UPTIME")
+			local top = y + 42
 			local function pos(t)
-				return 230 + 520 * math.clamp(1 - (last.t - t) / period, 0, 1)
+				return 105 + 648 * math.clamp(1 - (last.t - t) / period, 0, 1)
 			end
-			for i = 1, 20 do
-				local stack = i <= 9 or i == 20
-				local h = if stack then 60 else 29
-				local c = colors[i]
-				local a = analyze(rows, i)
-				local scale = math.max(a.peak, if i == 8 then 5 else 10)
-				local base = top + h - 3
-				box(230, top, 520, h, 0)
+			for _, i in { 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 } do
+				local stack = i <= 9
+				local h = if i == 1 then 100 elseif stack then 78 else 44
+				local base = top + h - 2
+				box(105, top, 648, h, 0)
 				for k = 0, 6 do
-					box(230 + 520 * k / 6, top, 0.5, h, 2)
+					box(105 + 108 * k, top, 0.5, h, 2)
 				end
 				if stack then
-					box(230, top + h / 2, 520, 0.5, 2)
+					box(105, top + h / 2, 648, 0.5, 2)
 				end
-				for j, row in rows do
-					if j > 1 and (row.dt > 2.5 or not rows[j - 1].values[i]) then
-						local x = pos(rows[j - 1].t)
+				local scale = if i == 8 then 5 else 10
+				local data = {}
+				for j = i, if i == 1 then 3 else i do
+					local a = analyze(rows, j)
+					data[j] = a
+					scale = math.max(scale, a.peak)
+				end
+				for k, row in rows do
+					if k > 1 and (row.dt > 2.5 or not rows[k - 1].values[i]) then
+						local x = pos(rows[k - 1].t)
 						box(x, top, math.max(0.5, pos(row.t) - x), h, 2)
 					end
 				end
-				local prev, oldY
-				for _, run in a.runs do
-					local x, u = pos(run.from), pos(run.to)
+				for j = i, if i == 1 then 3 else i do
+					local a = data[j]
+					local c = colors[j]
+					local prev, oldY
+					for _, run in a.runs do
+						local x, u = pos(run.from), pos(run.to)
+						if stack then
+							local v = base - (h - 4) * run.v / scale
+							if j == i then
+								box(
+									x,
+									v,
+									u - x,
+									base - v,
+									if c == 8 then 12 elseif c == 15 then 11 elseif c == 18 then 13 else 2
+								)
+							end
+							if prev and prev < x then
+								line(prev, oldY, prev, base, c, 0.9)
+							end
+							if run.from > first.t then
+								line(x, if prev == x then oldY else base, x, v, c, 0.9)
+							end
+							line(x, v, u, v, c, 1)
+							prev, oldY = u, v
+						else
+							box(x, top + 2, math.max(0.5, u - x), h - 4, c)
+						end
+					end
+					if prev and prev < 753 then
+						line(prev, oldY, prev, base, c, 0.9)
+					end
 					if stack then
-						local v = base - (h - 6) * run.v / scale
-						box(x, v, u - x, base - v, if c == 8 then 12 elseif c == 5 then 11 elseif c == 6 then 13 else 2)
-						if prev and prev < x then
-							line(prev, oldY, prev, base, c, 1)
-						end
-						if run.from > first.t then
-							line(x, if prev == x then oldY else base, x, v, c, 1)
-						end
-						line(x, v, u, v, c, 1)
-						prev, oldY = u, v
+						text(
+							60,
+							top + 2 + (j - i) * 12,
+							if a.known > 0 then string.format("X%.3f", a.mean) else "--",
+							c,
+							1,
+							true
+						)
 					else
-						box(x, top + 3, math.max(0.5, u - x), h - 6, c)
+						text(
+							60,
+							top + 1,
+							if a.perMinute then string.format("%.1fS/M", a.perMinute) else "--",
+							c,
+							1,
+							true
+						)
 					end
 				end
-				if prev and prev < 750 then
-					line(prev, oldY, prev, base, c, 1)
-				end
-				local percent = if a.known > 0 then string.format("%.1f%%", 100 * a.active / a.known) else "--"
 				if stack then
-					text(30, top + 2, names[i], c)
-					text(30, top + 23, time(math.round(a.active)) .. "   /   " .. percent, 3, 1)
-					text(30, top + 40, string.format("AVG X%.3f   MAX X%d", a.mean, a.peak), 4, 1)
-				else
-					text(30, top + 1, names[i], c, 1)
-					text(30, top + 15, time(math.round(a.active)) .. "   /   " .. percent, 3, 1)
+					text(60, base - 12, "X0-" .. scale, 3, 1, true)
 				end
-				top += h + 3
+				local size = if stack then 36 else 28
+				local iy = if stack then base - 16 - size else top + 14
+				if not icon(i, 60, iy, size) then
+					text(60, iy + 6, labels[i], 3, 1, true)
+				end
+				top += h + 2
 			end
-			ticks(230, top + 3, 520, period)
-			text(30, top + 3, "GRAY / NO SAMPLE", 4, 1)
+			ticks(105, top + 5, 648, period)
 		end
 		local function summary(y, title, amount, duration, counts, points)
 			panel(792, y, 312, if buffs then 318 else 236, title)
@@ -389,7 +464,7 @@ return function(number, time)
 				local v = last.values[i]
 				if v and v > 0 then
 					local yy = y + 64 + n * 18
-					text(810, yy, name, colors[i] or 3, 1)
+					text(810, yy, if i == 17 then "JELLY BEAN SHARE" else name, colors[i] or 3, 1)
 					text(
 						960,
 						yy,
@@ -423,12 +498,14 @@ return function(number, time)
 			if extra.planters then
 				panel(792, y, 312, 160, "PLANTERS")
 				for i, p in extra.planters do
-					local yy = y + 41 + (i - 1) * 38
-					text(808, yy, p.name, 3, 1)
-					text(808, yy + 15, p.field, 4, 1)
-					text(1036, yy, p.percent .. "%", 5, 1)
-					box(1000, yy + 18, 86, 4, 2)
-					box(1000, yy + 18, 0.86 * p.percent, 4, 5)
+					local x = 848 + (i - 1) * 100
+					local short = p.name:gsub(" Planter$", ""):gsub("The Planter [Oo]f Plenty", "Plenty")
+					icon(p.name, x, y + 34, 48)
+					text(x, y + 87, short, 3, 1, true)
+					text(x, y + 104, p.field:gsub(" Field$", ""):gsub(" Forest$", ""):gsub(" Patch$", ""), 4, 1, true)
+					text(x, y + 120, p.percent .. "%", 5, 1, true)
+					box(x - 37, y + 138, 74, 4, 2)
+					box(x - 37, y + 138, 0.74 * p.percent, 4, 5)
 				end
 				y += 172
 			end

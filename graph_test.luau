@@ -14,10 +14,11 @@ local function step(t)
 	chart.sample(t, gain, f, if f > 0.85 then 2 else 1, function(name)
 		if
 			name:find("Mark")
-			or name:find("Aura")
+			or (name:find("Aura") and name ~= "Balloon Aura")
 			or name == "Baby Love"
 			or name == "Melody"
 			or name == "Bear Morph"
+			or name == "Jelly Bean Sharing Bonus"
 		then
 			if t % (60 + #name * 5) < 20 then
 				return true, 1, 20
@@ -34,6 +35,12 @@ local function step(t)
 			return true, 1, 3200
 		end
 		local n = math.round(5 + 5 * math.sin(t / (10 + #name)))
+		if name == "Red Boost" or name == "White Boost" then
+			n = if t % (if name == "Red Boost" then 97 else 147) < 5 then 2 else 0
+		end
+		if name == "Inspire" then
+			n = if t % 120 < 5 then 2 else 0
+		end
 		if n > 1 then
 			return 1, n, 15
 		end
@@ -48,7 +55,14 @@ local image = chart.render(
 	true,
 	true,
 	true,
-	{ nectars = { 20, 23, 19, 0, 1 }, planters = { { name = "Tacky Planter", field = "Pumpkin Patch", percent = 52 } } }
+	{
+		nectars = { 20, 23, 19, 0, 1 },
+		planters = {
+			{ name = "Tacky Planter", field = "Pumpkin Patch", percent = 52 },
+			{ name = "Pesticide Planter", field = "Pineapple Patch", percent = 45 },
+			{ name = "Plastic Planter", field = "Pepper Patch", percent = 91 },
+		},
+	}
 )
 local width, height = string.unpack(">I4I4", image, 17)
 assert(width == 2240 and height >= 2988 and height <= 3300 and #image < 7500000)
@@ -61,6 +75,18 @@ chart.sample(2, 0, 0, 1, function() end)
 chart.sample(11, 0, 0, 1, function() end)
 local a = chart.metrics(1)
 assert(a.known == 2 and a.active == 0.5 and a.mean == 1 and a.peak == 4)
+assert(a.perMinute == 15)
+chart.sample(12, 0, 0, 2, function()
+	return true, 1, 1
+end)
+chart.sample(13, 0, 0, 3, function()
+	return true, 1, 1
+end)
+chart.sample(14, 0, 0, 1, function() end)
+assert(chart.metrics(1).perMinute == 10)
+chart.sample(0, 0, 0, 2, function() end)
+chart.sample(1, 0, 0, 2, function() end)
+assert(chart.metrics(1).perMinute == nil)
 assert(chart.render(true, false, false))
 print("PASS chart startup, hour, reset")
 local code = fs.readFile("src/startup/8.webhook.luau")

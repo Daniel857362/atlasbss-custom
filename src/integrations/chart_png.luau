@@ -21,6 +21,7 @@ local function chunk(k, data)
 	end
 	return be(#data) .. s .. be(bit32.bnot(c))
 end
+local icons = require("./chart_icons")
 local font = require("./chart_font")
 return function(w, h, palette)
 	w, h = w * 2, h * 2
@@ -38,10 +39,17 @@ return function(w, h, palette)
 	end
 	-- Coverage ramps for text and strokes on the dark panels.
 	local ramps = {}
-	for c = 3, 10 do
+	for c = 3, 24 do
+		if c >= 11 and c <= 14 then
+			continue
+		end
 		local ramp = { [0] = 1, [15] = c }
 		ramps[c] = ramp
 		for i = 1, 14 do
+			if c > 10 and i % 2 == 0 then
+				ramp[i] = ramp[i - 1]
+				continue
+			end
 			local rgb = 0
 			for _, shift in { 16, 8, 0 } do
 				rgb = rgb * 256
@@ -130,5 +138,27 @@ return function(w, h, palette)
 			.. chunk("IDAT", table.concat(blocks) .. be(d * 65536 + a))
 			.. chunk("IEND", "")
 	end
-	return box, label, png, line
+	local offset = #palette
+	for _, color in icons.palette do
+		table.insert(palette, color)
+	end
+	assert(#palette <= 256)
+	local function icon(id, x, y, side)
+		local pixels = icons[id]
+		if not pixels then
+			return false
+		end
+		local size = math.sqrt(#pixels)
+		local n = side * 2
+		for j = 0, n - 1 do
+			local row = math.floor((j + 0.5) * size / n) * size
+			local dest = (2 * y + j) * (w + 1) + 1 + 2 * x - side
+			for i = 0, n - 1 do
+				local index = string.byte(pixels, row + math.floor((i + 0.5) * size / n) + 1) - 65
+				buffer.writeu8(b, dest + i, offset + index)
+			end
+		end
+		return true
+	end
+	return box, label, png, line, icon
 end
