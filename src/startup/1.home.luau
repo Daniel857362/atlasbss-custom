@@ -20,6 +20,13 @@ if not uptime or not server_uptime or not session_honey or not honey_per_hour or
 	return nil
 end
 
+local activity = require("@s/features/activity")
+local field = require("@s/movement/field")
+local paused = require("@s/features/manual_pause")
+local labels = {}
+for i = 1, 8 do
+	labels[i] = GetUpdateEvent("activity_" .. i)
+end
 const honey = Player.CoreStats.Honey
 const server_time = workspace.ServerTime
 
@@ -74,6 +81,12 @@ Tasks.Add("home", function()
 		session_honey(`Session Honey: {FormatNum(session_gain)}`)
 		honey_per_hour(`Honey Per Hour: {FormatNum(session_gain / math.max(elapsed, 1) * 3600)}`)
 		honey_last_hour(`Honey Last Hour: {FormatNum(math.max(0, last_hour_honey))}`)
+		local actual = State.Root and field.Find(State.Root.Position)
+		for i, line in activity(Config.State, State, actual, paused()) do
+			if labels[i] then
+				labels[i](line)
+			end
+		end
 		task.wait(1)
 	end
 end)

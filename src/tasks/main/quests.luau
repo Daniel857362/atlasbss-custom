@@ -82,7 +82,7 @@ const function get_target(quest: Types.QuestData): string
 		return "goo"
 	end
 
-	const name = if quest.Type == "Petals" then "petals" else "pollen"
+	const name = if quest.Type == "Petals" then "Bloom Petals" else "pollen"
 	return if quest.Color then `{string.lower(quest.Color)} {name}` else name
 end
 
@@ -112,6 +112,8 @@ Manager.Add("quests", function(context)
 		end
 
 		StateQuests.Current = quest
+		context.ActiveQuest = quest
+		context.QuestGoal = get_target(quest)
 		const console = assert(State.Console)
 		console.Status(true, `Auto Quest: Collecting {get_target(quest)} in {field} ({quest.Title})`)
 		return "farm"

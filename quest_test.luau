@@ -112,6 +112,7 @@ modules["features/dialog"] = { Gui = dialog }
 for _, k in { "listeners/events/flowers", "listeners/events/puffshrooms", "listeners/hooks/blooms" } do
 	modules[k] = noop
 end
+modules["utils/constants/petal_fields"] = require("./src/utils/constants/petal_fields")
 local quests = loadModule("features/quests")
 modules["features/quests"] = quests
 for _, k in { "quests", "quests_priority", "claim_quests" } do
@@ -173,3 +174,43 @@ s.memorymatch_basic = true
 now += 3
 assert(not jobs.quests_priority({}) and toyCalls == 2)
 print("PASS shrine amount, cooldown and selected Memory Match")
+
+local display = require("./src/features/activity")
+s.field = "Pine Tree Forest"
+s.autofarm = true
+s.quest_petals = true
+state.Humanoid = { Health = 100 }
+state.Task1 = { Name = "quests" }
+goal.Type = "Have Total"
+for _, case in
+	{
+		{ "Cyan", "Stump Field" },
+		{ "Blue", "Pine Tree Forest" },
+		{ "White", "Dandelion Field" },
+		{
+			"Any",
+			"Pine Tree Forest",
+		},
+	}
+do
+	now += 3
+	goal.Tag = { "Petals", "Caught", case[1] }
+	assert(jobs.quests(state.Context) == "farm" and state.FieldName == case[2])
+	local rows = display(s, state, "Stump Field", false)
+	assert(
+		rows[1] == "Activity: Quest"
+			and rows[4] == "Target: " .. case[2]
+			and rows[5] == "NPC: Black Bear"
+			and rows[7] == "Objective: " .. case[1]:lower() .. " Bloom Petals"
+	)
+end
+now += 3
+goal.Tag = { "Petals", "Caught", "InByColor", "Spider Field", "Grey" }
+assert(jobs.quests(state.Context) == "farm" and quests.State.Tasks.PetalColor == "Grey")
+state.Task1 = nil
+state.Context.FarmSource = "quests"
+assert(display(s, state, "Spider Field", false)[5] == "NPC: Black Bear")
+state.Task1 = { Name = "set_field" }
+assert(display(s, state, "Stump Field", false)[5] == "NPC: -")
+assert(display(s, state, nil, true)[1] == "Activity: Manual pause")
+print("PASS Home activity, Cyan/Blue/White/Any, field plus color, stale quest cleared")

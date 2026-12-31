@@ -23,6 +23,16 @@ return UI.Tab("Home", "rbxassetid://10723415903", {
 		UI.Button("Reset stats", "reset_stats"),
 	}, { Enabled = true }),
 
+	UI.Folder("Current Activity", {
+		UI.Label("Activity: -", "activity_1"),
+		UI.Label("Selected: -", "activity_2"),
+		UI.Label("Current: -", "activity_3"),
+		UI.Label("Target: -", "activity_4"),
+		UI.Label("NPC: -", "activity_5"),
+		UI.Label("Quest: -", "activity_6"),
+		UI.Label("Objective: -", "activity_7"),
+		UI.Label("Action: -", "activity_8"),
+	}, { Right = true, Enabled = true }),
 	UI.Folder("Credits", {
 		UI.Label("Script by chris12089"),
 		UI.Label("Dashboard by rosegoldisntgay"),

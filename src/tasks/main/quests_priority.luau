@@ -100,20 +100,17 @@ Manager.Add("quests_priority", function(context)
 			elseif
 				q.Type == "Toy"
 				and S.quest_toys
-				and table.find(
-					{
-						"Wealth Clock",
-						"Blueberry Dispenser",
-						"Strawberry Dispenser",
-						"Honey Dispenser",
-						"Treat Dispenser",
-						"Coconut Dispenser",
-						"Free Ant Pass Dispenser",
-						"Free Robo Pass Dispenser",
-						"Free Royal Jelly Dispenser",
-					},
-					q.Toy
-				)
+				and table.find({
+					"Wealth Clock",
+					"Blueberry Dispenser",
+					"Strawberry Dispenser",
+					"Honey Dispenser",
+					"Treat Dispenser",
+					"Coconut Dispenser",
+					"Free Ant Pass Dispenser",
+					"Free Robo Pass Dispenser",
+					"Free Royal Jelly Dispenser",
+				}, q.Toy)
 				and use(q.Toy, now)
 			then
 				return false
@@ -138,6 +135,8 @@ Manager.Add("quests_priority", function(context)
 				active = nil
 				continue
 			end
+			context.ActiveQuest = q
+			context.QuestGoal = if q.Type == "Rage" then "Rage tokens" else "Defeat " .. target
 			Field.Set(f, true, true)
 			State.Console.Status(true, "Auto Quest:", target, "in", f)
 			return "farm"

@@ -175,7 +175,10 @@ const function Start()
 					then
 						-- stylua: ignore start
 						const result = run_task(data, false)
-						if result == "farm" then run_fallback() end
+						if result == "farm" then
+                            Context.FarmSource = data.Name
+                            run_fallback()
+                        end
 						State.Task1 = nil
 						-- stylua: ignore end
 

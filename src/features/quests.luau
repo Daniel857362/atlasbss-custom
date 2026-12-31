@@ -322,6 +322,7 @@ const function Refresh()
 						const color = if field then task_info.Tag[5] else task_info.Tag[3]
 
 						if field and FieldNames[field] then
+							quest.Color = color
 							quest.Field = field
 							quest.NPC = quest_data.NPC
 							table.insert(list, quest)
