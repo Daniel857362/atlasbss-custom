@@ -12,8 +12,8 @@ const StateConfig = require("@s/core/config").State
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 const FarmParticle = require("@s/movement").FarmParticle
 
-const RANGE = 15
-const RANGE_SQ = RANGE * RANGE
+const Motion = require("@s/core/farm_motion")
+const FlameTarget = require("@s/tasks/farm/utils/flame_target")
 
 Manager.Add("xflame", function(context)
 	const field = State.FieldName
@@ -117,10 +117,11 @@ Manager.Add("xflame", function(context)
 	end
 
 	const allowed = {}
+	const now = os.clock()
 
 	for pos, data in Bucket do
 		-- stylua: ignore
-		if GetField(pos, data, Bucket, pos) ~= field
+		if data.End <= now or GetField(pos, data, Bucket, pos) ~= field
 			or not CheckRange(pos, context.Origin, context.Range)
 		then
 			continue
@@ -129,42 +130,14 @@ Manager.Add("xflame", function(context)
 		allowed[pos] = true
 	end
 
-	const start_pos = State.Root.Position
-	const start_pos_y = start_pos.Y
-
-	const half_x = field_size.X * 0.5
-	const half_z = field_size.Z * 0.5
-
-	local best_count = 0
-	local best_pos, best_dist
-
-	for x = field_pos.X - half_x, field_pos.X + half_x, 3 do
-		for z = field_pos.Z - half_z, field_pos.Z + half_z, 3 do
-			local count = 0
-			local dist = 0
-
-			for pos in allowed do
-				const dx = pos.X - x
-				const dz = pos.Z - z
-				const distance = dx * dx + dz * dz
-
-				if distance <= RANGE_SQ then
-					count += 1
-					dist += distance
-				end
-			end
-
-			if
-				(count > best_count or best_dist and count == best_count and count > 0 and dist < best_dist)
-				and not (context.Avoid and Hit(context.Avoid, start_pos, Vector3.new(x, start_pos_y, z)))
-			then
-				best_dist = dist
-				best_count = count
-				best_pos = Vector3.new(x, 0, z)
-			end
-		end
+	const smooth = Motion.routine(State, StateConfig, context, true)
+	const best_pos = FlameTarget.pick(State, context, allowed, smooth, now, CheckRange, Hit)
+	if not best_pos then return true end
+	const owner = State.Humanoid
+	local function valid()
+		return State.Humanoid == owner and State.FieldName == field
+			and FlameTarget.liveCoverage(Bucket, best_pos, field, os.clock(), GetField, context, CheckRange)
 	end
-
-	return if best_pos then FarmParticle(best_pos, 5) else true
+	return FarmParticle(best_pos, 5, nil, nil, nil, nil, nil, nil, if smooth then valid else nil)
 end, { "NoFarm" })
 return nil

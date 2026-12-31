@@ -39,7 +39,14 @@ const Fields = Items.Field
 const server_time = workspace.ServerTime
 const clock = os.clock
 
-const Events = require("@s/remotes").Events
+const Remotes = require("@s/remotes")
+const Events = Remotes.Events
+const Motion = require("@s/core/farm_motion")
+const function wake_environment(name, pos)
+	if Motion.canWake(State, StateConfig, Manager, Context, name, FindField(pos), clock()) then
+		CancelTask2(name)
+	end
+end
 const func = getconnections(Events.LocalFX.OnClientEvent)[1].Function
 local original: (...unknown) -> ...unknown
 
@@ -203,14 +210,17 @@ const function on_event(name: string, t: unknown): ...unknown
 			action == "Spawn"
 			and (StateConfig.bubbles or StateConfig.pop_star or StateConfig.face_bubbles or StateConfig.face_gbubbles)
 		then
+			const fresh = Bubbles[data.ID] == nil
 			Bubbles[data.ID] = {
 				Position = data.Pos,
 				Gold = data.Gold,
 				End = clock() + (data.Dur or 4),
 			}
 
-			EnabledTasks.bubbles = true
-			CancelTask2("bubbles")
+			if StateConfig.bubbles or StateConfig.pop_star then
+				EnabledTasks.bubbles = true
+				if fresh and Motion.bubbleEnabled(StateConfig, Remotes.GetBuffInfo) then wake_environment("bubbles", data.Pos) end
+			end
 		end
 
 		if is_hidden("Bubbles") then
@@ -347,11 +357,11 @@ const function on_event(name: string, t: unknown): ...unknown
 					End = end_time,
 				}
 
-				EnabledTasks.flames = true
-				if StateConfig.scorching then
-					CancelTask2("xflame")
+				if StateConfig.flames or StateConfig.scorching then
+					EnabledTasks.flames = true
+					local action = Motion.flameJob(StateConfig, workspace:GetServerTimeNow(), Remotes.GetBuffInfo)
+					if action then wake_environment(action, id) end
 				end
-				CancelTask2("flames")
 			else
 				flame.Active = true
 				flame.Dark = data.D

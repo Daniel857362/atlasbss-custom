@@ -6,6 +6,8 @@ const State = require("@s/state")
 const Context = State.Context
 
 const Manager = require("@s/core/manager")
+const Motion = require("@s/core/farm_motion")
+const FindFieldForWake = require("@s/movement/field").Find
 const EnabledTasks = Manager.EnabledTasks
 const Cancel = Manager.Cancel
 const CancelTask2 = Manager.CancelTask2
@@ -70,7 +72,9 @@ const function added(instance: Instance)
 			}
 
 			EnabledTasks.fuzz_bombs = true
-			CancelTask2("fuzz_bombs")
+			if Motion.canWake(State, StateConfig, Manager, Context, "fuzz_bombs", FindFieldForWake(plane.Position), clock()) then
+				CancelTask2("fuzz_bombs")
+			end
 		end
 	end
 end

@@ -39,6 +39,7 @@ An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/a
 ### Farming and token selection
 
 - Smooth regular farming: stable valid token, leaf and bloom targets; a short 0.3–0.5 second pause after a burst of two new ordinary actions; gentler facing and limited ShiftLock retries. This is scoped to regular set_field farming, not quests, conversion, Windy loot, boss safety or priority jobs. It may trade some ordinary throughput for less abrupt movement. [Details & limitations](docs/smooth-farming.md).
+- Routine movement stability: at least 300 ms between distinct ordinary movement targets; moving versions of the same target remain followable. Flame centers are held for up to 600 ms while coverage remains useful, and no movement is issued solely to recenter when current coverage is equivalent. Environmental wakeups are coalesced, and facing-only/inactive fire effects no longer interrupt routine walking. Urgent tokens, precise targets, conversion, combat and avoidance bypass the motion guard. See [Flame motion](docs/flame-motion.md).
 
 - Selected and actual field are shown separately in Home. The activity panel also shows the current target, action, NPC, quest and objective when available.
 - The farming UI retains token priority selection, farming priorities and configurable handlers for in-field abilities, including petals, bubbles, clouds, marks, lobs, coconuts and showers.
@@ -260,6 +261,7 @@ Additional local tests:
 | `lune run smooth_farm_test.luau` | Regular action pacing, target retention, bypasses, and camera/ShiftLock mocks. |
 | `lune run token_priority_test.luau` | Default priorities, named loot defaults, safety/override gates, sticker selection and real token-event hook mocks. |
 | `lune run token_level_ui_test.luau` | Individual sliders, bulk controls, legacy profile migration, actual config import/export and modal lifecycle. |
+| `lune run flame_motion_test.luau` | 300 ms target gate, 600 ms cluster hold, event coalescing, actual task and LocalFX mocks. |
 | `lune run windy_test.luau` | Dormant jumps, priority loot, target changes, recovery, cancellation and death. |
 
 These tests don't replace live game or Discord verification. Keep private user settings and webhook credentials outside the repository.

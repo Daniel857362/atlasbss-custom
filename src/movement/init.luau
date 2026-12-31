@@ -169,6 +169,7 @@ local Guard = require("@s/features/boss_guard")
 local guardConfig = require("@s/core/config").State
 local WindyControl = require("@s/features/windy_control")
 local WindyField = require("@s/movement/field")
+local FarmMotion = require("@s/core/farm_motion")
 const function FarmParticle<K, V>(
 	target: Vector3 | BasePart,
 	range: number,
@@ -177,7 +178,8 @@ const function FarmParticle<K, V>(
 	remove: boolean?,
 	collect: boolean?,
 	moving: boolean?,
-	cloud: boolean?
+	cloud: boolean?,
+	validate: (() -> boolean)?
 ): boolean
 	const root = State.Root
 	const humanoid = State.Humanoid
@@ -187,12 +189,20 @@ const function FarmParticle<K, V>(
 
 	local last, walking = root.Position, nil
 	local stuck = 0
+	local nextValidation = 0
 
 	while true do
 		if Context.Cancelled or Context.Cancelled2 or bucket and id and not bucket[id] then
 			return false
 		end
 
+		if validate and os.clock() >= nextValidation then
+			nextValidation = os.clock() + 0.15
+			if not validate() then
+				if walking then humanoid:Move(Vector3.zero, false) end
+				return false
+			end
+		end
 		const player_pos = root.Position
 		local t1 = State.Task1
 		if t1 and t1.Name == "windy" and WindyControl.last then
@@ -263,6 +273,14 @@ const function FarmParticle<K, V>(
 			end
 		end
 
+		if not walking then
+			local allowed, remaining, stop = FarmMotion.allow(State, guardConfig, Context, pos, bucket, id, collect, os.clock())
+			if not allowed then
+				if stop then humanoid:Move(Vector3.zero, false) end
+				task.wait(math.min(remaining, 0.03))
+				return false
+			end
+		end
 		walking = true
 		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
 		const dt = RunService.PreRender:Wait()

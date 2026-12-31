@@ -1,6 +1,9 @@
 const Manager = require("@s/core/manager")
 const Listeners = require("@s/core/listeners")
 const StateConfig = require("@s/core/config").State
+const State = require("@s/state")
+const Motion = require("@s/core/farm_motion")
+const FindField = require("@s/movement/field").Find
 
 const Items = require("@s/listeners/state").Items
 const Clouds = Items.Cloud
@@ -16,7 +19,9 @@ const function added(instance: Instance)
 	}
 
 	Manager.EnabledTasks.clouds = true
-	Manager.CancelTask2("clouds")
+	if Motion.canWake(State, StateConfig, Manager, State.Context, "clouds", FindField(plane.Position), os.clock()) then
+		Manager.CancelTask2("clouds")
+	end
 end
 
 const function removed(instance: Instance)
