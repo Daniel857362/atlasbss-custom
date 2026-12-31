@@ -29,6 +29,11 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	UI.Folder("Graph Settings", {
 		UI.Switch("Enabled", "webhook_graph", false),
 		UI.TextBox("Webhook URL", "webhook_graph_url", ""),
+		UI.Slider("Graph Interval (minutes)", "webhook_chart_interval", 1, 120, 60),
+		UI.Label("Requires Send Session Honey"),
+		UI.Switch("Include Backpack", "webhook_chart_bag", false),
+		UI.Switch("Include Buff Uptime", "webhook_chart_buffs", false),
+		UI.Switch("Include Activity", "webhook_chart_activity", false),
 		UI.Button("Send Test (Graph)", "webhook_graph_test"),
 	}),
 

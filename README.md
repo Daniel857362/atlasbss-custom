@@ -2,7 +2,7 @@
 
 Unofficial AGPL-3.0-only build, modified 2026-12-31. Based on https://github.com/Chris12089/atlasbss and contributions from pull requests 73 and 76. Copyright notices and license retained.
 
-Includes boss timer labels, Mondo and Vicious tasks adapted to current task names, token icon matching and Discord reports. In-game behavior is unverified. Daily Vicious history is local. Mondo time is estimated from detection. Shop data may be unavailable. Console reports send only the latest Atlas status. Graph is a text trend.
+Includes boss timer labels, Mondo and Vicious tasks adapted to current task names, token icon matching and Discord reports. In-game behavior is unverified. Daily Vicious history is local. Mondo time is estimated from detection. Shop data may be unavailable. Console reports send only the latest Atlas status. Graph Settings sends a locally generated PNG directly to the graph webhook. Enable Webhook, Send Session Honey and Graph Settings for automatic delivery every 1-120 minutes (default 60). Backpack, buff uptime and approximate activity are separately opt-in. Five-second samples feed the rolling 60-second honey rate and one-hour charts. History covers up to 12 hours in memory. Requires binary multipart HTTP support.
 
 Use Webhook > Webhook URL > Send Test. Enable Webhook for periodic reports. Keep URLs private. Do not commit configuration files.
 
