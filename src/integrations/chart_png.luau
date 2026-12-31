@@ -154,7 +154,7 @@ return function(w, h, palette)
 			local row = math.floor((j + 0.5) * size / n) * size
 			local dest = (2 * y + j) * (w + 1) + 1 + 2 * x - side
 			for i = 0, n - 1 do
-				local index = string.byte(pixels, row + math.floor((i + 0.5) * size / n) + 1) - 65
+				local index = string.byte(pixels, row + math.floor((i + 0.5) * size / n) + 1) - 35
 				buffer.writeu8(b, dest + i, offset + index)
 			end
 		end

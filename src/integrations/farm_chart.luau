@@ -25,6 +25,7 @@ local names = {
 	"Bubble Bloat",
 	"Tide Blessing",
 	"Puppy Love",
+	"Mondo Chick Blessing",
 }
 local colors = { 8, 9, 3, 3, 15, 16, 17, 18, 19, 20, 18, 19, 21, 3, 22, 23, 24, 6, 9, 9 }
 local labels = {
@@ -145,11 +146,11 @@ return function(number, time)
 				activeCount += 1
 			end
 		end
-		local liveHeight = math.max(257, 72 + activeCount * 18)
+		local liveHeight = math.max(257, 144 + activeCount * 18)
 		local height = if buffs
 			then math.max(
 				1494,
-				714 + liveHeight + 12 + (if extra.nectars then 136 else 0) + (if extra.planters then 172 else 0) + 134
+				714 + liveHeight + 12 + (if extra.nectars then 158 else 0) + (if extra.planters then 172 else 0) + 134
 			)
 			else 560
 		local box, text, png, line, icon = canvas(1120, height, {
@@ -453,9 +454,32 @@ return function(number, time)
 		else
 			local y = 714
 			panel(792, y, 312, liveHeight, "BUFFS   /   NOW")
-			text(810, y + 43, "EFFECT", 4, 1)
-			text(960, y + 43, "STACK", 4, 1)
-			text(1026, y + 43, "LEFT", 4, 1)
+			local function value(i)
+				local v = last.values[i]
+				if not v then
+					return "--"
+				end
+				if v == 0 then
+					return "X0"
+				end
+				if i == 23 and last.expiry[i] then
+					return string.format("X%.2f", 1 + 5 * math.clamp((last.expiry[i] - last.t) / 9000, 0, 1))
+				end
+				if i == 24 then
+					return "ON"
+				end
+				return "X" .. v
+			end
+			local live = if extra.balloon then { 21, 22, 23, 24, 26 } else { 21, 23, 24, 26 }
+			for k, i in live do
+				local x = math.round(798 + (k - 0.5) * 300 / #live)
+				icon(i, x, y + (if i == 22 or i == 24 then 57 else 38), 42)
+				box(x - 21, y + 80, 42, 18, 0)
+				text(x, y + 83, value(i), 3, 1, true)
+			end
+			text(810, y + 115, "EFFECT", 4, 1)
+			text(960, y + 115, "STACK", 4, 1)
+			text(1026, y + 115, "LEFT", 4, 1)
 			local n = 0
 			for i, name in names do
 				if i == 22 and not extra.balloon then
@@ -463,44 +487,42 @@ return function(number, time)
 				end
 				local v = last.values[i]
 				if v and v > 0 then
-					local yy = y + 64 + n * 18
-					text(810, yy, if i == 17 then "JELLY BEAN SHARE" else name, colors[i] or 3, 1)
+					local yy = y + 136 + n * 18
 					text(
-						960,
+						810,
 						yy,
-						if i == 23 and last.expiry[i]
-							then string.format("X%.2f", 1 + 5 * math.clamp((last.expiry[i] - last.t) / 9000, 0, 1))
-							elseif i == 24 then "-"
-							else "X" .. v,
-						3,
+						if i == 17 then "JELLY BEAN SHARE" elseif i == 26 then "MONDO BLESSING" else name,
+						colors[i] or 3,
 						1
 					)
+					text(960, yy, value(i), 3, 1)
 					text(1026, yy, if last.expiry[i] then time(math.max(0, last.expiry[i] - last.t)) else "--", 4, 1)
 					n += 1
 				end
 			end
 			if n == 0 then
-				text(810, y + 68, "NO ACTIVE EFFECTS", 4, 1)
+				text(810, y + 140, "NO ACTIVE EFFECTS", 4, 1)
 			end
 			y += liveHeight + 12
 			if extra.nectars then
-				panel(792, y, 312, 124, "NECTARS   /   24H")
+				panel(792, y, 312, 146, "NECTARS   /   24H")
 				for i, key in { "COM", "MOT", "SAT", "REF", "INV" } do
 					local x = 830 + (i - 1) * 59
 					local f = math.clamp(extra.nectars[i] / 24, 0, 1)
 					local c = ({ 8, 10, 3, 5, 9 })[i]
 					radial(x, y + 64, 24, 19, { f }, { c })
 					text(x, y + 59, math.round(f * 100) .. "%", 3, 1, true)
-					text(x, y + 97, key, c, 1, true)
+					icon(key, x, y + 94, 18)
+					text(x, y + 119, key, c, 1, true)
 				end
-				y += 136
+				y += 158
 			end
 			if extra.planters then
 				panel(792, y, 312, 160, "PLANTERS")
 				for i, p in extra.planters do
 					local x = 848 + (i - 1) * 100
 					local short = p.name:gsub(" Planter$", ""):gsub("The Planter [Oo]f Plenty", "Plenty")
-					icon(p.name, x, y + 34, 48)
+					icon(p.name:gsub(" of ", " Of "), x, y + 34, 48)
 					text(x, y + 87, short, 3, 1, true)
 					text(x, y + 104, p.field:gsub(" Field$", ""):gsub(" Forest$", ""):gsub(" Patch$", ""), 4, 1, true)
 					text(x, y + 120, p.percent .. "%", 5, 1, true)

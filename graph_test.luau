@@ -7,6 +7,20 @@ local chart = luau.load("local canvas=...\n" .. source:sub((source:find("local n
 	format.FormatNum,
 	format.FormatTime
 )
+local icons = require("./src/integrations/chart_icons")
+local count = 0
+for id, pixels in icons do
+	if id == "palette" then
+		continue
+	end
+	assert(math.sqrt(#pixels) % 1 == 0)
+	for j = 1, #pixels do
+		local index = string.byte(pixels, j) - 35
+		assert(index >= 0 and index < #icons.palette)
+	end
+	count += 1
+end
+assert(count == 40)
 local gain = 0
 local function step(t)
 	local f = t % 390 / 390
@@ -51,21 +65,17 @@ assert(chart.render(false, false, false):sub(2, 4) == "PNG")
 for t = 1, 3600, 1 do
 	step(t)
 end
-local image = chart.render(
-	true,
-	true,
-	true,
-	{
-		nectars = { 20, 23, 19, 0, 1 },
-		planters = {
-			{ name = "Tacky Planter", field = "Pumpkin Patch", percent = 52 },
-			{ name = "Pesticide Planter", field = "Pineapple Patch", percent = 45 },
-			{ name = "Plastic Planter", field = "Pepper Patch", percent = 91 },
-		},
-	}
-)
+local image = chart.render(true, true, true, {
+	balloon = true,
+	nectars = { 20, 23, 19, 0, 1 },
+	planters = {
+		{ name = "Tacky Planter", field = "Pumpkin Patch", percent = 52 },
+		{ name = "Pesticide Planter", field = "Pineapple Patch", percent = 45 },
+		{ name = "Plastic Planter", field = "Pepper Patch", percent = 91 },
+	},
+})
 local width, height = string.unpack(">I4I4", image, 17)
-assert(width == 2240 and height >= 2988 and height <= 3300 and #image < 7500000)
+assert(width == 2240 and height >= 2988 and height <= 3550 and #image < 8000000)
 fs.writeFile("dist/preview.png", image)
 chart.sample(0, 0, 0, 1, function() end)
 chart.sample(1, 0, 0, 1, function()
