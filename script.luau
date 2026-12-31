@@ -6692,63 +6692,63 @@ const e = a.at()
 return function(f, g, h, i, j, k, l)
  const m = c.newHistory()
  const n = c.policy(g)
- local o = false
- local p=Instance.new"Frame"
-p.BackgroundTransparency=1
- p.Size=UDim2.new(1,-8,0,20)
- p.Parent=f
- local function q(r,s)
-  local t=Instance.new"TextButton"
-t.Text=r;t.Font=Enum.Font.GothamBold;t.TextSize=12
-  t.TextColor3=Color3.fromRGB(220,220,220);t.BackgroundColor3=d.ObjectLightColor;t.BorderSizePixel=0
-  t.Size=UDim2.new(0.5,-2,1,0);t.Position=UDim2.new(s,if s==0 then 0 else 2,0,0)
-  d.AddCorner(t,4);t.Parent=p
-  return t
+ const o=l or (if n=="none" then "Clear All" else "Reset All")
+ local p = false
+ local q=Instance.new"Frame"
+q.BackgroundTransparency=1
+ q.Size=UDim2.new(1,-8,0,20)
+ q.Parent=f
+ local r=Instance.new"TextButton"
+r.Font=Enum.Font.GothamBold;r.TextSize=12
+ r.TextColor3=Color3.fromRGB(220,220,220);r.BackgroundColor3=d.ObjectLightColor;r.BorderSizePixel=0
+ r.Size=UDim2.new(1,0,1,0)
+ d.AddCorner(r,4);r.Parent=q
+ local s,t
+ local function u()
+  s=if n=="confirm_all" then e("Reset All", "Allow all options, including consumable choices? Press again within 4 seconds.") else nil
+  t=if n~="all" then e("Undo selection", "Restore the previous list, including any previously allowed consumables? Press again within 4 seconds.") else nil
  end
- const r=q(l or (if n=="none" then "Clear All" else "Reset All"),0)
- const s=q("Undo",0.5)
- local t,u
  local function v()
-  t=if n=="confirm_all" then e("Reset All", "Allow all options, including consumable choices? Press again within 4 seconds.") else nil
-  u=if n~="all" then e("Undo selection", "Restore the previous list, including any previously allowed consumables? Press again within 4 seconds.") else nil
+  r.Text=if m.Peek() then "Undo" else o
  end
  local function w()
-  local x=m.Peek()~=nil
-  s.Active=x;s.AutoButtonColor=x;s.TextTransparency=if x then 0 else 0.5
+  m.Clear();u();v()
  end
  local function x(y)
-  o=true
+  p=true
   local z,A=pcall(j,y)
-  o=false
-  if not z then m.Clear();w();error(A,0) end
-  w()
+  p=false
+  if not z then w();error(A,0) end
+  v()
  end
  local function y(z)
-  local A=i()
-  if not m.Record(A,z) then return false end
-  v()
+  if c.equal(i(),z) then return false end
+
+w()
   x(c.copy(z))
   return true
  end
- local function z()
-  m.Clear();v();w()
- end
  r.Activated:Connect(function()
-  local A=c.reset(g,h(),k,i())
-  if c.equal(i(),A) then return end
-  if t and not t() then return end
-  y(A)
+  if m.Peek() then
+   if t and not t() then return end
+   local z=m.Undo()
+   u()
+   if z then x(z) end
+   return
+  end
+  local z=i()
+  local A=c.reset(g,h(),k,z)
+  if c.equal(z,A) then return end
+  if s and not s() then return end
+  if m.Record(z,A) then
+   u()
+   x(c.copy(A))
+  end
  end)
- s.Activated:Connect(function()
-  if not m.Peek() then return end
-  if u and not u() then return end
-  local A=m.Undo()
-  v()
-  if A then x(A) end
- end)
- z()
- return {Row=p,Commit=y,Clear=z,External=function()if not o then z()end end}
-end end a.aB=function()local c=a.cache.aB if not c then c={c=b()}a.cache.aB=c end return c.c end end do local function b()a.b()
+ w()
+ return {Row=q,Commit=y,Clear=w,External=function()if not p then w()end end}
+end
+end a.aB=function()local c=a.cache.aB if not c then c={c=b()}a.cache.aB=c end return c.c end end do local function b()a.b()
 
 const d = a.g()
 const e = a.aq()
