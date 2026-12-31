@@ -18,8 +18,13 @@ export type BuffToken = {
 }
 export type Token = {
 	read End: number,
-	read Bucket1: TokenBucket,
+	Bucket1: TokenBucket,
 	read Bucket2: TokenBucket?,
+	read Name: string?,
+	read Pos: Vector3?,
+	read PriorityBucket: TokenBucket?,
+	read NormalBucket: TokenBucket?,
+	read NormalValue: (Vector3 | BuffToken)?,
 }
 export type TokenBucket = { [number]: Vector3? } | { [number]: BuffToken? }
 

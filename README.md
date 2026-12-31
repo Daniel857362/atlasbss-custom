@@ -42,7 +42,8 @@ An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/a
 
 - Selected and actual field are shown separately in Home. The activity panel also shows the current target, action, NPC, quest and objective when available.
 - The farming UI retains token priority selection, farming priorities and configurable handlers for in-field abilities, including petals, bubbles, clouds, marks, lobs, coconuts and showers.
-- Token priority is higher by default: precise and petals, Token Link (#3), Priority Tokens (#4), then Digital and timed abilities; Other Tokens precede clouds, fuzz bombs, leaves and flowers. Conversion, safety, quest tasks and dedicated Windy loot retain their own precedence. Reachable stickers outrank ordinary selected loot; all existing named Loot switches (including eggs) default on; Treats remain optional. New reachable link/priority tokens can interrupt only replaceable regular farm work; custom saved priorities and token selection are respected. [Exact order and limitations](docs/token-priorities.md).
+- Token priority is higher by default: precise and petals, Token Link (#3), Priority Tokens (#4), then Digital and timed abilities; Other Tokens precede clouds, fuzz bombs, leaves and flowers. Conversion, safety, quest tasks and dedicated Windy loot retain their own precedence. Reachable stickers outrank ordinary selected loot at default levels; all existing named Loot switches (including eggs) default on; Treats remain optional. New reachable link/priority tokens can interrupt only replaceable regular farm work; custom saved priorities and token selection are respected. [Exact order and limitations](docs/token-priorities.md).
+- Individual token levels: in Farming > Priority Tokens, set 1–10 (10 highest), or 0 to disable optional priority. Legacy enabled tokens start at level 5. Sticker defaults to 10 and stays enabled; equal-level reachable stickers win ties. Token Link, task-required loot, safety, and the dedicated Windy/RBC behavior retain their special handling. Saved profiles keep their original enable/disable choices.
 - Sprout and Puffshroom tasks include field/rarity selection; the Puffshroom implementation has rarity and level/field preferences.
 - Conversion code supports configurable backpack and hive balloon behavior. Not every inherited conversion or hive-color control has separate live verification.
 
@@ -258,6 +259,7 @@ Additional local tests:
 | `lune run lock_field_faq_test.luau` | FAQ content, adjacent button binding, opening, closing and reopening. |
 | `lune run smooth_farm_test.luau` | Regular action pacing, target retention, bypasses, and camera/ShiftLock mocks. |
 | `lune run token_priority_test.luau` | Default priorities, named loot defaults, safety/override gates, sticker selection and real token-event hook mocks. |
+| `lune run token_level_ui_test.luau` | Individual sliders, bulk controls, legacy profile migration, actual config import/export and modal lifecycle. |
 | `lune run windy_test.luau` | Dormant jumps, priority loot, target changes, recovery, cancellation and death. |
 
 These tests don't replace live game or Discord verification. Keep private user settings and webhook credentials outside the repository.

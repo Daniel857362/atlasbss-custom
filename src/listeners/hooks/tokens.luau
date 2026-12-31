@@ -1,5 +1,7 @@
 const Types = require("@s/types")
-const StateConfig = require("@s/core/config").State
+const Config = require("@s/core/config")
+const StateConfig = Config.State
+const Levels = require("@s/utils/token_levels")
 const State = require("@s/state")
 const Manager = require("@s/core/manager")
 const canInterrupt = require("@s/utils/token_priority_interrupt")
@@ -75,6 +77,9 @@ const function on_event(name: string, t: unknown): ...unknown
 			local bucket1: { [number]: any } = field_bucket.Token
 			local bucket2: { [number]: any }?
 			local value: any = pos
+			local token_name: string?
+			local normal_bucket: Types.TokenBucket?
+			local normal_value: any
 
 			if icon == HONEY or icon == TREAT then
 				bucket1 = field_bucket.TreatToken
@@ -88,13 +93,16 @@ const function on_event(name: string, t: unknown): ...unknown
 			else
 				const buff_name = buff_tokens[icon]
 				const asset = string.match(tostring(icon), "%d+")
-				local token_name = token_names[icon] or (asset and token_names["rbxassetid://"..asset])
-
-				if token_name and (StateConfig.priority_tokens[token_name] or TaskPrioTokens[token_name]) then
-					bucket1 = field_bucket.PriorityToken
-				elseif buff_name then
+				token_name = token_names[icon] or (asset and token_names["rbxassetid://"..asset])
+				if buff_name then
 					bucket1 = field_bucket.BuffToken
 					value = { Pos = pos, Name = buff_name }
+				end
+				if token_name then
+					normal_bucket, normal_value = bucket1, value
+					if Levels.enabled(StateConfig, token_name, TaskPrioTokens) then
+						bucket1, value = field_bucket.PriorityToken, pos
+					end
 				end
 
 				if item_icons[icon] then
@@ -112,6 +120,11 @@ const function on_event(name: string, t: unknown): ...unknown
 				End = os.clock() + dur,
 				Bucket1 = bucket1,
 				Bucket2 = bucket2,
+				Name = token_name,
+				Pos = pos,
+				PriorityBucket = if token_name then field_bucket.PriorityToken else nil,
+				NormalBucket = normal_bucket,
+				NormalValue = normal_value,
 			}
 			-- A fresh valuable token may wake the existing routine farm scheduler.
 			-- Do not interrupt conversion, trips, precise/quest work, buffs, or danger handling.
@@ -147,6 +160,10 @@ const function on_event(name: string, t: unknown): ...unknown
 		return original(name, t)
 	end
 end
+
+Config.Subscribe("priority_tokens", function()
+	Levels.refresh(Items, StateConfig, os.clock())
+end)
 
 if func then
 	original = hookfunction(func, newcclosure(on_event))

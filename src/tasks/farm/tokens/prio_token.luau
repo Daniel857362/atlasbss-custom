@@ -1,5 +1,7 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
+const StateConfig = require("@s/core/config").State
+const Levels = require("@s/utils/token_levels")
 
 const FarmParticle = require("@s/movement").FarmParticle
 const CheckRange = require("@s/tasks/farm/utils/check_range")
@@ -56,11 +58,12 @@ Manager.Add("prio_token", function(context)
 		nearestd = distance
 	end
 
-	-- A reachable sticker is a distinct loot tier, not just another nearest token.
-	if nearest and id then
+	-- Preserve the special RBC / boss-loot behavior. Ordinary farming compares
+	-- Sticker's configurable (default 10) level against other reachable loot.
+	if nearest and id and (context.RbcAdaptive or context.LootOnly) then
 		return FarmParticle(nearest, 4, id_bucket, id, true)
 	end
-
+	local bestLevel = if nearest then Levels.get(StateConfig, "Sticker") else 0
 	local adaptive = context.RbcAdaptive
 	local bestScore = math.huge
 	const loot_only = context.LootOnly
@@ -68,6 +71,9 @@ Manager.Add("prio_token", function(context)
 	const bucket_items = field.ItemToken
 
 	for i, pos in bucket_prio do
+		if bucket_sticker[i] then continue end
+		local record = TokensIdMap[i]
+		local rank = Levels.rank(StateConfig, record and record.Name, Items.TaskPrioTokens)
 		if loot_only and not bucket_items[i] then
 			continue
 		end
@@ -81,7 +87,7 @@ Manager.Add("prio_token", function(context)
 		const distance = dx * dx + dz * dz
 
 		if
-			not adaptive and nearestd and distance >= nearestd
+			not adaptive and (rank < bestLevel or (rank == bestLevel and nearestd and (id_bucket == bucket_sticker or distance >= nearestd)))
 			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
 			or context.Avoid and Hit(context.Avoid, start_pos, pos)
 		then
@@ -115,6 +121,7 @@ Manager.Add("prio_token", function(context)
 			end
 			bestScore = score
 		end
+		bestLevel = rank
 		id_bucket = bucket_prio
 		id = i
 		nearest = pos

@@ -1,5 +1,6 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local Levels=luau.load(fs.readFile("src/utils/token_levels.luau"))()
 local n = 0
 local function check(ok, msg) assert(ok, msg); n += 1 end
 local function read(path) return fs.readFile(path) end
@@ -41,6 +42,8 @@ local selected,selector
 local function req(k)
  if k=="@s/core/manager" then return {EnabledTasks={},Add=function(n,fn) selector=fn end}
  elseif k=="@s/state" then return state
+ elseif k=="@s/utils/token_levels" then return Levels
+ elseif k=="@s/core/config" then return {State=conf}
  elseif k=="@s/movement" then return {FarmParticle=function(_,_,bucket,id) selected={bucket,id};return true end}
  elseif k=="@s/tasks/farm/utils/check_range" then return function() return true end
  elseif k=="@s/tasks/farm/utils/hit" then return function() return false end
@@ -52,14 +55,29 @@ luau.load("local require,os,workspace=...\n"..read("src/tasks/farm/tokens/prio_t
 buckets.Sticker[1]=pos(15);buckets.PriorityToken[1]=pos(15);buckets.PriorityToken[2]=pos(1);items.TokensIdMap[1]={End=20};items.TokensIdMap[2]={End=20}
 check(selector({}) and selected[1]==buckets.Sticker and selected[2]==1,"sticker precedes closer loot")
 items.TokensIdMap[1].End=0.1;check(selector({}) and selected[2]==2,"expired sticker cannot win")
+-- Custom levels, distance tie, sticker default/override, reachable targets.
+items.TokensIdMap[1].End=20; items.TokensIdMap[2].Name="Ticket"
+conf[Levels.key("Sticker")]=3; conf[Levels.key("Ticket")]=10
+check(selector({}) and selected[2]==2,"high item beats lower sticker")
+conf[Levels.key("Sticker")]=10;check(selector({}) and selected[2]==1,"sticker wins level tie")
+buckets.Sticker[1]=nil;buckets.PriorityToken[1]=nil
+buckets.PriorityToken[3]=pos(12); items.TokensIdMap[3]={End=20,Name="Mythic Egg"}
+conf[Levels.key("Ticket")]=2;conf[Levels.key("Mythic Egg")]=10
+check(selector({}) and selected[2]==3,"far level 10 beats near level 2")
+items.TokensIdMap[3].End=0.2;check(selector({}) and selected[2]==2,"expired high-level token loses")
+items.TokensIdMap[3].End=20;conf[Levels.key("Ticket")]=10;check(selector({}) and selected[2]==2,"equal level prefers nearest")
+items.TaskPrioTokens["Mythic Egg"]=true;check(selector({}) and selected[2]==3,"task-required item remains ahead")
+items.TaskPrioTokens["Mythic Egg"]=nil;buckets.PriorityToken[3]=nil
 buckets.ItemToken[2]=pos(1);check(selector({LootOnly=true}) and selected[2]==2)
 -- Exercise real token hook classification and one-shot cancellation in isolation.
 local event, cancels = nil,0
 man.CancelTask2=function(name) cancels+=1;ctx.Cancelled2=true end
 local function hookReq(k)
- if k=="@s/types" then return {} elseif k=="@s/core/config" then return {State=conf}
+ if k=="@s/types" then return {} elseif k=="@s/core/config" then return {State=conf,Subscribe=function(_,cb) end}
  elseif k=="@s/core/manager" then return man
  elseif k=="@s/state" then return state
+ elseif k=="@s/utils/token_levels" then return Levels
+ elseif k=="@s/core/config" then return {State=conf}
  elseif k=="@s/utils/token_priority_interrupt" then return can
  elseif k=="@s/features/manual_pause" then return function() return false end
  elseif k=="@s/movement/field" then return {Find=function() return "Rose Field" end}
@@ -75,6 +93,11 @@ local function spawn(id,icon,rainbow,dur) ctx.Cancelled2=nil;event("Spawn",{ID=i
 spawn(10,"rbxassetid://1629547638");check(cancels==1 and buckets.TokenLink[10]~=nil)
 spawn(10,"rbxassetid://1629547638");check(cancels==1,"duplicate ignored")
 spawn(11,"rbxassetid://1674871631");check(cancels==2 and buckets.PriorityToken[11]~=nil)
+check(items.TokensIdMap[11].Name=="Ticket")
+conf.priority_tokens.Ticket=nil; Levels.refresh(items,conf,0);check(buckets.PriorityToken[11]==nil and buckets.Token[11]~=nil and items.TokensIdMap[11].Bucket1==buckets.Token)
+conf.priority_tokens.Ticket=true; Levels.refresh(items,conf,0);check(buckets.Token[11]==nil and buckets.PriorityToken[11]~=nil and items.TokensIdMap[11].Bucket1==buckets.PriorityToken)
+buckets.PriorityToken[11]=nil;conf.priority_tokens.Ticket=nil; Levels.refresh(items,conf,0);check(buckets.Token[11]==nil,"never restore removed target")
+conf.priority_tokens.Ticket=true
 spawn(12,"rbxassetid://1",true);check(cancels==3 and buckets.Sticker[12]~=nil)
 spawn(13,"rbxassetid://2");check(cancels==3 and buckets.Token[13]~=nil)
 spawn(14,"rbxassetid://1629547638",false,0.1);check(cancels==3)
