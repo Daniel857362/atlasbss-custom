@@ -70,6 +70,10 @@ An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/a
 
 ## Combat and boss timers
 
+**Combat audit:** [all 67 controls and test results](docs/combat-audit.md). 11 timer indicators passed isolated display tests, 28 settings have source consumers, 4 cover only some advertised contexts, and 24 remain stubs or observation-only. The boss timer source now presents an invalid visible `0?` as `Unavailable` rather than a countdown; this does not repair missing game data. The distributed `script.luau` is unchanged, so the source-only presentation fix is not yet in that artifact.
+
+**Manual companion:** [Combat observation journal](offline/combat/index.html) records separate user-observed locations, cooldowns and defeat history, and compares manually supplied King Beetle, Shell and Ant Amulet stats. It is an offline notebook, not a game integration or an automatic combat implementation. [Instructions and limitations](offline/combat/README.md).
+
 ### Combat features
 
 | Target | Current implementation |
