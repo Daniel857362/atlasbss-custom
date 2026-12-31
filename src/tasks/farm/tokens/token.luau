@@ -22,6 +22,8 @@ const function get_token(
 ): (Types.TokenBucket?, number?, Vector3?, number?)
 	local id_bucket: Types.TokenBucket?
 	local id, nearest
+	local bestScore = math.huge
+	local adaptive = context.RbcAdaptive and not context.NoField
 
 	-- stylua: ignore
 	const skip_overlap = context.NoFarm or context.Avoid
@@ -48,7 +50,7 @@ const function get_token(
 			const distance = dx * dx + dz * dz
 
 			if
-				nearestd and distance >= nearestd
+				not adaptive and nearestd and distance >= nearestd
 				or not CheckRange(pos, context.Origin, context.Range)
 				or context.Avoid and Hit(context.Avoid, start_pos, pos)
 			then
@@ -61,6 +63,19 @@ const function get_token(
 					continue
 				end
 
+				if adaptive then
+					local score = require("@s/features/rbc_score").token(
+						distance,
+						speed,
+						if token then token.End - now else math.huge,
+						0,
+						0
+					)
+					if score >= bestScore then
+						continue
+					end
+					bestScore = score
+				end
 				id_bucket = bucket
 				id = i
 				nearest = pos
@@ -103,7 +118,7 @@ const function get_token(
 				const distance = dx * dx + dz * dz
 
 				if
-					nearestd and distance >= nearestd
+					not adaptive and nearestd and distance >= nearestd
 					or not CheckRange(pos, context.Origin, context.Range)
 					or context.Avoid and Hit(context.Avoid, start_pos, pos)
 				then
@@ -115,6 +130,19 @@ const function get_token(
 					continue
 				end
 
+				if adaptive then
+					local score = require("@s/features/rbc_score").token(
+						distance,
+						speed,
+						if token then token.End - now else math.huge,
+						0,
+						0
+					)
+					if score >= bestScore then
+						continue
+					end
+					bestScore = score
+				end
 				id_bucket = bucket
 				id = i
 				nearest = pos

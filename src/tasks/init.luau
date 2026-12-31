@@ -29,8 +29,9 @@ const function should_skip(skip_conditions: { Types.TaskSkipCondition? }): boole
 	return false
 end
 
+local paused = require("@s/features/manual_pause")
 const function running(): boolean
-	return State.Active and StateConfig.autofarm and State.Humanoid.Health > 0
+	return not paused() and State.Active and StateConfig.autofarm and State.Humanoid.Health > 0
 end
 
 const function run_task(data: Types.Task, fallback: boolean): (boolean | string)?
@@ -53,7 +54,7 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 
 	const ok, result = xpcall(data.FN, function(message)
 		return debug.traceback(tostring(message), 2)
-	end, Context)
+	end, Context, if fallback and data.Name == "convert" and Context.RbcConvert then true else nil)
 
 	setthreadidentity(identity)
 	State.Status = nil
@@ -104,6 +105,11 @@ const function run_fallback(): boolean
 end
 
 const function Farm(task_context: Types.Context?): boolean
+	if paused() then
+		Context.Cancelled = true
+		task.wait(0.05)
+		return false
+	end
 	table.clear(Context)
 
 	if task_context then
@@ -134,7 +140,7 @@ const function Start()
 
 					if
 						EnabledTasks[data.Name]
-						and (data.Name == "menus" or not IsPlayerFrozen())
+						and (data.Name == "menus" or data.Name == "rbc" or not IsPlayerFrozen())
 						and not (data.SkipConditions and should_skip(data.SkipConditions))
 					then
 						-- stylua: ignore start

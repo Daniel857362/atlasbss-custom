@@ -56,6 +56,8 @@ Manager.Add("prio_token", function(context)
 		nearestd = distance
 	end
 
+	local adaptive = context.RbcAdaptive and not nearest
+	local bestScore = math.huge
 	const loot_only = context.LootOnly
 	const bucket_prio = field.PriorityToken
 	const bucket_items = field.ItemToken
@@ -74,7 +76,7 @@ Manager.Add("prio_token", function(context)
 		const distance = dx * dx + dz * dz
 
 		if
-			nearestd and distance >= nearestd
+			not adaptive and nearestd and distance >= nearestd
 			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
 			or context.Avoid and Hit(context.Avoid, start_pos, pos)
 		then
@@ -86,13 +88,35 @@ Manager.Add("prio_token", function(context)
 			continue
 		end
 
+		if adaptive then
+			local count = 0
+			for _, other in bucket_prio do
+				if (other - pos).Magnitude <= 9 then
+					count += 1
+				end
+				if count >= 6 then
+					break
+				end
+			end
+			local score = require("@s/features/rbc_score").token(
+				distance,
+				speed,
+				if token then token.End - now else math.huge,
+				0,
+				count - 1
+			)
+			if score >= bestScore then
+				continue
+			end
+			bestScore = score
+		end
 		id_bucket = bucket_prio
 		id = i
 		nearest = pos
 		nearestd = distance
 	end
 
-	if not nearest and not context.IgnorePrioBuff then
+	if (not nearest or adaptive) and not context.IgnorePrioBuff and not loot_only then
 		const bucket_buff = field.BuffToken
 		local nearest_time, buff_dist
 
@@ -109,7 +133,7 @@ Manager.Add("prio_token", function(context)
 			const dz = pos.Z - start_pos.Z
 			const distance = dx * dx + dz * dz
 
-			if prio_dist and distance >= prio_dist then
+			if not adaptive and prio_dist and distance >= prio_dist then
 				continue
 			end
 
@@ -132,6 +156,19 @@ Manager.Add("prio_token", function(context)
 				continue
 			end
 
+			if adaptive then
+				local score = require("@s/features/rbc_score").token(
+					distance,
+					speed,
+					if token then token.End - now else math.huge,
+					1 - time_left_p,
+					0
+				)
+				if score >= bestScore then
+					continue
+				end
+				bestScore = score
+			end
 			nearest_time = time_left_p
 			buff_dist = distance
 
@@ -147,4 +184,3 @@ end, { "IgnorePrio" })
 
 Manager.EnabledTasks.prio_token = true
 return nil
-

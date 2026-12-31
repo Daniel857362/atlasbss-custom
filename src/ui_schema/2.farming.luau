@@ -24,6 +24,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				Values = Field.List,
 			}),
 			UI.Switch("Autofarm", "autofarm", false),
+			UI.Switch("Pause on keyboard input (2.5s)", "manual_pause", true),
 		}, { Enabled = true }),
 
 		UI.Folder("Face Settings", {

@@ -54,7 +54,44 @@ const function DoDialog(): boolean
 			local option = Options.Option1
 			local found_cancel = false
 
-			if cancel then
+			if
+				State.RoboDialogUntil
+				and os.clock() < State.RoboDialogUntil
+				and require("@s/core/config").State.rbc_enabled
+			then
+				local selected = nil
+				for _, v in Options:GetChildren() do
+					if v:IsA("TextButton") and v.Visible then
+						if
+							v.Text:match("^Start Round %d+ of Robo Bear")
+							or (
+								require("@s/core/config").State.rbc_use_pass
+								and v.Text:match("^Spend 1 Robo Pass to start Robo Bear")
+							)
+						then
+							selected = v
+							break
+						end
+					end
+				end
+				if selected then
+					option = selected
+					found_cancel = true
+					State.RoboDialogUntil = nil
+				else
+					for _, choice in Options:GetChildren() do
+						if choice:IsA("TextButton") and choice.Visible and choice.Text:find("Cancel", 1, true) then
+							option = choice
+							found_cancel = true
+							break
+						end
+					end
+					if not found_cancel then
+						return false
+					end
+				end
+			end
+			if cancel and not found_cancel then
 				for _, v in Options:GetChildren() do
 					if v:IsA("TextButton") and v.Visible and string.find(v.Text, "Cancel", 1, true) then
 						found_cancel = true

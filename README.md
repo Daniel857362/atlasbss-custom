@@ -8,4 +8,10 @@ Use Webhook > Webhook URL > Send Test. Enable Webhook for periodic reports. Keep
 
 Build with Lune 0.11.2, darklua and StyLua on PATH. Run lune run .vscode/build.luau, lune run test.luau and lune run check.luau. Copy dist/script.luau to script.luau.
 
-Quest update 2026-12-31. Run lune run quest_test.luau for mocked quest checks. Enable Autofarm, Auto Complete Quests and the relevant NPC toggles. Choose Auto Claim NPCs separately. Let Lobs Bounce suppresses chasing lobs for active bounce goals. Mob and Rage field visits are timed attempts. Choose individual Memory Match games in Toys. Quest donation requires a matching item and amount 1. Independent Toys automation can still use items. Auto RBC, Ant Challenge and automated crafting remain unavailable.
+Quest update 2026-12-31. Run lune run quest_test.luau for mocked quest checks. Enable Autofarm, Auto Complete Quests and the relevant NPC toggles. Choose Auto Claim NPCs separately. Let Lobs Bounce suppresses chasing lobs for active bounce goals. Mob and Rage field visits are timed attempts. Choose individual Memory Match games in Toys. Quest donation requires a matching item and amount 1. Independent Toys automation can still use items. Ant Challenge and automated crafting remain unavailable.
+
+## Experimental Auto RBC
+
+Enable Farming > Autofarm and RBC > Auto RBC before speaking to Robo Bear. Use owned Robo Pass permits starting successive challenges until existing passes run out. No pass purchases. Turn this option off for manual entry. Choose a color preset and preferred fields. Automated steps include the NPC dialog, quest and bee selection, one matching affordable cog upgrade per round when enabled, field gathering and claiming rewards. Selection uses local heuristics, not an external model. Special objectives, rerolls, drives, equipment, amulets and advanced combat are not implemented. Some legacy controls are placeholders. Enable before entering because selection options are received live. Tested with mocks only. Run lune run rbc_test.luau.
+
+Keyboard pause is enabled by default. Farm tasks resume 2.5 seconds after releasing the last key. Typing in a text box is ignored. The game clock keeps running.

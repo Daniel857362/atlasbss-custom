@@ -4,6 +4,9 @@ const Field = require("@s/movement/field")
 return UI.Tab("RBC", "rbxassetid://113324128574355", {
 	UI.Folder("Robo Bear Challenge", {
 		UI.Switch("Auto RBC", "rbc_enabled", false),
+		UI.Switch("Use owned Robo Pass", "rbc_use_pass", true),
+		UI.Switch("Adaptive token scoring", "rbc_adaptive", true),
+		UI.Label("RBC: idle", "rbc_status"),
 		UI.Dropdown("Preset", "rbc_preset", {
 			"Blue",
 			"Red",
@@ -23,8 +26,7 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 			{ Tooltip = "This is useful for when you want to do the next round manually" }
 		),
 		UI.Slider("Minimum Round", "rbc_disable_at_round_min", 4, 25, 15),
-		UI.Switch("Auto Buy Robo Pass", "rbc_buy_pass", false),
-		UI.Slider("Purchase Cooldown (mins)", "rbc_pass_cooldown", 0, 120, 0),
+
 		UI.Switch("Maintain 10x Precision", "rbc_precise", false, { Remote = true }),
 		UI.Slider("Minimum Round (Precision)", "rbc_precise_min", 1, 15, 5),
 		UI.Switch("Reroll Bees For Digital", "rbc_reroll_bees", false),
