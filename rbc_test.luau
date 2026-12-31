@@ -49,7 +49,7 @@ local function loadModule(path)
 		clock = function()
 			return now
 		end,
-	}, { UserInputType = { Keyboard = 1 }, KeyCode = { Space = 32 } }, function()
+	}, { UserInputType = { Keyboard = 1 }, KeyCode = { Space = 32, W = 87, A = 65, S = 83, D = 68 } }, function()
 		return { {
 			Function = function()
 				buttonPresses += 1
@@ -69,6 +69,18 @@ modules["core/config"] = { State = s, Subscribe = noop, GetUpdateEvent = noop }
 modules["core/listeners"] = { Add = noop }
 local pause = loadModule("features/manual_pause")
 modules["features/manual_pause"] = pause
+for _, code in { 304, 303, 69, 13 } do
+	keys.InputBegan.fire({ KeyCode = code, UserInputType = 1 }, false)
+	assert(not pause() and not state.Context.Cancelled)
+end
+for _, code in { 65, 83, 68, 32 } do
+	local k = { KeyCode = code, UserInputType = 1 }
+	keys.InputBegan.fire(k, code == 32)
+	assert(pause())
+	keys.InputEnded.fire(k)
+	now += 3
+	assert(not pause())
+end
 local key = { KeyCode = 87, UserInputType = 1 }
 keys.InputBegan.fire(key, false)
 now += 5
@@ -255,5 +267,3 @@ checkDialog(options.Option2.Text, true, options.Option2.Text)
 checkDialog("Start Round 2 of Robo Bear's Challenge.", false, "Start Round 2 of Robo Bear's Challenge.")
 checkDialog("Buy a Robo Pass", true, "Cancel")
 print("PASS Robo Bear dialog, owned passes only")
-
-

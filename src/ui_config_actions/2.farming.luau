@@ -24,13 +24,27 @@ const DupedToggle = require("@s/listeners/hooks/duped")
 const MarksToggle = require("@s/listeners/hooks/marks")
 
 do -- Features
-	OnChange("field", function(value: Types.ConfigValue?)
+	local function fieldChanged(value: Types.ConfigValue?)
 		const t1 = State.Task1
 
-		if value and t1 and t1.Name == "set_field" then
+		if
+			t1
+			and (
+				t1.Name == "set_field"
+				or t1.Name == "follow"
+				or t1.Name == "planter_field"
+				or t1.Name == "field_boost"
+				or t1.Name == "guiding"
+				or t1.Name == "field_winds"
+				or t1.Name == "boosters"
+			)
+		then
 			Context.Cancelled = true
+			Context.Cancelled2 = true
 		end
-	end)
+	end
+	OnChange("field", fieldChanged)
+	OnChange("lock_farm_field", fieldChanged)
 
 	do -- Face
 		const function balloons(value: Types.ConfigValue?)

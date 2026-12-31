@@ -148,6 +148,8 @@ const function Farm(task_context: Types.Context?): boolean
 	return run_fallback()
 end
 
+-- Only redirects for routine farming. Combat, harvest and quest jobs still run.
+local redirects = { follow = true, field_boost = true, field_winds = true, guiding = true, planter_field = true }
 const function Start()
 	Tasks.Add("farm", function()
 		while RunService.Heartbeat:Wait() do
@@ -167,6 +169,7 @@ const function Start()
 
 					if
 						EnabledTasks[data.Name]
+						and not (StateConfig.lock_farm_field and redirects[data.Name])
 						and (data.Name == "menus" or data.Name == "rbc" or not IsPlayerFrozen())
 						and not (data.SkipConditions and should_skip(data.SkipConditions))
 					then
@@ -190,5 +193,7 @@ end
 
 return {
 	Farm = Farm,
-	Start = function() require("@s/features/home_control")(Start) end,
+	Start = function()
+		require("@s/features/home_control")(Start)
+	end,
 }

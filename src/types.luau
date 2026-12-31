@@ -19,6 +19,7 @@ export type StateConfig = {
 	dev_draw_paths: boolean,
 	field: string,
 	autofarm: boolean,
+	lock_farm_field: boolean,
 	manual_pause: boolean,
 	face_balloons: boolean,
 	face_gballoons: boolean,

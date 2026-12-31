@@ -1777,51 +1777,59 @@ local c = a.a()
 local d = a.f()
 local e = a.g().State
 local f = a.e()
-local g = {}
-local h = 0
-local function i()
-	h = os.clock() + 2.5
+local g = {
+	[Enum.KeyCode.W] = true,
+	[Enum.KeyCode.A] = true,
+	[Enum.KeyCode.S] = true,
+	[Enum.KeyCode.D] = true,
+	[Enum.KeyCode.Space] = true,
+}
+local h = {}
+local i = 0
+local function j()
+	i = os.clock() + 2.5
 	d.Context.Cancelled = true
 	d.Context.Cancelled2 = true
 end
 f.Add(
 	"manualStart",
-	c.InputBegan:Connect(function(j, k)
+	c.InputBegan:Connect(function(k, l)
 		if
-			j.UserInputType ~= Enum.UserInputType.Keyboard
+			k.UserInputType ~= Enum.UserInputType.Keyboard
+			or not g[k.KeyCode]
 			or c:GetFocusedTextBox()
 			or not e.autofarm
 			or not e.manual_pause
 		then
 			return
 		end
-		if k and j.KeyCode ~= Enum.KeyCode.Space then
+		if l and k.KeyCode ~= Enum.KeyCode.Space then
 			return
 		end
-		g[j.KeyCode] = true
-		i()
+		h[k.KeyCode] = true
+		j()
 	end)
 )
 f.Add(
 	"manualStop",
-	c.InputEnded:Connect(function(j)
-		if g[j.KeyCode] then
-			g[j.KeyCode] = nil
-			i()
+	c.InputEnded:Connect(function(k)
+		if h[k.KeyCode] then
+			h[k.KeyCode] = nil
+			j()
 		end
 	end)
 )
 f.Add(
 	"manualBlur",
 	c.WindowFocusReleased:Connect(function()
-		if next(g) then
-			table.clear(g)
-			i()
+		if next(h) then
+			table.clear(h)
+			j()
 		end
 	end)
 )
 return function()
-	return e.stop_everything or (e.manual_pause and (next(g) ~= nil or os.clock() < h))
+	return e.stop_everything or (e.manual_pause and (next(h) ~= nil or os.clock() < i))
 end
 end a.H=function()local c=a.cache.H if not c then c={c=b()}a.cache.H=c end return c.c end end do local function b()a.b()
 const d = a.f()
@@ -3593,31 +3601,45 @@ const t = a.W()
 const u = a.X()
 
 do
-	e("field", function(v)
-		const w = g.Task1
+	local function v(w)
+		const x = g.Task1
 
-if v and w and w.Name == "set_field" then
+if
+			x
+			and (
+				x.Name == "set_field"
+				or x.Name == "follow"
+				or x.Name == "planter_field"
+				or x.Name == "field_boost"
+				or x.Name == "guiding"
+				or x.Name == "field_winds"
+				or x.Name == "boosters"
+			)
+		then
 			h.Cancelled = true
+			h.Cancelled2 = true
 		end
-	end)
+	end
+	e("field", v)
+	e("lock_farm_field", v)
 
 do
-		const function v(w)
+		const function w(x)
 			m()
-			k(w)
+			k(x)
 		end
 
-for w, x in { "face_balloons", "face_gballoons" } do
-			e(x, v)
+for x, y in { "face_balloons", "face_gballoons" } do
+			e(y, w)
 		end
 
-for w, x in { "face_bubbles", "face_gbubbles", "face_center", "face_direction", "face_fires" } do
-			e(x, k)
+for x, y in { "face_bubbles", "face_gbubbles", "face_center", "face_direction", "face_fires" } do
+			e(y, k)
 		end
 
-e("face_blooms", function(w)
+e("face_blooms", function(x)
 			s()
-			k(w)
+			k(x)
 		end)
 	end
 end
@@ -3990,6 +4012,7 @@ const B, C = pcall(p.JSONDecode, p, z)
 
 if C.type == "farm_field" then
 				d.Following = true
+ d.Field = nil
 
 const D = k.Task1
 				if D and D.Name == "set_field" then
@@ -4000,6 +4023,7 @@ if g[C.field] and not c.follow_fields_bl[C.field] then
 					d.Field = C.field
 				end
 			elseif C.type == "follow_stop" then
+ d.Field = nil
 				d.Following = nil
 			elseif C.type == "followed" then
 				d.Followed = C.value
@@ -8728,7 +8752,8 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 				Values = ac.List,
 			}),
 			ab.Switch("Autofarm", "autofarm", false),
-			ab.Switch("Pause on keyboard input (2.5s)", "manual_pause", true),
+			ab.Switch("Lock Farm Field", "lock_farm_field", false),
+ ab.Switch("Pause on WASD / Space (2.5s)", "manual_pause", true),
 		}, { Enabled = true }),
 
 ab.Folder("Face Settings", {
@@ -49461,7 +49486,8 @@ if q then
 return o()
 end
 
-const function q()
+local q = { follow = true, field_boost = true, field_winds = true, guiding = true, planter_field = true }
+const function r()
 	ak.Add("farm", function()
 		while d.Heartbeat:Wait() do
 			if ad.Humanoid.Health == 0 then
@@ -49473,22 +49499,23 @@ const function q()
 if i() then
 				table.clear(ae)
 
-for r, s in ah do
+for s, t in ah do
 					if not i() then
 						break
 					end
 
 if
-						ag[s.Name]
-						and (s.Name == "menus" or s.Name == "rbc" or not aj())
-						and not (s.SkipConditions and g(s.SkipConditions))
+						ag[t.Name]
+						and not (ac.lock_farm_field and q[t.Name])
+						and (t.Name == "menus" or t.Name == "rbc" or not aj())
+						and not (t.SkipConditions and g(t.SkipConditions))
 					then
 
-const t = j(s, false)
-						if t == "farm" then o() end
+const u = j(t, false)
+						if u == "farm" then o() end
 						ad.Task1 = nil
 
-if not t or t == "farm" or ae.Cancelled then
+if not u or u == "farm" or ae.Cancelled then
 							break
 						end
 					end
@@ -49502,7 +49529,9 @@ end
 
 return {
 	Farm = p,
-	Start = function() a.cc()(q) end,
+	Start = function()
+a.cc()(r)
+	end,
 }
 end a.cd=function()local ab=a.cache.cd if not ab then ab={c=aa()}a.cache.cd=ab end return ab.c end end do local function aa()a.b()
 
@@ -53377,7 +53406,7 @@ local function g(h)
 		return true
 	end
 	local l, m, n = ai(i)
-	if not l then
+	if not l or (ad.lock_farm_field and l ~= ad.field) then
 		return true
 	end
 	local o = ad.boosters_allowed
@@ -55605,13 +55634,11 @@ ac.Add("follow", function(aj)
 		const c = if b then b:FindFirstChild"HumanoidRootPart"else nil
 		const d = if c and c:IsA"BasePart"then ad.Find(c.Position) else nil
 
-if d and d ~= ah.Field and not af.follow_fields_bl[d] then
-			ah.Field = d
-		end
+ah.Field = d
 	end
 
 const ak = ah.Field
-	if ak then
+	if ak and not af.follow_fields_bl[ak] then
 		if not af.follow_sprinkler_only or ab.SprinklersField ~= ak then
 			if ak ~= ab.FieldName then
 				ad.Set(ak, true)
@@ -55801,7 +55828,8 @@ local af = a.q()
 local ag = a.d()
 local ah = 0
 local ai = false
-ab.Add("stump_snail", function(aj)
+local ak ,aj= 0
+ab.Add("stump_snail", function(b)
 	if not ac.State.snail or not af.FieldNames["Stump Field"] then
 		return true
 	end
@@ -55809,20 +55837,35 @@ ab.Add("stump_snail", function(aj)
 		ah = os.clock() + 4
 		ai = ag.IsMobReady"StumpSnail"
 end
-	if not ae.StumpSnail and not ai then
+	local c = ae.StumpSnail
+	local d = c and c:FindFirstChildOfClass"Humanoid"
+local e = os.clock()
+	if c and c.Parent and (not d or d.Health > 0) then
+		aj, ak = nil, 0
+	elseif not ai or e < ak then
+		aj = nil
 		return true
+	elseif af.Find(ad.Root.Position) == "Stump Field" then
+		aj = aj or e
+		if e - aj >= 10 then
+			aj, ak = nil, e + 300
+			return true
+		end
+	else
+		aj = nil
 	end
 	af.Set("Stump Field", true, true)
-	aj.SkipConvert = true
+	b.SkipConvert = true
 	ad.Console.Status(true, "Training Stump Snail")
 	return "farm"
 end)
-local function aj()
+local function b()
 	ah = 0
+	aj, ak = nil, 0
 	ab.Cancel("stump_snail", ac.State.snail, ad.Task1, "Cancelled", true)
 end
-ac.Subscribe("snail", aj)
-aj()
+ac.Subscribe("snail", b)
+b()
 return nil
 end a.de=function()local ab=a.cache.de if not ab then ab={c=aa()}a.cache.de=ab end return ab.c end end do local function aa()
 const ab = a.l()
@@ -56059,7 +56102,7 @@ local ai = ad.field_check and ab.consume(ad, ae.Find(af.Root.Position))
 	if ai then
 		ag.FieldRetry = true
 	end
-	if ai or ah ~= af.FieldName or (ad.field_check and af.FarmingFieldName ~= ah) then
+	if ai or ah ~= af.FieldName or af.FarmingFieldName ~= ah then
 		ae.Set(ah, true, true)
 	end
 

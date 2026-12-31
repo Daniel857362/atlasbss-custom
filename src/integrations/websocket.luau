@@ -102,6 +102,7 @@ const function connect()
 
 			if content.type == "farm_field" then
 				StateFollow.Following = true
+ StateFollow.Field = nil
 
 				const t1 = State.Task1
 				if t1 and t1.Name == "set_field" then
@@ -112,6 +113,7 @@ const function connect()
 					StateFollow.Field = content.field
 				end
 			elseif content.type == "follow_stop" then
+ StateFollow.Field = nil
 				StateFollow.Following = nil
 			elseif content.type == "followed" then
 				StateFollow.Followed = content.value

@@ -2,6 +2,13 @@ local input = require("@s/services").UserInputService
 local state = require("@s/state")
 local config = require("@s/core/config").State
 local listeners = require("@s/core/listeners")
+local movement = {
+	[Enum.KeyCode.W] = true,
+	[Enum.KeyCode.A] = true,
+	[Enum.KeyCode.S] = true,
+	[Enum.KeyCode.D] = true,
+	[Enum.KeyCode.Space] = true,
+}
 local held = {}
 local deadline = 0
 local function pause()
@@ -14,6 +21,7 @@ listeners.Add(
 	input.InputBegan:Connect(function(key, processed)
 		if
 			key.UserInputType ~= Enum.UserInputType.Keyboard
+			or not movement[key.KeyCode]
 			or input:GetFocusedTextBox()
 			or not config.autofarm
 			or not config.manual_pause

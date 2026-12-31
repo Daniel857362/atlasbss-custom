@@ -11,7 +11,7 @@ Manager.Add("set_field", function(context)
 	if retry then
 		context.FieldRetry = true
 	end
-	if retry or field ~= State.FieldName or (StateConfig.field_check and State.FarmingFieldName ~= field) then
+	if retry or field ~= State.FieldName or State.FarmingFieldName ~= field then
 		Field.Set(field, true, true)
 	end
 

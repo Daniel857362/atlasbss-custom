@@ -34,7 +34,7 @@ local function run(ctx)
 		return true
 	end
 	local target, n, left = choose(now)
-	if not target then
+	if not target or (S.lock_farm_field and target ~= S.field) then
 		return true
 	end
 	local allowed = S.boosters_allowed
