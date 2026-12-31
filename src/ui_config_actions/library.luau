@@ -68,6 +68,10 @@ return function(library: Types.UI)
 		Modals.Stickers(library, "discard")
 	end)
 
+	OnChange("lock_farm_field_faq", function()
+		Modals.LockFieldFAQ(library)
+	end)
+
 	OnChange("changelogs_open", function()
 		Modals.Changelogs(library)
 	end)

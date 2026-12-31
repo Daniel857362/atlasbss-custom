@@ -3,6 +3,7 @@ const CreateSettings = require("@s/ui_modals/settings")
 return {
 	--no ui schema
 	Changelogs = require("@s/ui_modals/changelogs"),
+	LockFieldFAQ = require("@s/ui_modals/lock_field_faq"),
 
 	DupedTokens = require("@s/ui_modals/duped_tokens"),
 	PriorityTokens = require("@s/ui_modals/priority_tokens"),

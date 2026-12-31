@@ -58,7 +58,7 @@ An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/a
 | Stop Everything | Pauses automation without clearing individual toggles; interface and local counters stay active. Automatic webhook delivery is also paused. |
 | Pause on WASD / Space | Enabled by default; movement input pauses farming until 2.5 seconds after the last movement key is released. Text-box input is ignored. |
 | Check Field | Checks actual versus selected field while Autofarm is active, defers to higher-priority jobs and retries stalled travel. Configurable 2–30 seconds (default 10). |
-| Lock Farm Field | Blocks routine farming-field redirects without disabling unrelated combat or quest jobs. |
+| Lock Farm Field | Blocks Follow Player, Field Boost selection, Farm Winds, Guiding Star and Farm in Planter Field; conversion, quests, bosses, loot and toys remain enabled when configured. Open **Lock Field FAQ** next to the switch for details. Toggling can interrupt the current routine task. |
 | Face settings | Shift Lock preserves pitch and zoom and yields to mouse movement; facing methods share a turn-rate limit. |
 | Lob Bounce | Adjustable rebound wait (0–5 seconds, default 1); a token that expires before the wait ends is skipped. |
 
@@ -253,6 +253,7 @@ Additional local tests:
 | `lune run petal_priority_test.luau` | Petal/Bloom quest priority and farming fixtures. |
 | `lune run mob_timer_test.luau` | Per-spawner timers, shared visit bounds, respawn and quest integration. |
 | `lune run mob_timer_ui_test.luau` | Per-category minimum timer, unknown handling and UI binding. |
+| `lune run lock_field_faq_test.luau` | FAQ content, adjacent button binding, opening, closing and reopening. |
 | `lune run windy_test.luau` | Dormant jumps, priority loot, target changes, recovery, cancellation and death. |
 
 These tests don't replace live game or Discord verification. Keep private user settings and webhook credentials outside the repository.
