@@ -1,0 +1,9 @@
+# Atlas BSS Custom
+
+Unofficial AGPL-3.0-only build, modified 2026-12-31. Based on https://github.com/Chris12089/atlasbss and contributions from pull requests 73 and 76. Copyright notices and license retained.
+
+Includes boss timer labels, Mondo and Vicious tasks adapted to current task names, token icon matching and Discord reports. In-game behavior is unverified. Daily Vicious history is local. Mondo time is estimated from detection. Shop data may be unavailable. Console reports send only the latest Atlas status. Graph is a text trend.
+
+Use Webhook > Webhook URL > Send Test. Enable Webhook for periodic reports. Keep URLs private. Do not commit configuration files.
+
+Build with Lune 0.11.2, darklua and StyLua on PATH. Run lune run .vscode/build.luau, lune run test.luau and lune run check.luau. Copy dist/script.luau to script.luau.
