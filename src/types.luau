@@ -371,6 +371,8 @@ export type StateConfig = {
 	boosters_min: number,
 	boosters_wanted: number,
 	boosters_dice_time: number,
+	boosters_dice_limit: number,
+	boosters_glitter_limit: number,
 	windshrine: boolean,
 	winds_farm: boolean,
 	winds_fields_bl: { [string]: boolean? },

@@ -85,6 +85,9 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			UI.Slider("Minimum Field Boost To Farm", "boosters_min", 1, 4, 1),
 			UI.Slider("Wanted Field Boost", "boosters_wanted", 1, 4, 1),
 			UI.Slider("Min Time Left To Roll Dice", "boosters_dice_time", 0, 120, 90),
+			UI.Label("Session limits (0 = off)"),
+			UI.Slider("Dice Limit", "boosters_dice_limit", 0, 100, 0),
+			UI.Slider("Glitter Limit", "boosters_glitter_limit", 0, 20, 0),
 		}, { Enabled = true }),
 
 		UI.Folder("Wind Shrine", {

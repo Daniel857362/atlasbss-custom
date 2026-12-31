@@ -29,6 +29,7 @@ const toy_cooldowns: { [string]: number } = {}
 const toy_playtime_cooldowns: { [string]: number } = {}
 
 const bee_reqs: { [string]: number? } = {
+	["Field Booster"] = 25,
 	Samovar = 10,
 	["Snow Machine"] = 10,
 	["Treat Dispenser"] = 10,
@@ -84,9 +85,9 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 	end
 
 	local gate_name: string?
-	if name == "Strawberry Dispenser" or name == "Honeyday Candles" then
+	if name == "Red Field Booster" or name == "Strawberry Dispenser" or name == "Honeyday Candles" then
 		gate_name = "Red HQ"
-	elseif name == "Blueberry Dispenser" then
+	elseif name == "Blue Field Booster" or name == "Blueberry Dispenser" then
 		gate_name = "Blue HQ"
 	end
 	if gate_name and not Remotes.IsGateOpen(gate_name, data) then

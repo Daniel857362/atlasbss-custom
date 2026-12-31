@@ -21,7 +21,7 @@ const pending: { [Vector3]: number? } = {}
 local last_cancel = clock() - 10
 
 const function added(instance: Instance)
-	if not instance:IsA("BasePart") and not instance:IsA("Folder") then
+	if instance.Name ~= "Guiding Star" and not instance:IsA("BasePart") and not instance:IsA("Folder") then
 		return
 	end
 
@@ -63,7 +63,7 @@ const function added(instance: Instance)
 end
 
 const function removed(instance: Instance)
-	if not instance:IsA("BasePart") and not instance:IsA("Folder") then
+	if instance.Name ~= "Guiding Star" and not instance:IsA("BasePart") and not instance:IsA("Folder") then
 		return
 	end
 
@@ -93,6 +93,6 @@ const particles = workspace.Particles
 Listeners.Add("particles1", particles.ChildAdded:Connect(added))
 Listeners.Add("particles2", particles.ChildRemoved:Connect(removed))
 for _, particle in particles:GetChildren() do
-	if particle.Name == "WarningDisk" then added(particle) end
+	if particle.Name == "WarningDisk" or particle.Name == "Guiding Star" then added(particle) end
 end
 return nil

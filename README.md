@@ -27,3 +27,11 @@ Under Farming enable Farm Lobs and Lob Bounce to wait after the first bounce. De
 Combat > Mondo Chick and Stump Snail have separate opt-in distance controls below 30% health. Distances use 0.28 m per stud. The player tries to stay near the selected radius for Mondo and near the field center for Stump Snail when safe. The task avoids direct paths crossing the danger zone. Available field space can limit the distance. BodyGyro and Shift Lock share a turn-rate limit.
 
 The Discord report now groups quest completions by NPC. Stickers and Beequips count newly observed IDs since startup, including items placed in the inbox. They are sampled every two seconds and before reports. Reloading the script starts a new session. Run lune run guard_test.luau and lune run face_test.luau for the additional tests.
+
+### Field Boosts and Guiding Star
+
+With Auto Farm running, enable Auto Boosters in Toys / Field Boosts to follow the strongest available allowed boost. An empty Allowed Boosters selection only follows existing boosts. Minimum controls field selection. Wanted (at least Minimum) stops further activation. A boost takes priority over Guiding Star in the default queue.
+
+Selected machines are tried first. Require Field Booster gates consumables on a machine activation recorded in the last 15 minutes. Set Dice Limit and Glitter Limit explicitly (both default to zero). Caps count attempts per script run and are shared across toggles. Item order is Glitter, Field Dice, Smooth Dice, Loaded Dice. Loaded Dice and Glitter require standing on the target field. Min Time Left To Roll Dice is in seconds and applies when an allowed boost is already active. Random rolls can land on excluded fields. If an item use is not confirmed within 12 seconds, further consumable attempts pause until Auto Boosters is toggled.
+
+Farm Guiding Star in Farming follows stars over allowed accessible fields until they disappear. Tested with simulated events only.
