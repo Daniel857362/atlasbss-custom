@@ -12,6 +12,7 @@ require("@s/startup/10.config")
 -- main
 require("@s/tasks/main/graph_status")
 require("@s/tasks/main/menus")
+require("@s/tasks/main/windy_loot")
 require("@s/tasks/main/rbc")
 require("@s/tasks/main/hive")
 require("@s/tasks/main/amulet")
@@ -93,6 +94,7 @@ require("@s/tasks/apply_priorities")
 export type TaskName =
 	"graph_status"
 	| "menus"
+	| "windy_loot"
 	| "rbc"
 	| "hive"
 	| "amulet"

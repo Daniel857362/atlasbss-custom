@@ -58,7 +58,11 @@ Manager.Add("blooms", function(context)
 			continue
 		end
 
-		const prio = get_bloom_prio(data.Petals)
+		local filter = QuestTasks.MatchBloom
+		if filter and not filter(QuestTasks.PetalColor, data.Petals) then
+			continue
+		end
+		const prio = get_bloom_prio(data.Petals) or (filter and 0)
 		if not prio then
 			continue
 		end

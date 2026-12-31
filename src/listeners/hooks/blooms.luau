@@ -16,7 +16,7 @@ local orig_update: (...unknown) -> ...unknown
 local orig_remove: (...unknown) -> ...unknown
 
 const function on_spawn(data: Types.BloomSpawnData, ...: unknown): ...unknown
-	const farm = StateConfig.blooms or StateConfig.quest_near_blooms
+	const farm = StateConfig.blooms or StateConfig.quest_near_blooms or (StateConfig.quest_enabled and StateConfig.quest_petals and StateConfig.quest_petal_priority)
 
 	if farm or StateConfig.face_blooms then
 		Blooms[data.ID] = {
@@ -53,6 +53,7 @@ return function()
 		if
 			not StateConfig.blooms
 			and not StateConfig.quest_near_blooms
+			and not (StateConfig.quest_enabled and StateConfig.quest_petals and StateConfig.quest_petal_priority)
 			and not StateConfig.face_blooms
 			and not StateConfig.hide_blooms
 		then

@@ -141,7 +141,7 @@ do -- Tokens
 
 	OnChange("blooms", function(value: Types.ConfigValue?)
 		BloomsToggle()
-		if not value and not StateConfig.quest_near_blooms then
+		if not value and not StateConfig.quest_near_blooms and not (StateConfig.quest_enabled and StateConfig.quest_petals and StateConfig.quest_petal_priority) then
 			EnabledTasks.blooms = nil
 		end
 	end)
