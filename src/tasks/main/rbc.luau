@@ -96,11 +96,19 @@ local function choose(prompt, data, round)
 		startButton(prompt)
 		return
 	elseif kind == "RoboBearBeeSelect" and visible(prompt, "BeeSelectScreen") then
+		if type(opts) ~= "table" then
+			status("bee options unavailable")
+			return
+		end
 		index = Score.best(opts, function(pos)
 			if type(pos) ~= "table" then
 				return nil
 			end
-			return Score.bee(R.StatTools.GetBeeFile(data, pos[1], pos[2]), S.rbc_preset)
+			if type(pos[1]) ~= "number" or type(pos[2]) ~= "number" then
+				return nil
+			end
+			local ok, bee = pcall(R.StatTools.GetBeeFile, data, pos[1], pos[2])
+			return if ok then Score.bee(bee, S.rbc_preset, S) else nil
 		end)
 	elseif kind == "RoboBearQuestSelect" and visible(prompt, "QuestSelectScreen") then
 		index = Score.best(opts, function(q)

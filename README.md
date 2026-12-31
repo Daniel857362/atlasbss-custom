@@ -149,7 +149,7 @@ Atlas uses **local, deterministic heuristics**, not an external AI model.
 
 | Assessment | What it considers | Limitation |
 | --- | --- | --- |
-| RBC bee choices | Bee type, color preset and level | Heuristic ranking, not a guaranteed optimal hive. |
+| RBC bee choices | User-editable bee type priority per color preset, then level at equal priority | Heuristic ranking, not a guaranteed optimal hive. |
 | RBC quest choices | Reward, supported objective type, accessible field, hive color and difficulty | A heuristic for the presented options; not a guarantee of completion. |
 | Adaptive RBC token scoring | Estimated travel time, remaining token lifetime and nearby priority-token density | Optional and experimental. |
 | Dapper Bear Shop | Reported offer name, potential and reset time when available | Reports offer data; automatic purchase and shop quality selection are not implemented. |
@@ -164,9 +164,11 @@ The score implementation is in [`src/features/rbc_score.luau`](src/features/rbc_
 
 Current scope includes NPC dialogue, challenge entry using owned Robo Passes, choosing a quest and bees, local scoring against a color preset, basic gathering and reward collection. When enabled, it chooses one matching affordable cog upgrade per round.
 
+Under **RBC > Preset > Configure Bee Priority**, edit all 46 bee types listed in the repository for the selected Red, Blue or White preset. Each has an independent saved 0-20 priority (20 highest, 0 last resort); bee level breaks ties. Reset Preset restores the original type/color weights for that preset only. The next unsubmitted bee choice uses the current settings; previously submitted choices are unchanged. The default type weights are unchanged, but level can no longer outweigh a higher priority.
+
 Owned passes can be used for successive challenges; the implementation does not buy passes. The selection interface depends on live challenge options, so its availability is not guaranteed after entering an already-started challenge.
 
-Not implemented: advanced combat, special objectives, rerolls, drive purchases, equipment switching, amulet selection and some legacy challenge controls.
+Not implemented: advanced combat, special objectives, rerolls, drive purchases, equipment switching, amulet selection and some legacy challenge controls. Source audit confirms the inherited Quit When Reached Round, Reroll Bees For Digital, Kill Gold Cogmowers, Drives To Buy and custom upgrades/equipment switches do not yet have RBC task handlers. Disable RBC When Reached Round does have a handler. No live challenge was run for this change.
 
 ## Discord webhook reports
 
@@ -251,7 +253,8 @@ Additional local tests:
 | Test | Coverage |
 | --- | --- |
 | `lune run quest_test.luau` | Quest selection and simulated objective handling. |
-| `lune run rbc_test.luau` | Mock RBC flow and scoring. |
+| `lune run rbc_test.luau` | Mock RBC flow and scoring, including edited bee picks. |
+| `lune run rbc_bee_priority_test.luau` | 635 checks of all three bee presets, UI, ranking and profile import/export. |
 | `lune run guard_test.luau` | Low-health boss distance logic. |
 | `lune run face_test.luau` | Facing behavior. |
 | `lune run field_return_test.luau` | Field recovery and task interaction. |

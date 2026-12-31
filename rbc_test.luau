@@ -93,6 +93,7 @@ assert(not pause())
 keys.InputBegan.fire(key, true)
 assert(not pause())
 print("PASS pause hold, release, ignored UI input")
+modules["features/rbc_bee_priorities"] = loadModule("features/rbc_bee_priorities")
 local score = loadModule("features/rbc_score")
 modules["features/rbc_score"] = score
 assert(score.token(400, 10, 1, 1, 0) == math.huge)
@@ -191,6 +192,20 @@ selectScreen("Quest", { { Tasks = { { Type = "Collect Pollen", Color = "Red" } }
 assert(calls.RoboBearQuestSelect == 2)
 selectScreen("Bee", { { 1, 1 }, { 2, 2 } })
 assert(calls.RoboBearBeeSelect == 2)
+-- A submitted choice is not sent again; the next prompt uses edited preset data.
+s.rbc_bee_blue_basic = 20
+s.rbc_bee_blue_digital = 0
+now += 2
+job({})
+assert(calls.RoboBearBeeSelect == 2)
+selectScreen("Bee", { { 1, 1 }, { 2, 2 } })
+assert(calls.RoboBearBeeSelect == 1)
+selectScreen("Bee", { false, { "not a coordinate", 1 }, { 2, 2 } })
+assert(calls.RoboBearBeeSelect == 3)
+s.rbc_preset = "Red"
+selectScreen("Bee", { { 1, 1 }, { 2, 2 } })
+assert(calls.RoboBearBeeSelect == 2)
+s.rbc_preset = "Blue"
 selectScreen("Upgrade", { { "Blue", 20 }, { "Pollen", 5 } })
 assert(calls.RoboBearUpgradeSelect == 2)
 now += 2

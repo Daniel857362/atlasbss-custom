@@ -1,9 +1,5 @@
 local M = {}
-local preference = {
-	Red = { Precise = 8, Spicy = 8, Riley = 4, Fire = 3 },
-	Blue = { Buoyant = 8, Tadpole = 8, Bucko = 4, Bubble = 4 },
-	White = { Vector = 8, Gummy = 8, Carpenter = 6, Photon = 5 },
-}
+local Priorities = require("@s/features/rbc_bee_priorities")
 function M.best(options, rank)
 	local best, score = nil, -math.huge
 	for i, v in ipairs(options) do
@@ -14,25 +10,8 @@ function M.best(options, rank)
 	end
 	return best
 end
-function M.bee(b, color)
-	if not b then
-		return nil
-	end
-	local base = {
-		Digital = 18,
-		Vicious = 14,
-		Tabby = 9,
-		Music = 8,
-		Bear = 8,
-		Fuzzy = 8,
-		Photon = 7,
-		Vector = 6,
-		Precise = 6,
-		Spicy = 6,
-		Tadpole = 6,
-		Buoyant = 6,
-	}
-	return (base[b.Type] or 1) + ((preference[color] or {})[b.Type] or 0) + (b.Lvl or 0) * 0.45
+function M.bee(b, color, state)
+	return Priorities.score(state, color, b)
 end
 function M.quest(q, s, round, available)
 	if not q.Tasks or #q.Tasks == 0 then

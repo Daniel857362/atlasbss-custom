@@ -12,6 +12,7 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 			"Red",
 			"White",
 		}, "Red"),
+		UI.Button("Configure Bee Priority", "rbc_beepriority_open"),
 		UI.Dropdown("Drives To Buy", "rbc_buy_drives", {
 			"Blue",
 			"Red",
@@ -35,7 +36,6 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 		UI.Slider("Maximum Round (Gold Cog)", "rbc_gold_cog_max", 1, 22, 6),
 		UI.Switch("Auto Use Materials", "rbc_materials", false),
 		UI.Button("Configure Materials (RBC)", "rbc_materials_open"),
-		UI.Button("Configure Bee Priority", "rbc_beepriority_open"),
 	}, { Enabled = true }),
 
 	UI.Folder("Toys", {

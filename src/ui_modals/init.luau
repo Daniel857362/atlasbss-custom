@@ -7,6 +7,7 @@ return {
 
 	DupedTokens = require("@s/ui_modals/duped_tokens"),
 	PriorityTokens = require("@s/ui_modals/priority_tokens"),
+	RbcBeePriorities = require("@s/ui_modals/rbc_bee_priorities"),
 	FarmPriorities = require("@s/ui_modals/farm_priorities"),
 
 	Materials = require("@s/ui_modals/materials"),
@@ -30,6 +31,7 @@ return {
 		require("@s/ui_modals/schema/memory_match"),
 		require("@s/ui_modals/schema/petals"),
 		require("@s/ui_modals/schema/priority_tokens"),
+		require("@s/ui_modals/schema/rbc_bee_priorities"),
 		require("@s/ui_modals/schema/smiley"),
 		require("@s/ui_modals/schema/stickers"),
 	},
