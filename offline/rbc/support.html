@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RBC — ресурсы между раундами</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#15191f;color:#e8eef5}
+*{box-sizing:border-box}body{max-width:1130px;margin:auto;padding:20px}
+a{color:#86c7ff}h1{font-size:clamp(23px,4vw,36px);line-height:1.15;margin:1rem 0}
+h2{font-size:1.2rem;margin:.5rem 0}p{margin:.5rem 0 1rem}
+.note{background:#242d38;border:1px solid #495d70;border-radius:8px;padding:13px 15px}
+.grid{display:grid;grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr);gap:16px}
+.panel{padding:16px;border:1px solid #3b4655;background:#1e242d;border-radius:12px;min-width:0}
+textarea{width:100%;height:520px;max-height:70vh;resize:vertical;min-height:290px;font:13px/1.38 Consolas,monospace;padding:12px;background:#111720;color:#e2edf8;border:1px solid #4f657c;border-radius:6px;tab-size:2}
+.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{color:#eef5ff;background:#34465b;border:1px solid #587592;padding:10px 14px;border-radius:7px;min-height:44px;font:600 1rem system-ui;cursor:pointer}
+button.primary{background:#2c6094}button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #9de0ff;outline-offset:2px}
+.output{overflow-wrap:anywhere;white-space:pre-wrap;min-height:100px;border-radius:6px;padding:12px;background:#141a22;font-family:system-ui}
+.muted{color:#aab8ca;font-size:.94rem}
+details{margin-top:16px}summary{cursor:pointer}code{color:#d8e9fa}
+@media(max-width:780px){.grid{grid-template-columns:1fr}body{padding:14px}.panel{padding:12px}textarea{height:400px}}
+</style>
+</head>
+<body>
+<a href="index.html">← Планировщик RBC</a>
+<h1>Советник расходов между раундами</h1>
+<p class="note"><strong>Только офлайн по вручную введённым данным.</strong> Пример ниже синтетический. Советник не видит игру, не проверяет игровые цены и таймеры, не выбирает стикеры и ничего самостоятельно не расходует.
+Он рекомендует не более одного варианта; остальные — альтернативы, а не список действий.</p>
+<div class="grid">
+  <section class="panel">
+    <h2>1. Снимок и лимиты</h2>
+    <p class="muted">Укажите текущую сессию, завершённый раунд, разрешённые варианты, фактическое наличие, подтверждённую стоимость и историю лично проверенных расходов.</p>
+    <label for="snapshot" class="muted">Снимок в формате JSON</label>
+    <textarea id="snapshot" spellcheck="false" autocomplete="off"></textarea>
+    <div class="buttons">
+      <button id="review" class="primary" type="button">Проверить варианты</button>
+      <button id="sample" type="button">Загрузить пример</button>
+      <button id="blank" type="button">Сбросить подтверждения</button>
+    </div>
+    <p class="muted" id="sampleNotice" role="status"></p>
+  </section>
+  <section class="panel">
+    <h2>2. Результат проверки</h2>
+    <div class="output" id="output" role="status" aria-live="polite">Вставьте данные и нажмите «Проверить варианты».</div>
+    <details>
+      <summary>Как пользоваться</summary>
+      <ul>
+        <li><code>phase: "between"</code>, <code>roundComplete: true</code>, <code>paused: false</code> — только после фактического завершения раунда, до следующего.</li>
+        <li><code>support.enabled</code> и <code>categories.*.enabled</code> — независимые разрешения; <code>minimumRound</code> — минимальный завершённый раунд. Приоритеты 1–10, 10 — важнее.</li>
+        <li><code>resources.*.quantity</code> — текущий остаток, <code>reserve</code> — остаток, который нельзя расходовать, <code>sessionLimit</code> — предел расхода за сессию.</li>
+        <li>Заполняйте <code>history.entries</code> только после реального, подтверждённого использования, с уникальным <code>receiptId</code>, текущим идентификатором сессии, номером раунда, ID плана, категорией и фактическими затратами. Требуется <code>history.confirmed: true</code>.</li>
+        <li>После ручного расхода обновите остатки, историю и готовность. Повторный расчёт без обновления данных не является подтверждением использования.</li>
+        <li>Для стикера нужно отдельно подтвердить конкретный разрешённый стикер, отсутствие защиты, стоимость в билетах и разрешение их расхода. Удаления стикеров нет.</li>
+      </ul>
+      <p class="muted">Ограничения сессии не сохраняются после закрытия страницы. Держите свою копию JSON и не используйте один снимок для нескольких расходов. Не вводите никакие секреты, аккаунты или токены авторизации.</p>
+    </details>
+  </section>
+</div>
+<script src="support.js"></script>
+<script>
+"use strict";
+(function () {
+  const box = document.getElementById("snapshot");
+  const out = document.getElementById("output");
+  const notice = document.getElementById("sampleNotice");
+  let sample = false;
+  const labels = {
+    locked:"Заблокировано", invalid:"Недостаточно достоверных данных", disabled:"Выключено",
+    budget_exhausted:"Лимит исчерпан", none:"Подходящих вариантов нет", ready:"Ручная проверка пройдена",
+    confirmed_intermission_required:"Нужно явно подтвердить паузу между завершённым и следующим раундом; не во время раунда или ручной остановки.",
+    invalid_input:"Некорректный снимок.", invalid_session_or_round:"Укажите идентификатор сессии и номер завершённого раунда.",
+    support_not_enabled:"Рекомендации ресурсов не разрешены.", invalid_configuration:"Некорректные лимиты, категории или список вариантов.",
+    minimum_round_not_reached:"Минимальный раунд ещё не достигнут.",
+    history_confirmation_required:"Подтвердите полную историю этой сессии без дубликатов, с фактическими затратами.",
+    session_or_round_limit_reached:"Достигнут общий лимит за раунд или сессию.",
+    invalid_or_duplicate_plan_id:"ID вариантов должны быть уникальными.",
+    invalid_plan:"Неполное описание варианта.", category_disabled:"Категория не разрешена для RBC.",
+    invalid_category_limit:"Некорректный лимит категории.", plan_not_allowed:"Вариант явно не разрешён.",
+    cooldown_not_confirmed_ready:"Готовность или отсутствие задержки не подтверждены.",
+    plan_minimum_round_not_reached:"Ещё не достигнут минимальный раунд для категории или варианта.",
+    category_session_limit_reached:"Исчерпан лимит категории.", plan_session_limit_reached:"Исчерпан лимит варианта.",
+    already_recorded_this_round:"Этот вариант уже отмечен используемым в текущем раунде.",
+    costs_unconfirmed:"Затраты не подтверждены.", sticker_or_ticket_unconfirmed:"Стикер, отсутствие защиты или стоимость билетов не подтверждены.",
+    stacker_cost_mismatch:"Указанная стоимость не совпадает с подтверждёнными расходами.",
+    ticket_spend_not_approved:"Расход билетов не разрешён.", inventory_or_resource_limit_unconfirmed:"Нет подтверждённого остатка или лимита ресурса",
+    insufficient_available_inventory:"Не хватает ресурса с учётом резерва", resource_session_limit_reached:"Исчерпан лимит расхода ресурса",
+    no_eligible_option:"Ни один вариант не прошёл проверки.", review_one_option_manually:"Рассмотрите один вариант и ещё раз проверьте данные в игре.",
+    all_manual_checks_passed:"Все введённые проверки пройдены."
+  };
+  function tr(key) {
+    const sep = key.indexOf(":");
+    const code = sep < 0 ? key : key.slice(0,sep);
+    return (labels[code] || code) + (sep < 0 ? "" : ": " + key.slice(sep+1));
+  }
+  function invalidateConfirmations(x) {
+    if (!x || typeof x !== "object" || Array.isArray(x)) throw new Error("Invalid input");
+    x.phase = "unknown";
+    x.roundComplete = false;
+    x.paused = true;
+    if (x.support && typeof x.support === "object") {
+      const s = x.support;
+      s.enabled = false;
+      if (s.history && typeof s.history === "object") s.history.confirmed = false;
+      if (Array.isArray(s.plans)) s.plans.forEach(p => {
+        if (!p || typeof p !== "object") return;
+        p.costConfirmed = false;
+        p.cooldownReady = false;
+        if (p.stacker && typeof p.stacker === "object") {
+          p.stacker.stickerApproved = false;
+          p.stacker.ticketCostConfirmed = false;
+          p.stacker.ticketSpendApproved = false;
+        }
+      });
+    }
+  }
+  function loadExample(reset) {
+    const x = JSON.parse(JSON.stringify(window.RBCSupport.example));
+    if (reset) invalidateConfirmations(x);
+    box.value = JSON.stringify(x,null,2);
+    sample = true;
+    notice.textContent = reset ? "Пример без подтверждений: рекомендации закрыты, пока вы не введёте реальные данные." :
+      "Синтетический пример. Полученный результат — демонстрация, а не состояние вашей игры.";
+    out.textContent = "Нажмите «Проверить варианты».";
+  }
+  function render(r) {
+    const lines = [tr(r.status),tr(r.reason)];
+    if (sample) lines.unshift("⚠ Демонстрационные данные.");
+    if (r.remaining) {
+      lines.push("", "Осталось разрешённых использований: за раунд " + r.remaining.roundUses +
+        ", за сессию " + r.remaining.sessionUses + ".");
+    }
+    function option(o) {
+      const row = [o.label + " (приоритет " + o.priority + ")"];
+      for (const q of o.resources) row.push("  " + q.id + ": расход " + q.cost +
+        ", остаток " + q.quantityAfter + ", резерв " + q.reserve +
+        ", лимит сессии после " + q.budgetAfter + ".");
+      return row;
+    }
+    if (r.recommendations.length) lines.push("", "Рассмотреть один вариант:", ...option(r.recommendations[0]));
+    if (r.alternatives.length) {
+      lines.push("", "Альтернативы (не суммировать):");
+      for (const o of r.alternatives) lines.push(...option(o));
+    }
+    if (r.blocked.length) {
+      lines.push("", "Исключённые варианты:");
+      for (const b of r.blocked) lines.push("• " + b.label + ": " + tr(b.reason));
+    }
+    out.textContent = lines.join("\n");
+  }
+  document.getElementById("review").addEventListener("click", () => {
+    try { render(window.RBCSupport.evaluate(JSON.parse(box.value))); }
+    catch (err) { out.textContent = "Неверный формат JSON. Проверьте синтаксис снимка."; }
+  });
+  document.getElementById("sample").addEventListener("click", () => loadExample(false));
+  document.getElementById("blank").addEventListener("click", () => {
+    try {
+      const x = JSON.parse(box.value);
+      invalidateConfirmations(x);
+      box.value = JSON.stringify(x,null,2);
+      notice.textContent = "Подтверждения сняты. Остатки, лимиты, варианты и история сохранены.";
+      out.textContent = "Нажмите «Проверить варианты» для нового расчёта.";
+    } catch (err) {
+      out.textContent = "Не удалось снять подтверждения: сначала исправьте JSON. Введённые данные не изменены.";
+    }
+  });
+  box.addEventListener("input", () => {
+    sample = false;
+    notice.textContent = "Проверьте все значения и историю вручную: советник не сверяет данные с игрой.";
+    out.textContent = "Данные изменились. Нажмите «Проверить варианты» для нового расчёта.";
+  });
+  loadExample(true);
+})();
+</script>
+</body>
+</html>
