@@ -106,6 +106,7 @@ local function shop(get)
 end
 return function(s, d, base, api, graph)
 	local fields = {}
+	local garden = { nectars = {}, planters = {} }
 	local function add(key, label, inline, fn)
 		if not s["webhook_" .. key] then
 			return
@@ -135,6 +136,7 @@ return function(s, d, base, api, graph)
 			for _, key in { "Comforting", "Invigorating", "Motivating", "Refreshing", "Satisfying" } do
 				local seconds = math.round(api.nectar(key) * 3600)
 				if seconds > 0 then
+					table.insert(garden.nectars, { name = key, time = duration(seconds), seconds = seconds })
 					table.insert(rows, icons[key] .. " " .. key .. " " .. duration(seconds))
 				end
 			end
@@ -144,6 +146,10 @@ return function(s, d, base, api, graph)
 			local rows = {}
 			for _, p in api.planters() do
 				local name, field, nectar = api.describe(p)
+				table.insert(
+					garden.planters,
+					{ name = name, field = field, percent = math.clamp(math.floor(p.GrowthPercent * 100), 0, 100) }
+				)
 				table.insert(
 					rows,
 					(icons[nectar] or "🌱")
@@ -199,5 +205,6 @@ return function(s, d, base, api, graph)
 	return {
 		embeds = { { author = { name = "Honey Update - Velocity" }, color = 0x383B46, fields = fields } },
 		allowed_mentions = { parse = {} },
-	}
+	},
+		garden
 end

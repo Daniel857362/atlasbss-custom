@@ -23,7 +23,34 @@ local function chunk(k, data)
 end
 local icons = require("./chart_icons")
 local font = require("./chart_font")
-return function(w, h, palette)
+return function(w, h)
+	local palette = {
+		0x141418,
+		0x242429,
+		0x34343c,
+		0xf3f4fa,
+		0xb0b3c4,
+		0x98ed73,
+		0xffc448,
+		0x8193ae,
+		0x65bafa,
+		0xf6686a,
+		0xc4a2ff,
+		0x385c40,
+		0x28455d,
+		0x86692e,
+		0x45505e,
+		0x33ef12,
+		0xaaaaaa,
+		0x5067ff,
+		0xffee14,
+		0xee3830,
+		0xff9d20,
+		0x148bda,
+		0xa76541,
+		0x83dcf0,
+		0xff92cc,
+	}
 	w, h = w * 2, h * 2
 	local b = buffer.create((w + 1) * h)
 	local function box(x, y, width, height, c)

@@ -51,14 +51,11 @@ local function details()
 		local list = {}
 		for _, p in R.GetPlanters() do
 			local typ = R.PlanterTypes[p.Type]
-			table.insert(
-				list,
-				{
-					name = typ and typ.DisplayName or p.Type,
-					field = Field.Find(p.Pos) or "?",
-					percent = math.floor(p.GrowthPercent * 100),
-				}
-			)
+			table.insert(list, {
+				name = typ and typ.DisplayName or p.Type,
+				field = Field.Find(p.Pos) or "?",
+				percent = math.floor(p.GrowthPercent * 100),
+			})
 			if #list == 3 then
 				break
 			end
@@ -143,7 +140,7 @@ local function send(graph, test)
 		if not url then
 			return if graph then "Check Graph Settings URL" else "Check Webhook URL"
 		end
-		local body, mime
+		local body, mime, fallback
 		if graph then
 			if not S.webhook_session then
 				return "Enable Send Session Honey"
@@ -166,20 +163,40 @@ local function send(graph, test)
 				.. boundary
 				.. "--\r\n"
 		else
-			local payload = report()
+			local payload, garden = report()
 			if not payload then
 				return "No selected data to send"
 			end
-			body = Services.HttpService:JSONEncode(payload)
-			mime = "application/json"
+			local built, upload, contentType =
+				pcall(require("@s/integrations/discord_garden"), payload, garden, Services.HttpService)
+			if built and upload then
+				body, mime, fallback = upload, contentType, payload
+			else
+				body = Services.HttpService:JSONEncode(payload)
+				mime = "application/json"
+			end
 		end
-		if S.stop_everything and not test then return "Paused" end
+		if S.stop_everything and not test then
+			return "Paused"
+		end
 		local res = (request or http_request)({
 			Url = url,
 			Method = "POST",
 			Headers = { ["Content-Type"] = mime },
 			Body = body,
 		})
+		if
+			fallback
+			and (res.StatusCode == 400 or res.StatusCode == 413 or res.StatusCode == 415)
+			and (test or not S.stop_everything)
+		then
+			res = (request or http_request)({
+				Url = url,
+				Method = "POST",
+				Headers = { ["Content-Type"] = "application/json" },
+				Body = Services.HttpService:JSONEncode(fallback),
+			})
+		end
 		if res.StatusCode >= 200 and res.StatusCode < 300 then
 			return "Sent"
 		end

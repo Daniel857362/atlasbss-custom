@@ -173,33 +173,7 @@ return function(number, time)
 				714 + liveHeight + 12 + (if extra.nectars then 158 else 0) + (if extra.planters then 172 else 0) + 134
 			)
 			else 560
-		local box, text, png, line, icon = canvas(1120, height, {
-			0x141418,
-			0x242429,
-			0x34343c,
-			0xf3f4fa,
-			0xb0b3c4,
-			0x98ed73,
-			0xffc448,
-			0x8193ae,
-			0x65bafa,
-			0xf6686a,
-			0xc4a2ff,
-			0x385c40,
-			0x28455d,
-			0x86692e,
-			0x45505e,
-			0x33ef12,
-			0xaaaaaa,
-			0x5067ff,
-			0xffee14,
-			0xee3830,
-			0xff9d20,
-			0x148bda,
-			0xa76541,
-			0x83dcf0,
-			0xff92cc,
-		})
+		local box, text, png, line, icon = canvas(1120, height)
 		text(24, 18, "ATLAS / FARM REPORT", 3, 3)
 		text(810, 22, "WINDOW " .. time(span), 4)
 		local function panel(x, y, w, h, title)

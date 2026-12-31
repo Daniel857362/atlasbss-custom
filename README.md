@@ -42,3 +42,5 @@ Buff Uptime plots 18 effects in 16 rows. The three Boost traces share one axis. 
 Auto Kill Windy Bee runs under Auto Farm after Vicious Bee. It checks accessible fields, follows visible Windy targets, and reserves six seconds for loot after a confirmed kill. Dormant NPC detection is experimental. Level limits apply when the level is visible. Stop Farming Degraded Loot uses Max Daily Kills as a local UTC cap, counting observed server kill events on this device. It does not measure drop quality or donate items.
 
 Home / Global Controls: Stop Everything pauses automation without changing individual toggles. The interface and local counters stay active. Check Field runs with Auto Farm every 2–30 seconds (default 10). It compares the actual field to the selected field, defers to the priority queue and loot actions, and retries stalled travel via walking routes. It never starts parallel movement.
+
+Standard Discord reports include a local PNG with the selected active nectars and planters, independent of Graph Settings. A rejected attachment (400, 413 or 415) falls back to text.
