@@ -42,11 +42,32 @@ function M.ValidKill(value, now)
 end
 
 -- Parse the same timer label used by the existing Boss Timers display.
--- Only conventional mm:ss / hh:mm:ss suffixes are interpreted. A visible
+-- A visible
 -- zero/unparseable timer never means Ready.
 function M.ParseCountdown(text)
 	if type(text) ~= "string" then
 		return nil
+	end
+	-- TimeString adds a day component at 24h and switches to Ns below 60s.
+	local startDay, _, days, hours, mins, secs = text:find("(%d+):(%d%d):(%d%d):(%d%d)%s*$")
+	if startDay then
+		if startDay > 1 and text:sub(startDay - 1, startDay - 1):match("[:-]") then
+			return nil
+		end
+		local d, h, m, s = tonumber(days), tonumber(hours), tonumber(mins), tonumber(secs)
+		local remaining = d * 86400 + h * 3600 + m * 60 + s
+		if h >= 24 or m >= 60 or s >= 60 or not finite(remaining) then
+			return nil
+		end
+		return remaining
+	end
+	local startSec, _, short = text:find("(%d+)s%s*$")
+	if startSec then
+		if startSec > 1 and text:sub(startSec - 1, startSec - 1):match("[:%.-]") then
+			return nil
+		end
+		local seconds = tonumber(short)
+		return if seconds < 60 then seconds else nil
 	end
 	local longStart, _, h, m, s = text:find("(%d+):(%d%d):(%d%d)%s*$")
 	if longStart then

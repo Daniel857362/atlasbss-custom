@@ -16,6 +16,16 @@ local function check(actual, expected, name)
         print("FAIL " .. name .. " | expected " .. tostring(expected) .. " | got " .. tostring(actual))
     end
 end
+for text, seconds in {
+    ["1:05:48:47"] = 107327, ["1:00:00:00"] = 86400, ["23:59:59"] = 86399,
+    ["2:02:03:04"] = 180184, ["1:00"] = 60, ["59s"] = 59, ["1s"] = 1,
+} do
+    check(Core.ParseCountdown("Tunnel Bear: "..text),seconds,"duration "..text)
+    check(labels.BossText(true,"Tunnel Bear: "..text,Core.ParseCountdown),text,"Tunnel Bear "..text)
+end
+for _, text in {"1:24:00:00","1:00:60:00","1:00:00:60","-1:00:00:00","60s","-1s","0s","2:00:00:00:00"} do
+    check(labels.BossText(true,text,Core.ParseCountdown),"Unavailable","invalid "..text)
+end
 local selected = {"A", "B", "C"}
 for _, id in {"stingers_wl", "starsaw_wl"} do
     check(selection.policy(id), "none", id .. " opt-in default")
