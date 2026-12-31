@@ -3792,6 +3792,7 @@ export type TaskName =
 	| "boosters"
 	| "mondo"
 	| "vicious"
+	| "windy"
 	| "sprouts"
 	| "puffshrooms"
 	| "interrupt"

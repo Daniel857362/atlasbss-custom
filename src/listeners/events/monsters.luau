@@ -90,6 +90,9 @@ const function added(instance: Instance)
 	const bucket = find_bucket(name)
 	if bucket then
 		bucket[instance] = true
+		if bucket == Items.WindyMob and EnabledTasks.windy then
+			Manager.CancelTask1("windy")
+		end
 		return
 	end
 
