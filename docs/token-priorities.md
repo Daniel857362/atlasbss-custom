@@ -1,0 +1,30 @@
+# Token priorities
+
+The main scheduler is unchanged. Dedicated Windy loot, active bosses/events, quests, planters and selected mob tasks retain their current priority; tokens do not launch a separate global task or interrupt conversion. During a farm cycle, conversion, equipment, field arrival, hazard avoidance, coconut combo, sprinklers, materials, X-Flame and precise preparation remain ahead of the configurable list.
+
+## Default configurable priorities (highest first)
+
+1. Precise
+2. Petals
+3. Token Link (was 9)
+4. Priority Tokens (was 10)
+5. Digital Smiley
+6. Digital Bear Morphs
+7. Digital Duped Tokens
+8. Showers
+9. Coconuts
+10. Lobs
+11. Blooms
+12. Bubbles
+13. Fires
+14. Other Tokens (was 16; marks/balloon overlap still computed)
+15. Clouds
+16. Fuzz Bombs
+17. Leaves
+18. Flowers
+
+Priority Tokens selects a reachable sticker first, then selected/quest-priority tokens (nearest eligible in regular mode), then expiring buff refreshes if appropriate. RBC retains adaptive scoring for non-sticker candidates. The existing named Loot list defaults to enabled, including eggs, jelly, tickets, waxes, rare materials, and other listed items. This does not invent unknown token IDs or classify every unrecognized item. Treats and ordinary ability tokens retain their previous defaults; user selections still apply. Token Link remains its own higher category.
+
+New same-field reachable links and priority tokens can cancel a lower-priority ordinary token/cloud/fuzz/leaf/flower action through the existing scheduler cancellation flag. No preemption during travel, conversion, combat, quests, danger handling, active bubbles/flames, manual pause, or a more important task. Duplicate spawn IDs and expired/unreachable tokens do not request cancellation. Smooth Farming pacing still applies only to regular token/leaf/bloom actions; priority tokens are exempt.
+
+Saved custom preferences are not overwritten. Use Farming > Farming Priorities > Reset for the new order, and Priority Tokens > Loot > Reset for the new default loot selection. The defaults apply to new/reset settings immediately. The next farm cycle rechecks higher main tasks as before. Testing is isolated and does not establish live reward capture or farm throughput.

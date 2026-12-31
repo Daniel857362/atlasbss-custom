@@ -1,0 +1,83 @@
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local n = 0
+local function check(ok, msg) assert(ok, msg); n += 1 end
+local function read(path) return fs.readFile(path) end
+local order = luau.load(read("src/tasks/order.luau"))()
+local function before(a,b,list) check(table.find(list or order.farm,a) < table.find(list or order.farm,b), a.." before "..b) end
+for _, task in {"convert","move_to_field","avoid_mondo","avoid_snail","avoid_vicious","avoid_aphid","avoid_mobs","precise","petals"} do before(task,"token_link"); before(task,"prio_token") end
+for _, task in {"duped_smiley","duped_bear","duped_tokens","showers","coconuts","lobs","clouds","fuzz_bombs","leaves","flower","token"} do before("token_link",task); before("prio_token", task) end
+for _, task in {"clouds","fuzz_bombs","leaves","flower"} do before("token",task) end
+for _, task in {"blooms","bubbles","flames","overlap"} do before(task,"token") end
+before("token_link","prio_token"); before("windy_loot","quests_priority",order.main); before("quests_priority","set_field",order.main)
+local priorities = luau.load("local require=...\n"..read("src/utils/farm_priorities.luau"))(function(k) return if k=="@s/tasks/order" then order else {} end)
+local default = priorities.Parse("")
+check(#default==18); check(default[3]=="token_link" and default[4]=="prio_token" and default[14]=="token")
+local custom = "showers,precise,duped_smiley,duped_bear,petals,duped_tokens,coconuts,lobs,token_link,prio_token,clouds,blooms,fuzz_bombs,bubbles,flames,token,leaves,flower"
+check(table.concat(priorities.Parse(custom),",")==custom,"saved custom unchanged")
+local defs=luau.load(read("src/utils/constants/priority/tokens.luau"))()
+for _,t in defs.Loot do check(t.Default==true,t.Name) end
+for _,t in defs.Treats do check(t.Default~=true,t.Name) end
+local can=luau.load(read("src/utils/token_priority_interrupt.luau"))()
+local function pos(x,y,z) return {X=x,Y=y or 0,Z=z or 0} end
+local ctx={FarmSource="set_field"}
+local state={Active=true,Context=ctx,Task1={Name="set_field"},Task2={Name="flower",Priority=100},Root={Position=pos(0)},Humanoid={Health=100,WalkSpeed=20},FieldName="Rose Field"}
+local conf={autofarm=true,priority_tokens={Ticket=true}}
+local man={Priorities={token_link=10,prio_token=11},EnabledTasks={token_link=true,prio_token=true}}
+local function eligible(name,field,where,dur,p,paused) return can(state,conf,man,field or "Rose Field",p or pos(10),dur or 10,name or "prio_token",where or "Rose Field",paused or false) end
+for _,task in {"token","clouds","fuzz_bombs","leaves","flower"} do state.Task2.Name=task; check(eligible()); check(eligible("token_link")) end
+for _,task in {"convert","move_to_field","avoid_mobs","precise","petals","bubbles","flames","showers","duped_tokens","prio_token","token_link"} do state.Task2.Name=task; check(not eligible(),task) end
+state.Task2.Name="flower"
+for _,flag in {"Cancelled","Cancelled2","Avoid","BossGuard","NoField","NoFarm","XFlame","Precise","ComboField","ActiveQuest","RbcAdaptive","RbcConvert","Passive","LootOnly","LootTreats","SkipConvert","FieldRetry","IgnorePrio"} do ctx[flag]=true; check(not eligible(),flag); ctx[flag]=nil end
+ctx.IgnoreTokenLink=true; check(not eligible("token_link")); ctx.IgnoreTokenLink=nil
+for _,name in {"quests","windy","windy_loot","mobs","rbc","planters","follow"} do state.Task1.Name=name; check(not eligible(),name) end
+state.Task1.Name="set_field";check(not eligible(nil,"Clover Field"));check(not eligible(nil,nil,"Clover Field"));check(not eligible(nil,nil,nil,0.6));check(not eligible(nil,nil,nil,10,pos(10,8)));check(not eligible(nil,nil,nil,nil,nil,true));ctx.Origin=pos(0);ctx.Range=5;check(not eligible());ctx.Range=nil;ctx.Origin=nil
+state.Humanoid.Health=0; check(not eligible());state.Humanoid.Health=100;state.Humanoid.WalkSpeed=0;check(not eligible());state.Humanoid.WalkSpeed=20
+conf.autofarm=false;check(not eligible());conf.autofarm=true;conf.stop_everything=true;check(not eligible());conf.stop_everything=false;ctx.Priority=9;check(not eligible());ctx.Priority=nil;man.EnabledTasks.prio_token=false;check(not eligible());man.EnabledTasks.prio_token=true
+-- Run the real selector with mocked game state, not a duplicate implementation.
+local buckets={Sticker={},PriorityToken={},ItemToken={},BuffToken={},TokenLink={},Token={},TreatToken={}}
+local items={Field={["Rose Field"]=buckets},TokensIdMap={},TaskPrioTokens={}}
+local selected,selector
+local function req(k)
+ if k=="@s/core/manager" then return {EnabledTasks={},Add=function(n,fn) selector=fn end}
+ elseif k=="@s/state" then return state
+ elseif k=="@s/movement" then return {FarmParticle=function(_,_,bucket,id) selected={bucket,id};return true end}
+ elseif k=="@s/tasks/farm/utils/check_range" then return function() return true end
+ elseif k=="@s/tasks/farm/utils/hit" then return function() return false end
+ elseif k=="@s/remotes" then return {GetBuffTile=function() return nil end}
+ elseif k=="@s/listeners/state" then return {Items=items}
+ else error(k) end
+end
+luau.load("local require,os,workspace=...\n"..read("src/tasks/farm/tokens/prio_token.luau"))(req,{clock=function() return 0 end},{GetServerTimeNow=function() return 0 end})
+buckets.Sticker[1]=pos(15);buckets.PriorityToken[1]=pos(15);buckets.PriorityToken[2]=pos(1);items.TokensIdMap[1]={End=20};items.TokensIdMap[2]={End=20}
+check(selector({}) and selected[1]==buckets.Sticker and selected[2]==1,"sticker precedes closer loot")
+items.TokensIdMap[1].End=0.1;check(selector({}) and selected[2]==2,"expired sticker cannot win")
+buckets.ItemToken[2]=pos(1);check(selector({LootOnly=true}) and selected[2]==2)
+-- Exercise real token hook classification and one-shot cancellation in isolation.
+local event, cancels = nil,0
+man.CancelTask2=function(name) cancels+=1;ctx.Cancelled2=true end
+local function hookReq(k)
+ if k=="@s/types" then return {} elseif k=="@s/core/config" then return {State=conf}
+ elseif k=="@s/core/manager" then return man
+ elseif k=="@s/state" then return state
+ elseif k=="@s/utils/token_priority_interrupt" then return can
+ elseif k=="@s/features/manual_pause" then return function() return false end
+ elseif k=="@s/movement/field" then return {Find=function() return "Rose Field" end}
+ elseif k=="@s/utils/constants/bear_morph" or k=="@s/utils/constants/priority/duped" then return {}
+ elseif k=="@s/utils/constants/priority/tokens" then return defs
+ elseif k=="@s/listeners/state" then return {Items=items,List={}}
+ elseif k=="@s/services" then return {ReplicatedStorage={EggTypes={GetChildren=function() return {} end}}}
+ elseif k=="@s/remotes" then return {Events={CollectibleEvent={OnClientEvent={}}}} end
+ error(k)
+end
+luau.load("local require,os,getconnections,hookfunction,newcclosure=...\n"..read("src/listeners/hooks/tokens.luau"))(hookReq,{clock=function() return 0 end},function() return {{Function=function() end}} end,function(_,f) event=f;return function() end end,function(f) return f end)
+local function spawn(id,icon,rainbow,dur) ctx.Cancelled2=nil;event("Spawn",{ID=id,Icon=icon,Pos=pos(2),Dur=dur or 10,Rainbow=rainbow}) end
+spawn(10,"rbxassetid://1629547638");check(cancels==1 and buckets.TokenLink[10]~=nil)
+spawn(10,"rbxassetid://1629547638");check(cancels==1,"duplicate ignored")
+spawn(11,"rbxassetid://1674871631");check(cancels==2 and buckets.PriorityToken[11]~=nil)
+spawn(12,"rbxassetid://1",true);check(cancels==3 and buckets.Sticker[12]~=nil)
+spawn(13,"rbxassetid://2");check(cancels==3 and buckets.Token[13]~=nil)
+spawn(14,"rbxassetid://1629547638",false,0.1);check(cancels==3)
+state.Task2.Name="convert";spawn(15,"rbxassetid://1629547638");check(cancels==3)
+event("Collect",{ID=12});check(items.TokensIdMap[12]==nil and buckets.Sticker[12]==nil and buckets.PriorityToken[12]==nil)
+print("Token priority checks: "..n.." passed")

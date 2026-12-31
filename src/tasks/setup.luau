@@ -68,23 +68,23 @@ require("@s/tasks/farm/red/xflame")
 require("@s/tasks/farm/red/xflame_lineup")
 require("@s/tasks/farm/red/precise_avoid")
 require("@s/tasks/farm/red/precise_maintain")
-require("@s/tasks/farm/falling/showers")
 require("@s/tasks/farm/red/precise")
-require("@s/tasks/farm/duped/duped_smiley")
-require("@s/tasks/farm/duped/duped_bear")
 require("@s/tasks/farm/particles/petals")
-require("@s/tasks/farm/duped/duped_tokens")
-require("@s/tasks/farm/falling/coconuts")
-require("@s/tasks/farm/particles/lobs")
 require("@s/tasks/farm/tokens/token_link")
 require("@s/tasks/farm/tokens/prio_token")
-require("@s/tasks/farm/plane/clouds")
+require("@s/tasks/farm/duped/duped_smiley")
+require("@s/tasks/farm/duped/duped_bear")
+require("@s/tasks/farm/duped/duped_tokens")
+require("@s/tasks/farm/falling/showers")
+require("@s/tasks/farm/falling/coconuts")
+require("@s/tasks/farm/particles/lobs")
 require("@s/tasks/farm/particles/blooms")
-require("@s/tasks/farm/plane/fuzz_bombs")
 require("@s/tasks/farm/particles/bubbles")
 require("@s/tasks/farm/red/flames")
 require("@s/tasks/farm/overlap")
 require("@s/tasks/farm/tokens/token")
+require("@s/tasks/farm/plane/clouds")
+require("@s/tasks/farm/plane/fuzz_bombs")
 require("@s/tasks/farm/particles/leaves")
 require("@s/tasks/farm/flower")
 
@@ -148,23 +148,23 @@ export type TaskName =
 	| "xflame_lineup"
 	| "precise_avoid"
 	| "precise_maintain"
-	| "showers"
 	| "precise"
-	| "duped_smiley"
-	| "duped_bear"
 	| "petals"
-	| "duped_tokens"
-	| "coconuts"
-	| "lobs"
 	| "token_link"
 	| "prio_token"
-	| "clouds"
+	| "duped_smiley"
+	| "duped_bear"
+	| "duped_tokens"
+	| "showers"
+	| "coconuts"
+	| "lobs"
 	| "blooms"
-	| "fuzz_bombs"
 	| "bubbles"
 	| "flames"
 	| "overlap"
 	| "token"
+	| "clouds"
+	| "fuzz_bombs"
 	| "leaves"
 	| "flower"
 

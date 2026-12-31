@@ -56,7 +56,12 @@ Manager.Add("prio_token", function(context)
 		nearestd = distance
 	end
 
-	local adaptive = context.RbcAdaptive and not nearest
+	-- A reachable sticker is a distinct loot tier, not just another nearest token.
+	if nearest and id then
+		return FarmParticle(nearest, 4, id_bucket, id, true)
+	end
+
+	local adaptive = context.RbcAdaptive
 	local bestScore = math.huge
 	const loot_only = context.LootOnly
 	const bucket_prio = field.PriorityToken

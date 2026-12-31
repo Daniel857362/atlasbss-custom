@@ -1,5 +1,9 @@
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
+const State = require("@s/state")
+const Manager = require("@s/core/manager")
+const canInterrupt = require("@s/utils/token_priority_interrupt")
+const paused = require("@s/features/manual_pause")
 
 const FindField = require("@s/movement/field").Find
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
@@ -98,6 +102,7 @@ const function on_event(name: string, t: unknown): ...unknown
 				end
 			end
 
+			const new_token = TokensIdMap[id] == nil
 			bucket1[id] = value
 			if bucket2 then
 				bucket2[id] = pos
@@ -108,6 +113,15 @@ const function on_event(name: string, t: unknown): ...unknown
 				Bucket1 = bucket1,
 				Bucket2 = bucket2,
 			}
+			-- A fresh valuable token may wake the existing routine farm scheduler.
+			-- Do not interrupt conversion, trips, precise/quest work, buffs, or danger handling.
+			local task_name = if bucket1 == field_bucket.TokenLink then "token_link"
+				elseif bucket1 == field_bucket.PriorityToken then "prio_token" else nil
+			if new_token and task_name and State.Root and canInterrupt(
+				State, StateConfig, Manager, field, pos, dur, task_name, FindField(State.Root.Position), paused()
+			) then
+				Manager.CancelTask2(task_name)
+			end
 		end
 
 		if not StateConfig.hide_tokens or StateConfig.hide_honey_tokens and icon ~= HONEY then
