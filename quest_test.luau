@@ -115,6 +115,17 @@ end
 modules["utils/constants/petal_fields"] = require("./src/utils/constants/petal_fields")
 local quests = loadModule("features/quests")
 modules["features/quests"] = quests
+local mobReady = true
+modules["features/mob_timers"] = {
+	Settings = { Ladybug = "ladybug" },
+	Clear = noop,
+	Choose = function(owner, wanted)
+		assert(owner == "quest")
+		if mobReady and wanted.Ladybug then
+			return { mob = "Ladybug", field = "Mushroom Field", spawners = {"MushroomBush"} }
+		end
+	end,
+}
 for _, k in { "quests", "quests_priority", "claim_quests" } do
 	loadModule("tasks/main/" .. k)
 end
@@ -132,6 +143,12 @@ for _, t in { { "Defeat Monsters", "Mob" }, { "Collect Tokens", "Rage" } } do
 	assert(jobs.quests({}) == true and quests.State.Priority[1].Type == t[2] and jobs.quests_priority({}) == "farm")
 	print("PASS", t[2])
 end
+goal.Type = "Defeat Monsters"
+mobReady = false
+now += 1
+assert(jobs.quests_priority({}) == true, "No guessed field visit while normal spawners are unknown/cooling down")
+mobReady = true
+print("PASS normal-mob quest waits on confirmed ready spawners")
 for _, p in { "Start", "Finish", "Finish", "Progress" } do
 	now += 4
 	phase = p
