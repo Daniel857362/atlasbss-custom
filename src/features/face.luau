@@ -34,6 +34,7 @@ const function remove_gyro()
 end
 
 local step = require("@s/features/face_step")
+local Pace = require("@s/core/action_pace")
 local paused = require("@s/features/manual_pause")
 const function face()
 	local was_locked = false
@@ -47,6 +48,7 @@ const function face()
 		end
 		if State.Status == "farm" and not paused() then
 			State.StopDig = nil
+			const smooth = Pace.ordinary(State, StateConfig, State.Context)
 
 			const locked = UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
 			if was_locked and not locked then
@@ -235,7 +237,7 @@ const function face()
 					local dz = target.Z - start_pos.Z
 					if dx * dx + dz * dz > 0.01 then
 						local angle = math.atan2(heading.Z * dx - heading.X * dz, heading.X * dx + heading.Z * dz)
-						gyro.CFrame = CFrame.Angles(0, step(angle, dt), 0) * gyro.CFrame.Rotation
+						gyro.CFrame = CFrame.Angles(0, step(angle, dt, smooth), 0) * gyro.CFrame.Rotation
 					end
 				else
 					State.Humanoid.AutoRotate = true
@@ -252,6 +254,7 @@ const function face()
 				end
 				if not locked then
 					ShiftLock(true)
+					if smooth then continue end
 				end
 				local camera = workspace.CurrentCamera
 				if not camera then
@@ -263,7 +266,7 @@ const function face()
 					continue
 				end
 				local angle = math.atan2(heading:Cross(direction).Y, heading:Dot(direction))
-				local yaw = step(angle, dt)
+				local yaw = step(angle, dt, smooth)
 				if math.abs(yaw) > 0.0001 then
 					local pivot = camera.Focus.Position
 					camera.CFrame = CFrame.new(pivot) * CFrame.Angles(0, yaw, 0) * (cf - pivot)

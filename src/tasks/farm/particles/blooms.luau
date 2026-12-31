@@ -1,3 +1,4 @@
+local Pace = require("@s/core/action_pace")
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
@@ -49,7 +50,9 @@ Manager.Add("blooms", function(context)
 	const root = State.Root
 	const start_pos = root.Position
 	local nearest, nearestd
+	local bloomId
 	local best_prio = -1
+	const smooth = Pace.ordinary(State, StateConfig, context) and not QuestTasks.Blooms and not QuestTasks.MatchBloom
 
 	for i, data in Bucket do
 		const pos = data.Position
@@ -71,20 +74,26 @@ Manager.Add("blooms", function(context)
 		const dz = pos.Z - start_pos.Z
 		const distance = dx * dx + dz * dz
 
+		const keep = smooth and Pace.same("bloom", Bucket, i)
+		const keepBest = smooth and bloomId and Pace.same("bloom", Bucket, bloomId)
 		if
 			prio < best_prio
-			or (prio == best_prio and nearestd and distance >= nearestd)
+			or (prio == best_prio and (keepBest or (nearestd and distance >= nearestd and not keep)))
 			or context.Avoid and Hit(context.Avoid, start_pos, pos)
 		then
 			continue
 		end
 
+		bloomId = i
 		nearest = pos
 		best_prio = prio
 		nearestd = distance
 	end
 
 	if nearest then
+		if smooth and not Pace.allow("bloom", Bucket, bloomId, State, StateConfig, context) then
+			return false
+		end
 		context.Origin = nearest
 		context.Range = 25
 	end

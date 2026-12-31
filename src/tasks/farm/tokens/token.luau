@@ -1,3 +1,4 @@
+local Pace = require("@s/core/action_pace")
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
@@ -18,7 +19,8 @@ const function get_token(
 	nearestd: number?,
 	start_pos: Vector3,
 	speed: number,
-	now: number
+	now: number,
+	smooth: boolean
 ): (Types.TokenBucket?, number?, Vector3?, number?)
 	local id_bucket: Types.TokenBucket?
 	local id, nearest
@@ -48,9 +50,10 @@ const function get_token(
 			const dx = pos.X - start_pos.X
 			const dz = pos.Z - start_pos.Z
 			const distance = dx * dx + dz * dz
+			const keep = smooth and Pace.same("token", bucket, i, TokensIdMap[i])
 
 			if
-				not adaptive and nearestd and distance >= nearestd
+				not adaptive and nearestd and distance >= nearestd and not keep
 				or not CheckRange(pos, context.Origin, context.Range)
 				or context.Avoid and Hit(context.Avoid, start_pos, pos)
 			then
@@ -63,6 +66,9 @@ const function get_token(
 					continue
 				end
 
+				if keep then
+					return bucket, i, pos, distance
+				end
 				if adaptive then
 					local score = require("@s/features/rbc_score").token(
 						distance,
@@ -160,13 +166,14 @@ Manager.Add("token", function(context)
 
 	const speed = State.Humanoid.WalkSpeed
 	const now = os.clock()
+	const smooth = Pace.ordinary(State, StateConfig, context)
 
 	local id_bucket
 	local id, nearest, nearestd
 
 	if context.NoField then
 		for _, field in Bucket do
-			const id_bucket2, id2, nearest2, nearestd2 = get_token(context, field, nearestd, start_pos, speed, now)
+			const id_bucket2, id2, nearest2, nearestd2 = get_token(context, field, nearestd, start_pos, speed, now, smooth)
 
 			if nearest2 then
 				id_bucket, id, nearest, nearestd = id_bucket2, id2, nearest2, nearestd2
@@ -180,9 +187,12 @@ Manager.Add("token", function(context)
 			return false
 		end
 
-		id_bucket, id, nearest, nearestd = get_token(context, field, nearestd, start_pos, speed, now)
+		id_bucket, id, nearest, nearestd = get_token(context, field, nearestd, start_pos, speed, now, smooth)
 	end
 
+	if nearest and id and smooth and not Pace.allow("token", id_bucket, id, State, StateConfig, context, TokensIdMap[id]) then
+		return false
+	end
 	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
 end)
 
