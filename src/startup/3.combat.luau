@@ -1,5 +1,9 @@
 const Config = require("@s/core/config")
 const Tasks = require("@s/core/tasks")
+local MobTimers = require("@s/features/mob_timers")
+local MobLabels = require("@s/features/mob_timer_labels")
+local available = require("@s/features/field_available")
+local format = require("@s/utils/format").FormatTime
 
 const bosses = {
 	{ "Commando Chick", "Commando Chick", "timer_commando" },
@@ -33,6 +37,16 @@ Tasks.Add("boss_timers", function()
 			const update = Config.GetUpdateEvent(boss[3])
 			if update then
 				update(`{boss[1]}: {status(spawners, boss[2])}`)
+			end
+		end
+		local ok, records = pcall(MobTimers.Refresh)
+		if not ok or type(records) ~= "table" then
+			records = {}
+		end
+		for _, category in MobLabels.Categories do
+			local update = Config.GetUpdateEvent("timer_mob_" .. category[2])
+			if update then
+				update(category[1] .. " next: " .. MobLabels.Text(records, category[1], available, format))
 			end
 		end
 		task.wait(1)

@@ -7,7 +7,8 @@ const KillTimes = StateHooks.Items.KillTime
 const ValidKill = require("@s/features/mob_timer_core").ValidKill
 
 const Events = require("@s/remotes").Events
-const func = getconnections(Events.ServerMonsterEvent.OnClientEvent)[1].Function
+const connection = getconnections(Events.ServerMonsterEvent.OnClientEvent)[1]
+const func = connection and connection.Function
 local original: (Types.MonsterEventData, ...unknown) -> ...unknown
 
 const function on_event(data: Types.MonsterEventData, ...: unknown): ...unknown

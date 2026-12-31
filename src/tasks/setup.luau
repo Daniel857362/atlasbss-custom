@@ -27,12 +27,12 @@ require("@s/tasks/main/windy")
 require("@s/tasks/main/sprouts")
 require("@s/tasks/main/puffshrooms")
 require("@s/tasks/main/interrupt")
-require("@s/tasks/main/mobs")
 require("@s/tasks/main/planters")
 require("@s/tasks/main/claim_quests")
 require("@s/tasks/main/progression")
 require("@s/tasks/main/hidden_stickers")
 require("@s/tasks/main/quests_priority")
+require("@s/tasks/main/mobs")
 require("@s/tasks/main/ant_challenge")
 require("@s/tasks/main/toys")
 require("@s/tasks/main/dapper_shop")
@@ -109,12 +109,12 @@ export type TaskName =
 	| "sprouts"
 	| "puffshrooms"
 	| "interrupt"
-	| "mobs"
 	| "planters"
 	| "claim_quests"
 	| "progression"
 	| "hidden_stickers"
 	| "quests_priority"
+	| "mobs"
 	| "ant_challenge"
 	| "toys"
 	| "dapper_shop"

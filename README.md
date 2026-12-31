@@ -25,7 +25,7 @@ An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/a
 | --- | --- | --- |
 | Home / controls | Session counters, current activity, global pause, field recovery | Implemented |
 | Farming | Field selection, token priorities, boosts, Guiding Star, conversion, sprouts and Puffshrooms | Implemented; live validation pending |
-| Combat | Boss cooldown labels, Vicious Bee, Windy Bee, Mondo Chick, Stump Snail training | Implemented / experimental |
+| Combat | Boss cooldown labels, normal-mob timers and selected field visits, Vicious Bee, Windy Bee, Mondo Chick, Stump Snail training | Implemented / experimental |
 | Quests | NPC selection, objective handling, separate claiming, progress display | Implemented; objective-specific limitations |
 | Planters | Nectar, cycle and manual modes; growth data | Implemented |
 | Scoring | Optional RBC token scoring; local bee and quest ranking; Dapper Shop potential | Implemented / experimental |
@@ -69,7 +69,7 @@ An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/a
 | Target | Current implementation |
 | --- | --- |
 | Vicious Bee | Dedicated task, visible level / gifted filters and optional daily reward tracking. |
-| Windy Bee | Dedicated task, visible level filters, confirmed-kill loot window and local daily kill cap. Dormant target detection is experimental. |
+| Windy Bee | Visible level filters, bounded grounded cloud jumps, priority old-field loot, warning-disk evasion and observed knockback recovery, local daily kill cap. Live behavior unverified. |
 | Mondo Chick | Dedicated task with preparation/loot settings. Its countdown is estimated from detection. |
 | Stump Snail | Training task and optional low-health distance handling. |
 
@@ -87,7 +87,22 @@ The Boss Timers panel contains cooldown labels for:
 - King Beetle
 - Stump Snail
 
-A timer display **does not imply an implemented auto-kill task**. At the time of this documentation, the task modules for Coconut Crab, Tunnel Bear, King Beetle and ordinary mobs are placeholders. Commando Chick pathfinding/auto-kill is likewise unfinished. Do not treat combat UI controls as a guarantee of functionality.
+A timer display **does not imply an implemented auto-kill task**. Coconut Crab, Tunnel Bear, King Beetle and Commando Chick automation remain unfinished. Do not treat combat UI controls as a guarantee of functionality.
+
+### Normal mobs and Auto Kill timers
+
+- Six categories: Ladybug, Rhino Beetle, Spider, Mantis, Scorpion and Werewolf, using 16 individual known game spawner IDs. Each keeps a separate last confirmed server kill time and current cooldown in a session-wide cache, surviving quest changes, farming and character respawn.
+- Combat → Monsters displays the minimum confirmed timer among eligible fields for each category. Ready means at least one confirmed ready spawner; Known min indicates incomplete data, and Unavailable means no confirmed usable value. Aphid is an event spawn, not a fixed cooldown.
+- Selected Auto Kill switches and ordinary mob quests perform bounded visits to fields containing confirmed ready spawners. Quest mob actions precede routine selected mobs; a shared attempt/backoff prevents switching tasks from restarting the same visit. These are normal field-movement/farm attempts, not guaranteed kills or fabricated timestamps.
+
+### Windy Bee movement and loot
+
+- A dormant observed Windy NPC/cloud is approached and jumped into with a grounded, rate-limited sequence. A failed awakening has bounded timeout and retry backoff. No guessed spawn remote or teleport is used.
+- A confirmed kill, disappearance, or observed field change opens a separate high-priority drain of the previous field. Stickers, item tokens and honey/treat drops observed in that field are tracked until collection/expiration, with a short late-drop window and bounded safety timeout. Actual token events do not identify their source.
+- Visible warning disks trigger in-field evasive movement where an escape exists. Abnormal horizontal motion during a fight is treated as possible knockback, allowing normal landing/recovery before following the target. An exact Windy-specific pre-attack signal has not been verified.
+- Loot is ahead of the next Windy field, quests and routine farm but respects stop, manual pause, menus and death. It can return to the old field after knockback or respawn while relevant tokens remain. No live game testing has been performed.
+
+[Combat update and limitations](docs/combat-timer-windy.md).
 
 ## Quests, planters and toys
 
@@ -98,7 +113,7 @@ A timer display **does not imply an implemented auto-kill task**. At the time of
 - Optional **Prioritize Petals & Blooms** (off by default) checks observed matching quest targets every 10 seconds when the quest scheduler runs. It respects quest field/color restrictions and returns to regular quest/farm selection if no matching target exists. [Details & limitations](docs/petal-priority.md).
 - Home shows the active quest, NPC, target field and objective.
 - Seasonal NPC settings are conditional on Beesmas.
-- Mob and Rage field visits are timed attempts rather than guaranteed completions. Quest donation requires a matching item and amount of 1; independent Toys functionality may still consume its own configured items.
+- Ordinary mob goals use confirmed per-spawner timers and shared bounded visits; Rage visits remain separate timed attempts, not guaranteed completions. Quest donation requires a matching item and amount of 1; independent Toys functionality may still consume its own configured items.
 - Ant Challenge and automated crafting remain unavailable. Unsupported quest objectives are not guaranteed to complete.
 
 ### Planters and nectars
@@ -202,7 +217,7 @@ Graph delivery requires Send Session Honey and the graph settings to be active. 
 
 **Not yet implemented or not verified:**
 
-- Automated Coconut Crab, King Beetle, Tunnel Bear, Commando Chick and normal-mob kill tasks; cooldown labels are available for the relevant bosses.
+- Automated Coconut Crab, King Beetle, Tunnel Bear and Commando Chick kill tasks; ordinary mob field visits and Windy behavior have mock coverage but not live acceptance.
 - Ant Challenge, automatic crafting, automated amulet selection, automatic Dapper Shop buying, badge farming and other inherited placeholder tasks.
 - Advanced Robo Bear Challenge features listed above, hidden wall-sticker collection and monthly planter rewards.
 - Automatic reporting of per-boss / per-mob kill totals, cross-session farm statistics by field and persistent Dashboard history.
@@ -235,12 +250,16 @@ Additional local tests:
 | `lune run face_test.luau` | Facing behavior. |
 | `lune run field_return_test.luau` | Field recovery and task interaction. |
 | `lune run sticker_test.luau` | Sticker selections, spend/discard guards, confirmation, and Sticker Planter cycle/manual regressions using mocks. |
+| `lune run petal_priority_test.luau` | Petal/Bloom quest priority and farming fixtures. |
+| `lune run mob_timer_test.luau` | Per-spawner timers, shared visit bounds, respawn and quest integration. |
+| `lune run mob_timer_ui_test.luau` | Per-category minimum timer, unknown handling and UI binding. |
+| `lune run windy_test.luau` | Dormant jumps, priority loot, target changes, recovery, cancellation and death. |
 
 These tests don't replace live game or Discord verification. Keep private user settings and webhook credentials outside the repository.
 
 ## Credits and license
 
-- Original project: [Chris12089 / Atlas BSS](https://github.com/Chris12089/atlasbss), with contributions from upstream [PR #73](https://github.com/Chris12089/atlasbss/pull/73) and [PR #76](https://github.com/Chris12089/atlasbss/pull/76). Sticker adapter interfaces informed by the AGPL-licensed [upstream PR #46](https://github.com/Chris12089/atlasbss/pull/46).
+- Original project: [Chris12089 / Atlas BSS](https://github.com/Chris12089/atlasbss), with contributions from upstream [PR #73](https://github.com/Chris12089/atlasbss/pull/73) and [PR #76](https://github.com/Chris12089/atlasbss/pull/76). Sticker adapter interfaces informed by the AGPL-licensed [upstream PR #46](https://github.com/Chris12089/atlasbss/pull/46); ordinary spawner identities referenced from [PR #62](https://github.com/Chris12089/atlasbss/pull/62).
 - Original script credit: chris12089. Original Dashboard credit: rosegoldisntgay.
 - This is an unofficial modified fork (2026-12-31). All original copyright notices and [AGPL-3.0-only license](LICENSE) are retained.
 - Graph label masks derived from Lato Bold are distributed under the SIL Open Font License; see [Lato-OFL.txt](Lato-OFL.txt).

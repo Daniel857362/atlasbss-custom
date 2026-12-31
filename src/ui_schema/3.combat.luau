@@ -65,12 +65,19 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	UI.Folder("Monsters", {
 		UI.Switch("Auto Avoid Mobs", "avoid_mobs", true),
 		UI.Switch("Auto Kill Aphid", "aphid", true),
+		UI.Label("Aphid: event spawn (no fixed timer)"),
 		UI.Switch("Auto Kill Ladybug", "ladybug", false),
+		UI.Label("Ladybug next: Unavailable", "timer_mob_ladybug"),
 		UI.Switch("Auto Kill Rhino Beetle", "beetle", false),
+		UI.Label("Rhino Beetle next: Unavailable", "timer_mob_beetle"),
 		UI.Switch("Auto Kill Spider", "spider", false),
+		UI.Label("Spider next: Unavailable", "timer_mob_spider"),
 		UI.Switch("Auto Kill Mantis", "mantis", false),
+		UI.Label("Mantis next: Unavailable", "timer_mob_mantis"),
 		UI.Switch("Auto Kill Scorpion", "scorpion", false),
+		UI.Label("Scorpion next: Unavailable", "timer_mob_scorpion"),
 		UI.Switch("Auto Kill Werewolf", "werewolf", false),
+		UI.Label("Werewolf next: Unavailable", "timer_mob_werewolf"),
 	}),
 
 	UI.Folder("Vicious Bee", {
@@ -88,10 +95,20 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}),
 
 	UI.Folder("Windy Bee", {
-		UI.Switch("Auto Kill Windy Bee", "windy", false, { Tooltip = "Requires Auto Farm. Level is checked once visible." }),
+		UI.Switch(
+			"Auto Kill Windy Bee",
+			"windy",
+			false,
+			{ Tooltip = "Requires Auto Farm. Level is checked once visible." }
+		),
 		UI.Slider("Min Level", "windy_min", 1, 25, 1),
 		UI.Slider("Max Level", "windy_max", 1, 25, 25),
-		UI.Switch("Stop Farming Degraded Loot", "windy_degrade", false, { Tooltip = "Stop at Max Daily Kills observed on this device (UTC)." }),
+		UI.Switch(
+			"Stop Farming Degraded Loot",
+			"windy_degrade",
+			false,
+			{ Tooltip = "Stop at Max Daily Kills observed on this device (UTC)." }
+		),
 		UI.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5),
 		UI.Switch("Auto Donate Cloud Vials", "vials_donate", false, { Tooltip = "Auto toys also needs to be enabled" }),
 		UI.Slider("Min Amount To Donate", "vials_min", 1, 10, 5),
