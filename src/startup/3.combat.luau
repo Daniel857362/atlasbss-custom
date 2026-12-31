@@ -16,8 +16,12 @@ const function status(spawners: Instance?, name: string): string
 	const attachment = spawner and (spawner:FindFirstChild("TimerAttachment") or spawner:FindFirstChild("Attachment"))
 	const gui = attachment and attachment:FindFirstChild("TimerGui")
 	const label = gui and gui:FindFirstChild("TimerLabel")
-	if not label or not label:IsA("TextLabel") then return "Unavailable" end
-	if not label.Visible then return "Ready" end
+	if not label or not label:IsA("TextLabel") then
+		return "Unavailable"
+	end
+	if not label.Visible then
+		return "Ready ✅"
+	end
 	const text = string.gsub(label.Text, "^[^:0-9]+:%s*", "")
 	return if text ~= "" then text else "Unavailable"
 end

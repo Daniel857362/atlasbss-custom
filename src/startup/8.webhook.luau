@@ -10,7 +10,7 @@ local planter = require("@s/features/planters/timer")
 local items = require("@s/listeners/state").Items
 local honey = Services.LocalPlayer.CoreStats.Honey
 local start = honey.Value
-local history = {start}
+local history = { start }
 local function count(t)
 	if type(t) ~= "table" then
 		return "n/a"
@@ -95,10 +95,10 @@ local function report(graph)
 	return table.concat(lines, "\n")
 end
 local function send(graph, test)
-	local url = if graph then S.webhook_graph_url else S.webhook_url
+	local url = require("@s/integrations/discord_url")(if graph then S.webhook_graph_url else S.webhook_url)
 	local ok, result = pcall(function()
-		if not url or not url:match("^https://discord%.com/api/webhooks/%d+/[%w_%-]+$") then
-			return "Check Discord webhook URL"
+		if not url then
+			return if graph then "Check Graph Settings URL" else "Check Webhook URL"
 		end
 		local body = Services.HttpService:JSONEncode({ content = report(graph), allowed_mentions = { parse = {} } })
 		local res = (request or http_request)({
@@ -147,4 +147,3 @@ Tasks.Add("discord_reports", function()
 	end
 end)
 return nil
-

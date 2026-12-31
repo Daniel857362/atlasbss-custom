@@ -44,7 +44,7 @@ export type StateQuests = {
 }
 
 const REFRESH_INTERVAL = 0.25
-local last_refresh = 0
+local last_refresh = -math.huge
 
 const StateQuests: StateQuests = {
 	List = {},
@@ -114,6 +114,9 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 		return if StateConfig.quest_puffs then "Puffshrooms" else nil
 	elseif task_info.Type == "Have Total" then
 		const tag = task_info.Tag
+		if tag == "LobBounces" and StateConfig.quest_bounces then
+			return "Bounce"
+		end
 		if StateConfig.quest_petals and type(tag) == "table" and tag[1] == "Petals" then
 			return "Petals"
 		end
@@ -168,7 +171,12 @@ const function compare(a: QuestData, b: QuestData): boolean
 		return current_a
 	end
 
-	--todo quest_bear_priority
+	if StateConfig.quest_bear_priority then
+		local n = StateConfig.quest_first_bear
+		if (a.NPC == n) ~= (b.NPC == n) then
+			return a.NPC == n
+		end
+	end
 	const score_a, score_b = get_score(a), get_score(b)
 	if score_a ~= score_b then
 		return score_a > score_b
@@ -215,6 +223,9 @@ const function Refresh()
 					end
 
 					const task_info = tasks[i]
+					if not task_info then
+						continue
+					end
 					const quest_type = get_quest_type(task_info)
 
 					if not quest_type then
@@ -226,7 +237,9 @@ const function Refresh()
 						description = SecureCall(description, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
 					end
 					if type(description) ~= "string" then
-						continue
+						description = task_info.Type
+							.. " "
+							.. tostring(task_info.Item or task_info.Zone or task_info.MonsterType or i)
 					end
 
 					local display_name = quest_data.DisplayName
@@ -241,6 +254,9 @@ const function Refresh()
 
 					const quest: QuestData = {
 						Type = quest_type,
+						NPC = quest_data.NPC,
+						Item = task_info.Item,
+						Amount = if type(task_info.Amount) == "number" then task_info.Amount else nil,
 						Title = display_name or quest_data.Name,
 						Description = description,
 						Theme = quest_data.Theme,
@@ -263,7 +279,10 @@ const function Refresh()
 						const color = task_info.Color
 
 						if not is_zone and not color then
-							continue
+							if task_info.Zone then
+								continue
+							end
+							quest.Field = StateConfig.field
 						end
 
 						local amount = task_info.Amount
@@ -326,7 +345,12 @@ const function Refresh()
 					elseif quest_type == "Puffshrooms" then
 						quest.Field = task_info.Zone
 						table.insert(puffshrooms, quest)
-					elseif quest_type == "Ant" or quest_type == "Rage" or quest_type == "Match" then
+					elseif
+						quest_type == "Bounce"
+						or quest_type == "Ant"
+						or quest_type == "Rage"
+						or quest_type == "Match"
+					then
 						table.insert(priority, quest)
 					elseif quest_type == "Mob" then
 						quest.MonsterType = task_info.MonsterType
@@ -360,6 +384,7 @@ const function Refresh()
 
 	last_refresh = os.clock()
 	table.sort(list, compare)
+	table.sort(priority, compare)
 
 	--nectar last
 	table.sort(planters, function(a, b)
@@ -368,7 +393,7 @@ const function Refresh()
 end
 
 const function Reset()
-	last_refresh = 0
+	last_refresh = -math.huge
 	StateQuests.Current = nil
 	table.clear(StateQuests.Tasks)
 end

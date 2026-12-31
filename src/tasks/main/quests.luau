@@ -104,6 +104,7 @@ Manager.Add("quests", function(context)
 			QuestTasks.DupedTokens = true
 		elseif quest.Type == "Petals" then
 			QuestTasks.Petals = true
+			QuestTasks.PetalColor = quest.Color
 			QuestTasks.Blooms = StateConfig.quest_near_blooms or nil
 		elseif quest.Type == "Goo" and StateConfig.quest_goo_method == "Gumdrops" then
 			context.Gumdrops = true
@@ -139,6 +140,9 @@ end
 
 for _, name in
 	{
+		"quest_first_bear",
+		"quest_bear_priority",
+		"quest_bounces",
 		"quest_best_blue_field",
 		"quest_best_red_field",
 		"quest_best_white_field",

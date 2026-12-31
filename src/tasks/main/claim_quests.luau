@@ -19,6 +19,7 @@ const CHECK_INTERVAL = 1
 const RETRY_COOLDOWN = 60
 
 local next_check = 0
+local pending = {}
 const retry_at: { [string]: number? } = {}
 
 const npc_reqs: { [string]: { Bees: number?, Gate: string? }? } = {
@@ -120,7 +121,7 @@ const function claim(name: string, npc: Types.Npc, phase: string, title: string?
 end
 
 Manager.Add("claim_quests", function(context)
-	if os.clock() < next_check then
+	if Dialog.Visible or os.clock() < next_check then
 		return true
 	end
 
@@ -137,8 +138,20 @@ Manager.Add("claim_quests", function(context)
 		end
 
 		const phase, title = get_ready_quest(npc, data)
+		local prev = pending[name]
+		if prev then
+			pending[name] = nil
+			if phase == prev.phase and title == prev.title then
+				retry_at[name] = os.clock() + RETRY_COOLDOWN
+				State.Console.Warn("Quest unchanged after dialog", name, phase, "retry in 60s")
+				continue
+			end
+		end
 		if phase then
-			if not claim(name, npc, phase, title) and not Context.Cancelled then
+			if claim(name, npc, phase, title) then
+				pending[name] = { phase = phase, title = title }
+				retry_at[name] = os.clock() + 3
+			elseif not Context.Cancelled then
 				retry_at[name] = os.clock() + RETRY_COOLDOWN
 			end
 
@@ -153,6 +166,7 @@ end, { "Passive" })
 
 const function refresh()
 	table.clear(retry_at)
+	table.clear(pending)
 	next_check = 0
 	Manager.Cancel("claim_quests", next(StateConfig.quest_claim) ~= nil, State.Task1, "Cancelled", true)
 end

@@ -164,12 +164,13 @@ const function on_changed(err: string?)
 		)
 	then
 		task.spawn(function()
-			if StateConfig.webhook and StateConfig.webhook_disconnect and StateConfig.webhook_url ~= "" then
+			local url = require("@s/integrations/discord_url")(StateConfig.webhook_url)
+			if StateConfig.webhook and StateConfig.webhook_disconnect and url then
 				const discord_id = StateConfig.webhook_disconnect_id
 
 				HttpRequest({
 					Method = "POST",
-					Url = StateConfig.webhook_url,
+					Url = url,
 					Headers = { ["Content-Type"] = "application/json" },
 					Body = HttpService:JSONEncode({
 						username = "Atlas BSS",

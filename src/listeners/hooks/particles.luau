@@ -131,7 +131,15 @@ const function on_event(name: string, t: unknown): ...unknown
 
 		if data.Caught then
 			Lobs[data.Caught] = nil
-		elseif StateConfig.lobs and not data.Bounce and data.ID and data.Start and data.Goal and data.Icon then
+		elseif
+			StateConfig.lobs
+			and not (StateConfig.quest_enabled and StateConfig.quest_bounces and State.QuestBounce)
+			and not data.Bounce
+			and data.ID
+			and data.Start
+			and data.Goal
+			and data.Icon
+		then
 			const now = workspace:GetServerTimeNow()
 			const start_time = data.StartTime or now
 

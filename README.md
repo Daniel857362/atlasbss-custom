@@ -7,3 +7,5 @@ Includes boss timer labels, Mondo and Vicious tasks adapted to current task name
 Use Webhook > Webhook URL > Send Test. Enable Webhook for periodic reports. Keep URLs private. Do not commit configuration files.
 
 Build with Lune 0.11.2, darklua and StyLua on PATH. Run lune run .vscode/build.luau, lune run test.luau and lune run check.luau. Copy dist/script.luau to script.luau.
+
+Quest update 2026-12-31. Run lune run quest_test.luau for mocked quest checks. Enable Autofarm, Auto Complete Quests and the relevant NPC toggles. Choose Auto Claim NPCs separately. Let Lobs Bounce suppresses chasing lobs for active bounce goals. Mob and Rage field visits are timed attempts. Choose individual Memory Match games in Toys. Quest donation requires a matching item and amount 1. Independent Toys automation can still use items. Auto RBC, Ant Challenge and automated crafting remain unavailable.

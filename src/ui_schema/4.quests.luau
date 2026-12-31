@@ -57,6 +57,7 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		UI.Switch("Farm Rage Tokens", "quest_rage_tokens", true),
 		UI.Switch("Farm Puffshrooms", "quest_puffs", true),
 
+		UI.Switch("Let Lobs Bounce", "quest_bounces", false),
 		UI.Switch("Farm Petals", "quest_petals", false),
 		UI.Switch("Farm Near Blooms", "quest_near_blooms", false, { Indent = true, ShowIf = { Id = "quest_petals" } }),
 
@@ -81,7 +82,27 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		}),
 
 		UI.Switch("Prioritise Bears", "quest_bear_priority", false),
-		UI.Button("Configure Bear Priority", "quest_bear_priority_open"),
+		UI.Dropdown(
+			"First Bear",
+			"quest_first_bear",
+			{
+				"Spirit Bear",
+				"Bee Bear",
+				"Black Bear",
+				"Brown Bear",
+				"Panda Bear",
+				"Mother Bear",
+				"Science Bear",
+				"Dapper Bear",
+				"Polar Bear",
+				"Onett",
+				"Riley Bee",
+				"Bucko Bee",
+				"Honey Bee",
+				"Gummy Bear",
+			},
+			"Spirit Bear"
+		),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Main Quest Toggles", {

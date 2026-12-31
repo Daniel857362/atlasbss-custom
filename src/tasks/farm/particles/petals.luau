@@ -32,6 +32,15 @@ Manager.Add("petals", function(context)
 
 	for pos, data in bucket do
 		const color = if data.Color then string.lower(data.Color) else nil
+		if
+			quest
+			and color
+			and QuestTasks.PetalColor
+			and QuestTasks.PetalColor ~= "Any"
+			and color ~= string.lower(QuestTasks.PetalColor)
+		then
+			continue
+		end
 		if color and not quest and not StateConfig[`petals_{color}`] then
 			continue
 		end
