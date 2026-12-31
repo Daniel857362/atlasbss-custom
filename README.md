@@ -1,46 +1,238 @@
 # Atlas BSS Custom
 
-Unofficial AGPL-3.0-only build, modified 2026-12-31. Based on https://github.com/Chris12089/atlasbss and contributions from pull requests 73 and 76. Copyright notices and license retained.
+An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/atlasbss) for Bee Swarm Simulator. This fork focuses on farming controls, combat, quest handling, local decision scoring, and Discord session reports.
 
-Includes boss timer labels, Mondo and Vicious tasks adapted to current task names, token icon matching and Discord reports. In-game behavior is unverified. Daily Vicious history is local. Mondo time is estimated from detection. Shop data may be unavailable. Console reports send only the latest Atlas status. Graph Settings sends a locally generated PNG directly to the graph webhook. Enable Webhook, Send Session Honey and Graph Settings for automatic delivery every 1-120 minutes (default 60). Backpack, buff uptime and approximate activity are separately opt-in. One-second samples with Include Buff Uptime enabled (otherwise five seconds) feed the rolling 60-second honey rate and one-hour charts. History covers up to 12 hours in memory. Requires binary multipart HTTP support.
+> [!IMPORTANT]
+> **Development build — not a finished replacement for Atlas.** The features below are implemented in source or are explicitly marked experimental. Local/mock tests are available, but live in-game behavior and Discord delivery have not been comprehensively verified. Several inherited UI switches still have no implementation. Use only in environments where the game's rules permit the relevant automation.
 
-Use Webhook > Webhook URL > Send Test. Enable Webhook for periodic reports. Keep URLs private. Do not commit configuration files.
+## Contents
 
-Build with Lune 0.11.2, darklua and StyLua on PATH. Run lune run .vscode/build.luau, lune run test.luau and lune run check.luau. Copy dist/script.luau to script.luau.
+- [Feature status](#feature-status)
+- [Farming and field management](#farming-and-field-management)
+- [Combat and boss timers](#combat-and-boss-timers)
+- [Quests, planters and toys](#quests-planters-and-toys)
+- [Scoring and quality assessment](#scoring-and-quality-assessment)
+- [Robo Bear Challenge](#robo-bear-challenge)
+- [Discord webhook reports](#discord-webhook-reports)
+- [Farm graphs and session statistics](#farm-graphs-and-session-statistics)
+- [Current limitations](#current-limitations)
+- [Development and testing](#development-and-testing)
+- [Credits and license](#credits-and-license)
 
-Quest update 2026-12-31. Run lune run quest_test.luau for mocked quest checks. Enable Autofarm, Auto Complete Quests and the relevant NPC toggles. Choose Auto Claim NPCs separately. Let Lobs Bounce suppresses chasing lobs for active bounce goals. Mob and Rage field visits are timed attempts. Choose individual Memory Match games in Toys. Quest donation requires a matching item and amount 1. Independent Toys automation can still use items. Ant Challenge and automated crafting remain unavailable.
+## Feature status
 
-## Experimental Auto RBC
+| Area | Available in source | Status |
+| --- | --- | --- |
+| Home / controls | Session counters, current activity, global pause, field recovery | Implemented |
+| Farming | Field selection, token priorities, boosts, Guiding Star, conversion, sprouts and Puffshrooms | Implemented; live validation pending |
+| Combat | Boss cooldown labels, Vicious Bee, Windy Bee, Mondo Chick, Stump Snail training | Implemented / experimental |
+| Quests | NPC selection, objective handling, separate claiming, progress display | Implemented; objective-specific limitations |
+| Planters | Nectar, cycle and manual modes; growth data | Implemented |
+| Scoring | Optional RBC token scoring; local bee and quest ranking; Dapper Shop potential | Implemented / experimental |
+| Robo Bear Challenge | Entry, quest and bee selection, basic cog upgrades, gathering and reward collection | Experimental; mock tested |
+| Discord reports | Configurable text embeds and active garden PNG | Implemented; live delivery pending |
+| Graph | Local high-resolution PNG with rates, buffs and optional activity | Implemented; live delivery pending |
+| Dashboard | Inherited interface | Not implemented |
 
-Enable Farming > Autofarm and RBC > Auto RBC before speaking to Robo Bear. Use owned Robo Pass permits starting successive challenges until existing passes run out. No pass purchases. Turn this option off for manual entry. Choose a color preset and preferred fields. Automated steps include the NPC dialog, quest and bee selection, one matching affordable cog upgrade per round when enabled, field gathering and claiming rewards. Selection uses local heuristics, not an external model. Special objectives, rerolls, drives, equipment, amulets and advanced combat are not implemented. Some legacy controls are placeholders. Enable before entering because selection options are received live. Tested with mocks only. Run lune run rbc_test.luau.
+## Farming and field management
 
-Keyboard pause is enabled by default. Farm tasks resume 2.5 seconds after releasing the last key. Typing in a text box is ignored. The game clock keeps running.
+### Farming and token selection
 
-## Discord reports and farming
+- Selected and actual field are shown separately in Home. The activity panel also shows the current target, action, NPC, quest and objective when available.
+- The farming UI retains token priority selection, farming priorities and configurable handlers for in-field abilities, including petals, bubbles, clouds, marks, lobs, coconuts and showers.
+- Token icon matching and priority handling have been updated in this fork. Field-specific petal colors are preserved.
+- Sprout and Puffshroom tasks include field/rarity selection; the Puffshroom implementation has rarity and level/field preferences.
+- Conversion code supports configurable backpack and hive balloon behavior. Not every inherited conversion or hive-color control has separate live verification.
 
-Only checked report fields are sent. Honey Per Hour, Session Honey and Uptime are separately opt-in. The graph requires Session Honey. Items show changes since startup for tracked categories. Shop rows and nectar timers appear when data is available. Empty reports are skipped. The external websocket image relay is disabled.
+### Field boosts and Guiding Star
 
-Under Farming enable Farm Lobs and Lob Bounce to wait after the first bounce. Default delay is 1 second, adjustable from 0 to 5 in quarter-second steps. This setting takes precedence over Let Lobs Bounce in quests. A Lob that expires before the delay ends is skipped. Shift Lock preserves pitch and zoom and yields to mouse movement.
+- Field boost selection follows the strongest available allowed boost. Minimum and Wanted are separate thresholds; an empty booster selection follows existing boosts only.
+- Booster machines, Dice and Glitter have a bounded consumption policy. Dice and Glitter caps default to zero, count attempts during the script run, and are shared across toggles. Unconfirmed consumable requests pause further attempts.
+- Existing boost selection takes precedence over Guiding Star by default. Guiding Star follows accessible allowed fields; its behavior has been tested with simulated events only.
+- Field Wind selection is present in the source.
 
-## Low health and session reports
+### Controls and movement
 
-Combat > Mondo Chick and Stump Snail have separate opt-in distance controls below 30% health. Distances use 0.28 m per stud. The player tries to stay near the selected radius for Mondo and near the field center for Stump Snail when safe. The task avoids direct paths crossing the danger zone. Available field space can limit the distance. BodyGyro and Shift Lock share a turn-rate limit.
+| Control | Behavior |
+| --- | --- |
+| Stop Everything | Pauses automation without clearing individual toggles; interface and local counters stay active. Automatic webhook delivery is also paused. |
+| Pause on WASD / Space | Enabled by default; movement input pauses farming until 2.5 seconds after the last movement key is released. Text-box input is ignored. |
+| Check Field | Checks actual versus selected field while Autofarm is active, defers to higher-priority jobs and retries stalled travel. Configurable 2–30 seconds (default 10). |
+| Lock Farm Field | Blocks routine farming-field redirects without disabling unrelated combat or quest jobs. |
+| Face settings | Shift Lock preserves pitch and zoom and yields to mouse movement; facing methods share a turn-rate limit. |
+| Lob Bounce | Adjustable rebound wait (0–5 seconds, default 1); a token that expires before the wait ends is skipped. |
 
-The Discord report now groups quest completions by NPC. Stickers and Beequips count newly observed IDs since startup, including items placed in the inbox. They are sampled every two seconds and before reports. Reloading the script starts a new session. Run lune run guard_test.luau and lune run face_test.luau for the additional tests.
+## Combat and boss timers
 
-### Field Boosts and Guiding Star
+### Combat features
 
-With Auto Farm running, enable Auto Boosters in Toys / Field Boosts to follow the strongest available allowed boost. An empty Allowed Boosters selection only follows existing boosts. Minimum controls field selection. Wanted (at least Minimum) stops further activation. A boost takes priority over Guiding Star in the default queue.
+| Target | Current implementation |
+| --- | --- |
+| Vicious Bee | Dedicated task, visible level / gifted filters and optional daily reward tracking. |
+| Windy Bee | Dedicated task, visible level filters, confirmed-kill loot window and local daily kill cap. Dormant target detection is experimental. |
+| Mondo Chick | Dedicated task with preparation/loot settings. Its countdown is estimated from detection. |
+| Stump Snail | Training task and optional low-health distance handling. |
 
-Selected machines are tried first. Require Field Booster gates consumables on a machine activation recorded in the last 15 minutes. Set Dice Limit and Glitter Limit explicitly (both default to zero). Caps count attempts per script run and are shared across toggles. Item order is Glitter, Field Dice, Smooth Dice, Loaded Dice. Loaded Dice and Glitter require standing on the target field. Min Time Left To Roll Dice is in seconds and applies when an allowed boost is already active. Random rolls can land on excluded fields. If an item use is not confirmed within 12 seconds, further consumable attempts pause until Auto Boosters is toggled.
+Vicious and Windy daily histories are **local to this device** and reset at midnight UTC. Windy's “Stop Farming Degraded Loot” is a configurable cap on observed kills, not a direct measurement of degraded drops.
 
-Farm Guiding Star in Farming follows stars over allowed accessible fields until they disappear. Tested with simulated events only.
+Mondo and Stump Snail have separate, opt-in distance controls below 30% health. Distances are displayed in meters (0.28 m per stud); actual movement is limited by the available field space. The guard avoids direct routes through the danger zone where possible.
 
-Full Graph reports render at 2240 pixels wide with adaptive height with anti-aliased strokes. Label masks derived from Lato Bold are distributed under the SIL Open Font License (see Lato-OFL.txt).
-Buff Uptime plots 18 effects in 16 rows. The three Boost traces share one axis. S/M measures active seconds per observed minute in Gather mode only. A dash means insufficient observation. The live table also includes other effects. Active durations and time-weighted average stacks include observed intervals only, clipped to known expiration times. Gaps over 2.5 seconds are excluded. Nectar rings represent remaining time relative to 24 hours. Planters show growth. Live details respect the nectar, planter and balloon report switches.
+### Boss timer display
 
-Auto Kill Windy Bee runs under Auto Farm after Vicious Bee. It checks accessible fields, follows visible Windy targets, and reserves six seconds for loot after a confirmed kill. Dormant NPC detection is experimental. Level limits apply when the level is visible. Stop Farming Degraded Loot uses Max Daily Kills as a local UTC cap, counting observed server kill events on this device. It does not measure drop quality or donate items.
+The Boss Timers panel contains cooldown labels for:
 
-Home / Global Controls: Stop Everything pauses automation without changing individual toggles. The interface and local counters stay active. Check Field runs with Auto Farm every 2–30 seconds (default 10). It compares the actual field to the selected field, defers to the priority queue and loot actions, and retries stalled travel via walking routes. It never starts parallel movement.
+- Commando Chick
+- Coconut Crab
+- Tunnel Bear
+- King Beetle
+- Stump Snail
 
-Standard Discord reports include a local PNG with the selected active nectars and planters, independent of Graph Settings. A rejected attachment (400, 413 or 415) falls back to text.
+A timer display **does not imply an implemented auto-kill task**. At the time of this documentation, the task modules for Coconut Crab, Tunnel Bear, King Beetle and ordinary mobs are placeholders. Commando Chick pathfinding/auto-kill is likewise unfinished. Do not treat combat UI controls as a guarantee of functionality.
+
+## Quests, planters and toys
+
+### Quests
+
+- Separate selection of main and repeatable NPC quests, and separate auto-claim selection.
+- Supports objective-aware field selection (including pollen color and field-specific petals), goo, selected token/ability objectives, Memory Match and planter-related tasks.
+- Home shows the active quest, NPC, target field and objective.
+- Seasonal NPC settings are conditional on Beesmas.
+- Mob and Rage field visits are timed attempts rather than guaranteed completions. Quest donation requires a matching item and amount of 1; independent Toys functionality may still consume its own configured items.
+- Ant Challenge and automated crafting remain unavailable. Unsupported quest objectives are not guaranteed to complete.
+
+### Planters and nectars
+
+- Nectar, cycle and manual planter modes, with planting, harvest and retry handling.
+- Separate allowed planter selection and quest-specific planter settings.
+- Reporting shows the five nectar timers and active planter growth percentages and fields when data is available.
+- The presence of 14 planter icons does not imply implementation of every possible planter optimization.
+
+### Toys and other activities
+
+- Configurable toy handling, Field Boosters and selected Memory Match games are present.
+- Wind Shrine logic and item-use settings remain separate from quest-specific donation limits.
+- Badge farming, sticker-related tasks and other inherited controls may still be placeholders. See [Current limitations](#current-limitations).
+
+## Scoring and quality assessment
+
+Atlas uses **local, deterministic heuristics**, not an external AI model.
+
+| Assessment | What it considers | Limitation |
+| --- | --- | --- |
+| RBC bee choices | Bee type, color preset and level | Heuristic ranking, not a guaranteed optimal hive. |
+| RBC quest choices | Reward, supported objective type, accessible field, hive color and difficulty | A heuristic for the presented options; not a guarantee of completion. |
+| Adaptive RBC token scoring | Estimated travel time, remaining token lifetime and nearby priority-token density | Optional and experimental. |
+| Dapper Bear Shop | Reported offer name, potential and reset time when available | Reports offer data; automatic purchase and shop quality selection are not implemented. |
+| Farm performance | Honey rates, backpack utilization, buff durations/stacks and observed activity | Based on available session samples; not a validated long-term efficiency score. |
+| Windy daily cap | Observed server kill events recorded locally | Counts kills, not actual drop quality. |
+
+The score implementation is in [`src/features/rbc_score.luau`](src/features/rbc_score.luau). Amulet quality comparison and automatic keep/replace logic are **not implemented** in the current task module despite inherited settings.
+
+## Robo Bear Challenge
+
+**Experimental; tested with mocks only.**
+
+Current scope includes NPC dialogue, challenge entry using owned Robo Passes, choosing a quest and bees, local scoring against a color preset, basic gathering and reward collection. When enabled, it chooses one matching affordable cog upgrade per round.
+
+Owned passes can be used for successive challenges; the implementation does not buy passes. The selection interface depends on live challenge options, so its availability is not guaranteed after entering an already-started challenge.
+
+Not implemented: advanced combat, special objectives, rerolls, drive purchases, equipment switching, amulet selection and some legacy challenge controls.
+
+## Discord webhook reports
+
+Normal reports use a configurable Discord webhook. Only selected fields are included, unavailable data is omitted, and empty reports are skipped.
+
+### Report contents
+
+| Block | Information |
+| --- | --- |
+| Honey | Honey per hour, session honey and uptime (each separately opt-in). |
+| Balloon | Current pollen and blessing multiplier when available. |
+| Nectars | Remaining time for all five nectar types. |
+| Planters | Active planter name, growth and field. |
+| Items | Session inventory changes for tracked eggs, jellies, treats, waxes, rare materials and other items (41 tracked item types, with aliases for game data keys). |
+| Quests | Completed quests grouped by NPC. |
+| Stickers / Beequips | Counts of newly observed IDs since startup, including items placed in the inbox. |
+| Digital Bee | Counts of Red, Blue, White and Glitched Drives. |
+| Dapper Bear Shop | Offer names, potential and reset time, if available. |
+| Console | Latest Atlas status only, not a full console log. |
+| Disconnect | Optional disconnect notification. |
+
+### Delivery and visuals
+
+- Normal report interval: **1–60 minutes** (default 3).
+- Standard reports include a locally rendered PNG of selected **active nectars and planters**, independent of Graph Settings. A rejected image attachment (HTTP 400, 413 or 415) falls back to text.
+- The extended graph has its own webhook settings and schedule.
+- The external websocket image relay is disabled; PNG rendering occurs locally and is submitted directly to the configured webhook. Binary multipart HTTP support is required.
+- The report's in-game values and live delivery still require end-to-end testing.
+
+Use the Webhook panel's test control to validate the destination before relying on scheduled reports. Do not share webhook URLs, tokens or configuration files, and never commit them to GitHub.
+
+> **Icon status:** original nectar and planter icons are already present in the rendered reports. A full inline custom-emoji system for items, NPCs, fields, drives and Beequip is not part of this build. Server emoji IDs must not be assumed to work across all Discord servers.
+
+## Farm graphs and session statistics
+
+Graph Settings produces a locally rendered **2240 px wide** PNG with adaptive height and anti-aliased strokes. It can include:
+
+- Honey rate (rolling 60-second rate) and one-hour session charts.
+- Optional backpack history, buff uptime and approximate activity.
+- Buff uptime for 18 effects across 16 rows; the three Boost traces share one axis. Game icons are embedded in the renderer.
+- Live buff stacks and durations, nectar rings relative to 24 hours, planter growth and selected balloon information.
+
+Graph delivery requires Send Session Honey and the graph settings to be active. It has a separate interval of **1–120 minutes** (default 60). Sampling is every second with Include Buff Uptime enabled, otherwise every five seconds; the rolling history retains up to 12 hours in memory.
+
+### How to read the statistics
+
+- S/M = active seconds per observed minute while in Gather mode.
+- Average stacks are time-weighted; intervals are clipped to known buff expiration times.
+- Observation gaps above 2.5 seconds are excluded from buff uptime calculations; a dash indicates insufficient data.
+- Sticker and Beequip counts are sampled every two seconds and before reports. Reloading starts a new session.
+- Inventory numbers show net changes from startup, not necessarily independently verified drops.
+
+## Current limitations
+
+**Not yet implemented or not verified:**
+
+- Automated Coconut Crab, King Beetle, Tunnel Bear, Commando Chick and normal-mob kill tasks; cooldown labels are available for the relevant bosses.
+- Ant Challenge, automatic crafting, automated amulet selection, automatic Dapper Shop buying, badge farming and other inherited placeholder tasks.
+- Advanced Robo Bear Challenge features listed above.
+- Automatic reporting of per-boss / per-mob kill totals, cross-session farm statistics by field and persistent Dashboard history.
+- Full inline custom emoji for Discord across arbitrary servers. The locally attached report PNG is already independent of server emoji slots.
+- Complete in-game regression testing, live webhook/PNG delivery and real challenge performance.
+
+The fork is changing quickly; source implementation, local/mock verification and live acceptance are separate milestones. UI labels alone are not evidence that a feature works.
+
+## Development and testing
+
+The repository retains the original source layout and AGPL license. Source is under [`src/`](src/); the build uses [Lune 0.11.2](https://github.com/lune-org/lune), darklua and StyLua.
+
+Local build and validation commands (from the repository root):
+
+```sh
+lune run .vscode/build.luau
+lune run test.luau
+lune run check.luau
+```
+
+The build produces `dist/script.luau`; the existing repository workflow copies it to `script.luau`.
+
+Additional local tests:
+
+| Test | Coverage |
+| --- | --- |
+| `lune run quest_test.luau` | Quest selection and simulated objective handling. |
+| `lune run rbc_test.luau` | Mock RBC flow and scoring. |
+| `lune run guard_test.luau` | Low-health boss distance logic. |
+| `lune run face_test.luau` | Facing behavior. |
+| `lune run field_return_test.luau` | Field recovery and task interaction. |
+
+These tests don't replace live game or Discord verification. Keep private user settings and webhook credentials outside the repository.
+
+## Credits and license
+
+- Original project: [Chris12089 / Atlas BSS](https://github.com/Chris12089/atlasbss), with contributions from upstream [PR #73](https://github.com/Chris12089/atlasbss/pull/73) and [PR #76](https://github.com/Chris12089/atlasbss/pull/76).
+- Original script credit: chris12089. Original Dashboard credit: rosegoldisntgay.
+- This is an unofficial modified fork (2026-12-31). All original copyright notices and [AGPL-3.0-only license](LICENSE) are retained.
+- Graph label masks derived from Lato Bold are distributed under the SIL Open Font License; see [Lato-OFL.txt](Lato-OFL.txt).
+- Game names, artwork and icons remain the property of their respective rights holders. Their presence does not imply official affiliation.
+
