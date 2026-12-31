@@ -55,7 +55,7 @@ An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/a
 - Field boost selection follows the strongest available allowed boost. Minimum and Wanted are separate thresholds; an empty booster selection follows existing boosts only.
 - Booster machines, Dice and Glitter have a bounded consumption policy. Dice and Glitter caps default to zero, count attempts during the script run, and are shared across toggles. Unconfirmed consumable requests pause further attempts.
 - Existing boost selection takes precedence over Guiding Star by default. Guiding Star follows accessible allowed fields; its behavior has been tested with simulated events only.
-- Field Wind selection is present in the source.
+- Field Wind selection code exists, but Farm Winds is not wired to enable the task.
 
 ### Controls and movement
 
@@ -132,6 +132,8 @@ A timer display **does not imply an implemented auto-kill task**. Coconut Crab, 
 
 ### Toys and other activities
 
+See the [64-control Toys source audit](docs/toys-audit.md) and [manual observation checklist](offline/toys/index.html). The checklist does not interact with the game.
+
 - Configurable toy handling, Field Boosters and selected Memory Match games are present.
 - Wind Shrine logic and item-use settings remain separate from quest-specific donation limits.
 - Badge farming and other inherited controls may still be placeholders. See [Current limitations](#current-limitations).
@@ -162,7 +164,7 @@ The score implementation is in [`src/features/rbc_score.luau`](src/features/rbc_
 
 **Experimental; tested with mocks only.**
 
-**Separate offline manual companion:** [RBC Decision Lab](offline/rbc/START.html) provides a balanced / maximum-round / Cogs strategy planner, editable bee presets, intermission resource budgets and Cog Amulet comparison. Download the folder and open START.html. It accepts manually supplied data only and does not connect to Roblox, send actions or modify the Atlas runtime. See [Russian instructions](offline/rbc/README.ru.md).
+**Separate offline manual companion:** [RBC Decision Lab](offline/rbc/START.html) provides a balanced / maximum-round / Cogs strategy planner, editable bee presets, intermission resource budgets and Cog Amulet comparison. Download the folder and open START.html. It accepts manually supplied data only and does not connect to Roblox, send actions or modify the Atlas runtime. See [Russian instructions](offline/rbc/README.ru.md), the [20-control RBC feasibility audit](docs/rbc-feasibility.md), and the [manual equipment checklist](offline/rbc/equipment.html).
 
 Current scope includes NPC dialogue, challenge entry using owned Robo Passes, choosing a quest and bees, local scoring against a color preset, basic gathering and reward collection. When enabled, it chooses one matching affordable cog upgrade per round.
 
