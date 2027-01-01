@@ -49123,130 +49123,148 @@ const p = n{
 	"queueteleport",
 }
 
-const q = "const ExperienceService = game:GetService(\"ExperienceService\") :: any\
-const GuiService = game:GetService(\"GuiService\") :: any\
-const source, loader, atlas, retries, place_id, link = ...\
-\
-const env = getgenv()\
-const queue = env.queue_on_teleport or env.queueonteleport or env.queueteleport\
-\
+const q = "local GuiService = game:GetService(\"GuiService\")\
+local source, loader, atlas, retries, place_id, link, fallback = ...\
+local env = getgenv()\
+local queue = env.queue_on_teleport or env.queueonteleport or env.queueteleport\
 while not game:IsLoaded() do\
 	task.wait(1)\
-	const ok, code = pcall(function()\
+	local ok, code = pcall(function()\
 		return GuiService:GetErrorCode().Value\
 	end)\
-\
-	if ok and code >= 512 and code < 768 then\
+	if ok and type(code) == \"number\" and code >= 512 and code < 768 and not game:IsLoaded() then\
 		task.wait(5)\
-		queue(atlas)\
-\
-		const params = {\
-			placeId = place_id,\
-		}\
-\
-		--524 =	PlacelaunchUnauthorized\
-		if retries > 1 and code ~= 524 then\
-			params.linkCode = link\
-			queue(loader:format(source, loader, atlas, retries - 1, place_id, link))\
+		if game:IsLoaded() then\
+			break\
 		end\
-\
-		ExperienceService:LaunchExperience(params)\
+		local params = { placeId = place_id }\
+		if retries > 0 and code ~= 524 then\
+			params.linkCode = link\
+			queue(loader:format(source, loader, atlas, retries - 1, place_id, link, tostring(fallback)))\
+		elseif fallback then\
+			queue(atlas)\
+		else\
+			warn(\"Atlas: VIP unavailable. Public fallback disabled.\")\
+			return\
+		end\
+		game:GetService(\"ExperienceService\"):LaunchExperience(params)\
 		return\
 	end\
 end\
+loadstring(atlas)()\
 "
-const r = "const source = %q loadstring(source)(source, %q, %q, %d, %d, %q)"
-
-const function s()
-const t = ae.private_server_link
-	const u = t:match"[?&]privateServerLinkCode=([%w_%-]+)"
-or t:match"[?&]linkCode=([%w_%-]+)"
-or t:match"^%s*(%d+)%s*$"
-
-if not u then
-		return false
+const r = "local source = %q loadstring(source)(source, %q, %q, %d, %d, %q, %s)"
+local function s(t)
+	if type(t) ~= "string" then
+		return nil
 	end
-
-if ae.auto_rejoin_public_fallback then
-		if o then
-			o()
-		end
-
-if p then
-			const v = aj"script.lua"
-p(v)
-			p(r:format(q, r, v, h, game.PlaceId, u))
-		end
+	t = t:match"^%s*(.-)%s*$":gsub("&amp;", "&")
+	local u = t:match"/games/(%d+)"
+if u and tonumber(u) ~= game.PlaceId then
+		return nil
 	end
-
-const v, w = pcall(c.LaunchExperience, c, {
-		placeId = game.PlaceId,
-		linkCode = u,
-	})
-
-if not v then
-		const x = ag.Notify
-x("Private Server", `Failed to join private server: {w}`, { Type = "error" })
-	end
-
-return v
+	local v = t:match"^[^#]*".. "&"
+	return v:match"[?&]privateServerLinkCode=([%w_%-]+)&"
+or v:match"[?&]linkCode=([%w_%-]+)&"
+or t:match"^(%d+)$"
 end
 
-const function t(u, v)
-	local w = 5
+local function t(u)
+	if not p then
+		warn"Atlas: teleport queue unavailable. Restart Atlas manually after joining."
+return
+	end
+	local v = aj"script.lua"
+local w = v
+	if u then
+		w = r:format(
+			q,
+			r,
+			v,
+			2,
+			game.PlaceId,
+			u,
+			tostring(ae.auto_rejoin_public_fallback == true)
+		)
+	end
+	if o then
+		pcall(o)
+	end
+	if not pcall(p, w) then
+		warn"Atlas: could not queue restart"
+end
+end
 
-for x = 1, u do
-		task.wait(w)
-		w = math.min(w * 2, i)
+local function u(v)
+	return c:LaunchExperience{ placeId = game.PlaceId, linkCode = v }
+end
 
-if not ae.auto_rejoin then
+local function v()
+	return ae.auto_rejoin and not ae.stop_everything
+end
+local function w(x, y, z, A)
+	local B = if y == k then 0 else 5
+	for C = 1, x do
+		if B > 0 then
+			task.wait(B)
+		end
+		if not v() or (A and not ae.auto_rejoin_public_fallback) then
 			return
 		end
-
-b:TeleportCancel()
+		if B > 0 then
+			pcall(function()
+				b:TeleportCancel()
+			end)
+		end
 		l = false
-
-const y, z = pcall(v)
-		if y then
+		B = math.min(i, math.max(5, B * 2))
+		local D, E = pcall(z)
+		if D and E ~= false then
 			f(function()
-				return not l
-			end, j)
+				return v() and not l
+			end, y)
 		else
-			warn("Rejoin failed:", z)
+			warn("Atlas: rejoin attempt failed", C)
 		end
 	end
 end
 
-const function u()
-	l = false
-	const v = game.PlaceId
-	const w = game.JobId
-
-if ae.auto_rejoin and s() then
-		f(function()
-			return not l
-		end, k)
+local function x()
+	local y = ae.private_server_link or ""
+	local z = s(y)
+	if y:match"%S"and not z then
+		warn"Atlas: invalid private server link. Rejoin stopped."
+return
 	end
-
-t(g, function()
-		b:TeleportToPlaceInstance(v, w, e)
-	end)
-
-if ae.auto_rejoin and ae.auto_rejoin_public_fallback then
-		t(h, function()
-			b:Teleport(v, e)
-		end)
+	t(z)
+	if z then
+		w(3, k, function()
+			return u(z)
+		end, false)
+	else
+		w(g, j, function()
+			b:TeleportToPlaceInstance(game.PlaceId, game.JobId, e)
+		end, false)
 	end
-
-if ae.auto_rejoin then
+	if v() and ae.auto_rejoin_public_fallback then
+		if z and o then
+			t(nil)
+		end
+		w(h, j, function()
+			b:Teleport(game.PlaceId, e)
+		end, true)
+	end
+	if v() then
 		m = true
-		b:TeleportCancel()
-		al.StarterGui:SetCore("DevConsoleVisible", true)
-	end
+		pcall(function()
+			b:TeleportCancel()
+		end)
+		warn"Atlas: rejoin attempts exhausted"
+end
 end
 
-const function v(w)
-	if not w or w == "" then
+const function y(z)
+	if not z or z == "" then
 		return
 	end
 
@@ -49255,7 +49273,7 @@ if ae.stop_everything or m or ac.Get"rejoin"then
 	end
 
 if
-		w ~= "DisconnectClientRequest"
+		z ~= "DisconnectClientRequest"
 		and ag.Active
 		and (
 			ae.webhook and ae.webhook_disconnect and ae.webhook_url ~= ""
@@ -49263,18 +49281,18 @@ if
 		)
 	then
 		task.spawn(function()
-			local x = a.b7()(ae.webhook_url)
-			if ae.webhook and ae.webhook_disconnect and x then
-				const y = ae.webhook_disconnect_id
+			local A = a.b7()(ae.webhook_url)
+			if ae.webhook and ae.webhook_disconnect and A then
+				const B = ae.webhook_disconnect_id
 
 ak({
 					Method = "POST",
-					Url = x,
+					Url = A,
 					Headers = { ["Content-Type"] = "application/json" },
 					Body = d:JSONEncode{
 						username = "Atlas BSS",
 						avatar_url = aj"icon.png",
-						content = if y and y:match"^%d+$"then `<@{y}> {w}` else w,
+						content = if B and B:match"^%d+$"then `<@{B}> {z}` else z,
 					},
 				}, "Failed to send disconnect webhook")
 			end
@@ -49286,56 +49304,54 @@ ag.Active = false
 	ah.Cancelled = true
 
 if ae.auto_rejoin then
-		if o then
-			o()
-		end
-
-if p then
-			p(aj"script.lua")
-		end
-
-ac.Add("rejoin", u)
+		ac.Add("rejoin", x)
 	end
 end
 
-af("private_server_link", function(w)
-	if type(w) ~= "string" or w == "" then
+af("private_server_link", function(z)
+	if type(z) ~= "string" or z == "" then
 		return
 	end
 
-const x = w:match"[?&]privateServerLinkCode=([%w_%-]+)"
-or w:match"[?&]linkCode=([%w_%-]+)"
-or w:match"^%s*(%d+)%s*$"
-
-if x then
+local A = s(z)
+	if A then
 		return
 	end
 
-const y = if w:find"share"and w:find"code="
+const B = if z:find"share"and z:find"code="
 then "Open this link in a browser first and copy the address that has privateServerLinkCode in it"
 		else "The link needs to have privateServerLinkCode in it"
 
-const z = ag.Notify
-z("Private Server", y, { Type = "error" })
+const C = ag.Notify
+C("Private Server", B, { Type = "error" })
 end)
 
 af("private_server_join", function()
 	if ae.private_server_link == "" then
-		const w = ag.Notify
-w("Private Server", "Add a private server link first", { Type = "error" })
+		const z = ag.Notify
+z("Private Server", "Add a private server link first", { Type = "error" })
 		return
 	end
 
-s()
+local z = s(ae.private_server_link)
+	if not z then
+		ag.Notify("Private Server", "Check the game and privateServerLinkCode", { Type = "error" })
+		return
+	end
+	t(z)
+	local A, B = pcall(u, z)
+	if not A or B == false then
+		ag.Notify("Private Server", "VIP launch failed", { Type = "error" })
+	end
 end)
 
-ab.Add("teleport_failed", b.TeleportInitFailed:Connect(function(w)
-	if w == e then
+ab.Add("teleport_failed", b.TeleportInitFailed:Connect(function(z)
+	if z == e then
 		l = true
 	end
 end))
 
-ab.Add("disconnect", am.ErrorMessageChanged:Connect(v))
+ab.Add("disconnect", am.ErrorMessageChanged:Connect(y))
 return nil
 end a.b8=function()local ab=a.cache.b8 if not ab then ab={c=aa()}a.cache.b8=ab end return ab.c end end do local function aa()a.b()
 

@@ -56,93 +56,113 @@ const queue = get_fn({
 })
 
 const WATCHER = "__WATCHER_SOURCE__"
-const LOADER = "const source = %q loadstring(source)(source, %q, %q, %d, %d, %q)"
-
-const function JoinPrivateServer(): boolean
-	const link = StateConfig.private_server_link
-	const code = link:match("[?&]privateServerLinkCode=([%w_%-]+)")
-		or link:match("[?&]linkCode=([%w_%-]+)")
-		or link:match("^%s*(%d+)%s*$")
-
-	if not code then
-		return false
+const LOADER = "local source = %q loadstring(source)(source, %q, %q, %d, %d, %q, %s)"
+local function privateCode(link)
+	if type(link) ~= "string" then
+		return nil
 	end
-
-	if StateConfig.auto_rejoin_public_fallback then
-		if clear_queue then
-			clear_queue()
-		end
-
-		if queue then
-			const atlas = GetUrl("script.lua")
-			queue(atlas)
-			queue(LOADER:format(WATCHER, LOADER, atlas, PUBLIC_SERVER_ATTEMPTS, game.PlaceId, code))
-		end
+	link = link:match("^%s*(.-)%s*$"):gsub("&amp;", "&")
+	local place = link:match("/games/(%d+)")
+	if place and tonumber(place) ~= game.PlaceId then
+		return nil
 	end
-
-	const ok, err = pcall(ExperienceService.LaunchExperience, ExperienceService, {
-		placeId = game.PlaceId,
-		linkCode = code,
-	})
-
-	if not ok then
-		const notify = assert(State.Notify)
-		notify("Private Server", `Failed to join private server: {err}`, { Type = "error" })
-	end
-
-	return ok
+	local query = link:match("^[^#]*") .. "&"
+	return query:match("[?&]privateServerLinkCode=([%w_%-]+)&")
+		or query:match("[?&]linkCode=([%w_%-]+)&")
+		or link:match("^(%d+)$")
 end
 
-const function try_teleport(attempts: number, teleport: () -> ())
-	local retry_delay = 5
+local function prepare(code)
+	if not queue then
+		warn("Atlas: teleport queue unavailable. Restart Atlas manually after joining.")
+		return
+	end
+	local atlas = GetUrl("script.lua")
+	local payload = atlas
+	if code then
+		payload = LOADER:format(
+			WATCHER,
+			LOADER,
+			atlas,
+			2,
+			game.PlaceId,
+			code,
+			tostring(StateConfig.auto_rejoin_public_fallback == true)
+		)
+	end
+	if clear_queue then
+		pcall(clear_queue)
+	end
+	if not pcall(queue, payload) then
+		warn("Atlas: could not queue restart")
+	end
+end
 
-	for _ = 1, attempts do
-		task.wait(retry_delay)
-		retry_delay = math.min(retry_delay * 2, MAX_DELAY)
+local function launch(code)
+	return ExperienceService:LaunchExperience({ placeId = game.PlaceId, linkCode = code })
+end
 
-		if not StateConfig.auto_rejoin then
+local function enabled()
+	return StateConfig.auto_rejoin and not StateConfig.stop_everything
+end
+local function attempt(count, timeout, teleport, public)
+	local delay = if timeout == PRIVATE_SERVER_TIMEOUT then 0 else 5
+	for i = 1, count do
+		if delay > 0 then
+			task.wait(delay)
+		end
+		if not enabled() or (public and not StateConfig.auto_rejoin_public_fallback) then
 			return
 		end
-
-		TeleportService:TeleportCancel()
+		if delay > 0 then
+			pcall(function()
+				TeleportService:TeleportCancel()
+			end)
+		end
 		teleport_failed = false
-
-		const ok, err = pcall(teleport)
-		if ok then
+		delay = math.min(MAX_DELAY, math.max(5, delay * 2))
+		local ok, result = pcall(teleport)
+		if ok and result ~= false then
 			WaitWhile(function()
-				return not teleport_failed
-			end, TELEPORT_TIMEOUT)
+				return enabled() and not teleport_failed
+			end, timeout)
 		else
-			warn("Rejoin failed:", err)
+			warn("Atlas: rejoin attempt failed", i)
 		end
 	end
 end
 
-const function rejoin()
-	teleport_failed = false
-	const place_id = game.PlaceId
-	const job_id = game.JobId
-
-	if StateConfig.auto_rejoin and JoinPrivateServer() then
-		WaitWhile(function()
-			return not teleport_failed
-		end, PRIVATE_SERVER_TIMEOUT)
+local function rejoin()
+	local link = StateConfig.private_server_link or ""
+	local code = privateCode(link)
+	if link:match("%S") and not code then
+		warn("Atlas: invalid private server link. Rejoin stopped.")
+		return
 	end
-
-	try_teleport(SAME_SERVER_ATTEMPTS, function()
-		TeleportService:TeleportToPlaceInstance(place_id, job_id, Player)
-	end)
-
-	if StateConfig.auto_rejoin and StateConfig.auto_rejoin_public_fallback then
-		try_teleport(PUBLIC_SERVER_ATTEMPTS, function()
-			TeleportService:Teleport(place_id, Player)
-		end)
+	prepare(code)
+	if code then
+		attempt(3, PRIVATE_SERVER_TIMEOUT, function()
+			return launch(code)
+		end, false)
+	else
+		attempt(SAME_SERVER_ATTEMPTS, TELEPORT_TIMEOUT, function()
+			TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, Player)
+		end, false)
 	end
-
-	if StateConfig.auto_rejoin then
+	if enabled() and StateConfig.auto_rejoin_public_fallback then
+		if code and clear_queue then
+			prepare(nil)
+		end
+		attempt(PUBLIC_SERVER_ATTEMPTS, TELEPORT_TIMEOUT, function()
+			TeleportService:Teleport(game.PlaceId, Player)
+		end, true)
+	end
+	if enabled() then
 		gave_up = true
-		TeleportService:TeleportCancel()
-		Services.StarterGui:SetCore("DevConsoleVisible", true)
+		pcall(function()
+			TeleportService:TeleportCancel()
+		end)
+		warn("Atlas: rejoin attempts exhausted")
 	end
 end
 
@@ -205,14 +225,6 @@ const function on_changed(err: string?)
 	Context.Cancelled = true
 
 	if StateConfig.auto_rejoin then
-		if clear_queue then
-			clear_queue()
-		end
-
-		if queue then
-			queue(GetUrl("script.lua"))
-		end
-
 		Tasks.Add("rejoin", rejoin)
 	end
 end
@@ -222,10 +234,7 @@ OnChange("private_server_link", function(value)
 		return
 	end
 
-	const code = value:match("[?&]privateServerLinkCode=([%w_%-]+)")
-		or value:match("[?&]linkCode=([%w_%-]+)")
-		or value:match("^%s*(%d+)%s*$")
-
+	local code = privateCode(value)
 	if code then
 		return
 	end
@@ -245,7 +254,16 @@ OnChange("private_server_join", function()
 		return
 	end
 
-	JoinPrivateServer()
+	local code = privateCode(StateConfig.private_server_link)
+	if not code then
+		State.Notify("Private Server", "Check the game and privateServerLinkCode", { Type = "error" })
+		return
+	end
+	prepare(code)
+	local ok, result = pcall(launch, code)
+	if not ok or result == false then
+		State.Notify("Private Server", "VIP launch failed", { Type = "error" })
+	end
 end)
 
 -- stylua: ignore

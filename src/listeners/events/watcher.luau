@@ -1,31 +1,29 @@
-const ExperienceService = game:GetService("ExperienceService") :: any
-const GuiService = game:GetService("GuiService") :: any
-const source, loader, atlas, retries, place_id, link = ...
-
-const env = getgenv()
-const queue = env.queue_on_teleport or env.queueonteleport or env.queueteleport
-
+local GuiService = game:GetService("GuiService")
+local source, loader, atlas, retries, place_id, link, fallback = ...
+local env = getgenv()
+local queue = env.queue_on_teleport or env.queueonteleport or env.queueteleport
 while not game:IsLoaded() do
 	task.wait(1)
-	const ok, code = pcall(function()
+	local ok, code = pcall(function()
 		return GuiService:GetErrorCode().Value
 	end)
-
-	if ok and code >= 512 and code < 768 then
+	if ok and type(code) == "number" and code >= 512 and code < 768 and not game:IsLoaded() then
 		task.wait(5)
-		queue(atlas)
-
-		const params = {
-			placeId = place_id,
-		}
-
-		--524 =	PlacelaunchUnauthorized
-		if retries > 1 and code ~= 524 then
-			params.linkCode = link
-			queue(loader:format(source, loader, atlas, retries - 1, place_id, link))
+		if game:IsLoaded() then
+			break
 		end
-
-		ExperienceService:LaunchExperience(params)
+		local params = { placeId = place_id }
+		if retries > 0 and code ~= 524 then
+			params.linkCode = link
+			queue(loader:format(source, loader, atlas, retries - 1, place_id, link, tostring(fallback)))
+		elseif fallback then
+			queue(atlas)
+		else
+			warn("Atlas: VIP unavailable. Public fallback disabled.")
+			return
+		end
+		game:GetService("ExperienceService"):LaunchExperience(params)
 		return
 	end
 end
+loadstring(atlas)()
