@@ -58,10 +58,7 @@ local function apply(payload, garden, original, ids)
 				elseif label == "Planters:" then
 					local plant = garden.planters[j]
 					local tag = prefix(plant.name)
-					if tag ~= "" then
-						lines[j] = tag .. lines[j]:gsub("^%S+ ", "")
-					end
-					lines[j] = lines[j]:gsub(" · ", " · " .. prefix(plant.field), 1)
+					lines[j] = (if tag == "" then "?? " else tag) .. prefix(plant.field) .. plant.time
 				elseif label == "Items:" or label == "Quests completed:" then
 					lines[j] = prefix(line:match("^([^:]+): %-?%d")) .. lines[j]
 				elseif label == "Dapper Shop:" and not line:match("^Resets ") then

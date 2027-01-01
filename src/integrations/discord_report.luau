@@ -137,7 +137,7 @@ return function(s, d, base, api, graph)
 				local seconds = math.round(api.nectar(key) * 3600)
 				if seconds > 0 then
 					table.insert(garden.nectars, { name = key, time = duration(seconds), seconds = seconds })
-					table.insert(rows, icons[key] .. " " .. key .. " " .. duration(seconds))
+					table.insert(rows, icons[key] .. " " .. duration(seconds))
 				end
 			end
 			return table.concat(rows, "\n")
@@ -145,21 +145,16 @@ return function(s, d, base, api, graph)
 		add("planters", "Planters", true, function()
 			local rows = {}
 			for _, p in api.planters() do
-				local name, field, nectar = api.describe(p)
-				table.insert(
-					garden.planters,
-					{ name = name, field = field, percent = math.clamp(math.floor(p.GrowthPercent * 100), 0, 100) }
-				)
-				table.insert(
-					rows,
-					(icons[nectar] or "🌱")
-						.. " "
-						.. name
-						.. " "
-						.. math.floor(p.GrowthPercent * 100)
-						.. "% · "
-						.. field
-				)
+				local name, field, _, maxGrowth = api.describe(p)
+				local time = "--:--:--"
+				if p.GrowthPercent >= 1 then
+					time = "00:00:00"
+				elseif type(maxGrowth) == "number" and maxGrowth > 0 then
+					time = duration(math.round((1 - math.max(0, p.GrowthPercent)) * maxGrowth))
+				end
+				time = math.clamp(math.floor(p.GrowthPercent * 100), 0, 100) .. "% · " .. time
+				table.insert(garden.planters, { name = name, field = field, time = time })
+				table.insert(rows, "?? " .. time)
 			end
 			return table.concat(rows, "\n")
 		end)

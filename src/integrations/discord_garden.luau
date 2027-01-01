@@ -6,37 +6,30 @@ local function render(data)
 		return
 	end
 	local both = #nectar > 0 and #plants > 0
-	local w = if both then 572 else 346
+	local w = if both then 430 elseif #plants > 0 then 252 else 178
 	local h = 52 + math.max(#nectar * 36, #plants * 60)
 	local box, text, png, _, icon = canvas(w, h)
 	box(0, 0, w, h, 1)
 	if both then
-		box(259, 14, 1, h - 28, 2)
+		box(177, 14, 1, h - 28, 2)
 	end
 	if #nectar > 0 then
-		local edge = if both then 242 else w - 18
+		local edge = if both then 160 else w - 18
 		text(16, 15, "Nectars", 3)
 		for i, n in nectar do
 			local y = 45 + (i - 1) * 36
 			local key = string.upper(n.name:sub(1, 3))
 			assert(icon(key, 27, y, 22))
-			text(48, y + 5, n.name, 3, 1)
 			text(edge, y + 4, n.time, 8, 2, "right")
-			box(48, y + 23, edge - 48, 2, 2)
-			box(48, y + 23, (edge - 48) * math.clamp(n.seconds / 86400, 0, 1), 2, 8)
 		end
 	end
 	if #plants > 0 then
-		local x = if both then 276 else 16
+		local x = if both then 194 else 16
 		text(x, 15, "Planters", 3)
 		for i, p in plants do
 			local y = 45 + (i - 1) * 60
 			assert(icon(p.name:gsub(" of ", " Of "), x + 21, y, 42))
-			text(x + 52, y, p.name:gsub("^The Planter [Oo]f Plenty$", "Planter of Plenty"), 3, 1)
-			text(x + 52, y + 17, p.field, 4, 1)
-			text(w - 16, y + 7, p.percent .. "%", 5, 2, "right")
-			box(x + 52, y + 36, w - x - 68, 4, 2)
-			box(x + 52, y + 36, (w - x - 68) * p.percent / 100, 4, 5)
+			text(w - 16, y + 13, (p.time:gsub(" · ", "  ")), 5, 2, "right")
 		end
 	end
 	return png()

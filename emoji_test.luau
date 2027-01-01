@@ -30,7 +30,7 @@ local p, g = make(s, { Eggs = { RedDrive = 4, Blueberry = 9 } }, {}, {
 		return { { GrowthPercent = 0.5 } }
 	end,
 	describe = function()
-		return "Tacky Planter", "Pine Tree Forest", "Comforting"
+		return "Tacky Planter", "Pine Tree Forest", "Comforting", 10800
 	end,
 	counts = { quests = "Total: 1\nBlack Bear: 1" },
 	types = {},
@@ -46,6 +46,8 @@ end
 for i = 42, #tags do
 	assert(out:find(tags[i], 1, true), tags[i])
 end
+assert(p.embeds[1].fields[1].value == tags[42] .. " 01:00:00")
+assert(p.embeds[1].fields[2].value == tags[44] .. " " .. tags[43] .. " 50% · 01:30:00")
 assert(#g.planters + #g.nectars == 0)
 local lines = {}
 for i = 1, 41 do

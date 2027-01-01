@@ -122,7 +122,7 @@ local function report()
 		describe = function(p)
 			local field = Field.Find(p.Pos) or "?"
 			local typ = R.PlanterTypes[p.Type]
-			return typ and typ.DisplayName or p.Type, field, Planters.GetNectar(field)
+			return typ and typ.DisplayName or p.Type, field, Planters.GetNectar(field), typ and typ.MaxGrowth
 		end,
 		blessing = function()
 			local _, combo = R.GetBuffInfo("Balloon Blessing")

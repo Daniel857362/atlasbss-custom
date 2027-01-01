@@ -54299,7 +54299,7 @@ return function(ah, ai, aj, ak, am)
 				local j = math.round(ak.nectar(h) * 3600)
 				if j > 0 then
 					table.insert(c.nectars, { name = h, time = ad(j), seconds = j })
-					table.insert(f, ab[h] .. " " .. h .. " " .. ad(j))
+					table.insert(f, ab[h] .. " " .. ad(j))
 				end
 			end
 			return table.concat(f, "\n")
@@ -54307,21 +54307,16 @@ return function(ah, ai, aj, ak, am)
 		d("planters", "Planters", true, function()
 			local f = {}
 			for g, h in ak.planters() do
-				local j, k, l = ak.describe(h)
-				table.insert(
-					c.planters,
-					{ name = j, field = k, percent = math.clamp(math.floor(h.GrowthPercent * 100), 0, 100) }
-				)
-				table.insert(
-					f,
-					(ab[l] or "🌱")
-						.. " "
-						.. j
-						.. " "
-						.. math.floor(h.GrowthPercent * 100)
-						.. "% · "
-						.. k
-				)
+local j, k, l, m =ak.describe(h)
+				local n = "--:--:--"
+				if h.GrowthPercent >= 1 then
+					n = "00:00:00"
+				elseif type(m) == "number" and m > 0 then
+					n = ad(math.round((1 - math.max(0, h.GrowthPercent)) * m))
+				end
+				n = math.clamp(math.floor(h.GrowthPercent * 100), 0, 100) .. "% · " .. n
+				table.insert(c.planters, { name = j, field = k, time = n })
+				table.insert(f, "?? " .. n)
 			end
 			return table.concat(f, "\n")
 		end)
@@ -55427,10 +55422,7 @@ local function ae(ag, ah, ai, aj)
 				elseif d == "Planters:" then
 					local k = ah.planters[h]
 					local l = g(k.name)
-					if l ~= "" then
-						e[h] = l .. e[h]:gsub("^%S+ ", "")
-					end
-					e[h] = e[h]:gsub(" · ", " · " .. g(k.field), 1)
+					e[h] = (if l == "" then "?? " else l) .. g(k.field) .. k.time
 				elseif d == "Items:" or d == "Quests completed:" then
 					e[h] = g(j:match"^([^:]+): %-?%d") .. e[h]
 				elseif d == "Dapper Shop:" and not j:match"^Resets "then
@@ -55597,37 +55589,30 @@ local function ac(ad)
 		return
 	end
 	local ah = #ae > 0 and #ag > 0
-	local ai = if ah then 572 else 346
+	local ai = if ah then 430 elseif #ag > 0 then 252 else 178
 	local aj = 52 + math.max(#ae * 36, #ag * 60)
 local ak, am, an, c, d =ab(ai, aj)
 	ak(0, 0, ai, aj, 1)
 	if ah then
-		ak(259, 14, 1, aj - 28, 2)
+		ak(177, 14, 1, aj - 28, 2)
 	end
 	if #ae > 0 then
-		local e = if ah then 242 else ai - 18
+		local e = if ah then 160 else ai - 18
 		am(16, 15, "Nectars", 3)
 		for f, g in ae do
 			local h = 45 + (f - 1) * 36
 			local j = string.upper(g.name:sub(1, 3))
 d(j, 27, h, 22)
-am(48, h + 5, g.name, 3, 1)
-			am(e, h + 4, g.time, 8, 2, "right")
-			ak(48, h + 23, e - 48, 2, 2)
-			ak(48, h + 23, (e - 48) * math.clamp(g.seconds / 86400, 0, 1), 2, 8)
+am(e, h + 4, g.time, 8, 2, "right")
 		end
 	end
 	if #ag > 0 then
-		local e = if ah then 276 else 16
+		local e = if ah then 194 else 16
 		am(e, 15, "Planters", 3)
 		for f, g in ag do
 			local h = 45 + (f - 1) * 60
 d(g.name:gsub(" of ", " Of "), e + 21, h, 42)
-am(e + 52, h, g.name:gsub("^The Planter [Oo]f Plenty$", "Planter of Plenty"), 3, 1)
-			am(e + 52, h + 17, g.field, 4, 1)
-			am(ai - 16, h + 7, g.percent .. "%", 5, 2, "right")
-			ak(e + 52, h + 36, ai - e - 68, 4, 2)
-			ak(e + 52, h + 36, (ai - e - 68) * g.percent / 100, 4, 5)
+am(ai - 16, h + 13, (g.time:gsub(" · ", "  ")), 5, 2, "right")
 		end
 	end
 	return an()
@@ -56466,7 +56451,7 @@ nectar = aj,
 		describe = function(q)
 			local r = am.Find(q.Pos) or "?"
 			local s = ae.PlanterTypes[q.Type]
-			return s and s.DisplayName or q.Type, r, ak.GetNectar(r)
+			return s and s.DisplayName or q.Type, r, ak.GetNectar(r), s and s.MaxGrowth
 		end,
 		blessing = function()
 local q, r =ae.GetBuffInfo"Balloon Blessing"			return r
