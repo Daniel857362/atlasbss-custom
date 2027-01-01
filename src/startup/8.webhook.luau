@@ -134,6 +134,7 @@ local function report()
 		end,
 	}, false)
 end
+local emoji = require("@s/integrations/discord_icons")
 local function send(graph, test, analytics, customUrl)
 	local url =
 		require("@s/integrations/discord_url")(customUrl or (if graph then S.webhook_graph_url else S.webhook_url))
@@ -175,8 +176,18 @@ local function send(graph, test, analytics, customUrl)
 			if not payload then
 				return "No selected data to send"
 			end
+			local original = {}
+			for i, f in payload.embeds[1].fields do
+				original[i] = table.clone(f)
+			end
 			if S.ui_language == "Русский" then
 				require("@s/integrations/discord_ru")(payload)
+			end
+			if emoji and readfile then
+				local ok, raw = pcall(readfile, "atlas-emoji-ids.txt")
+				if ok then
+					pcall(emoji.apply, payload, garden, original, emoji.parse(raw))
+				end
 			end
 			local built, upload, contentType =
 				pcall(require("@s/integrations/discord_garden"), payload, garden, Services.HttpService)
