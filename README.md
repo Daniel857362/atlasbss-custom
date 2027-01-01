@@ -235,7 +235,7 @@ Graph delivery requires Send Session Honey and the graph settings to be active. 
 
 ## Roblox Health (Windows)
 
-[Standalone diagnostics and cache utilities](tools/roblox-health/README.md): read-only process memory and available system RAM monitoring during a long session, plus an opt-in reversible desktop disk cache reset after closing Roblox. Neither modifies the game, claims an FPS increase, trims working sets, or runs inside Atlas. The default cache command is preview only; resetting the disk cache does not free live process RAM.
+[Standalone diagnostics and cache utilities](tools/roblox-health/README.md): read-only process memory and available system RAM monitoring during a long session, optional CPU/GPU/paging/disk counters and offline stall-evidence analysis, plus an opt-in reversible desktop disk cache reset after closing Roblox. Neither modifies the game, claims an FPS increase, trims working sets, or runs inside Atlas. The default cache command is preview only; resetting the disk cache does not free live process RAM.
 ## Current limitations
 
 **Not yet implemented or not verified:**

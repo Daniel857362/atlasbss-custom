@@ -31,10 +31,10 @@ Indicators deliberately use conservative, adjustable heuristics, not universal h
 
 Other than the private-growth rule, a sustained signal requires at least three consecutive measured breaches over at least 10 seconds. An interval greater than 900 seconds or an unknown reading breaks a contiguous run. “Not observed in covered samples” means there was enough contiguous usable data to try that rule, not that the entire session was free of problems. “Unknown” means no qualifying evidence and not enough contiguous coverage to rule in/out a sustained signal.
 
-Thresholds can be tuned through the CLI; for example, for a 5-second monitor cadence, a gap beyond 20 seconds should no longer count as contiguous:
+Thresholds can be tuned through the CLI; for example, for a 15-second diagnostic cadence, a gap beyond 60 seconds can be treated as missing coverage:
 
 ~~~powershell
-.\tools\roblox-health\Analyze-RobloxHealth.ps1 -CsvPath .\short-interval.csv -MaxGapSeconds 20 -PressureWindowSeconds 20 -GrowthWindowSeconds 300 -GrowthMiB 256
+.\tools\roblox-health\Analyze-RobloxHealth.ps1 -CsvPath .\short-interval.csv -MaxGapSeconds 60 -MatchToleranceSeconds 30 -PressureWindowSeconds 20 -GrowthWindowSeconds 300 -GrowthMiB 256
 ~~~
 
 The report lists the actual configuration. More options: `-LowFreeMiB`, `-LowFreePct`, `-PagingPagesPerSec`, `-SystemCpuThresholdPct`, `-CoreCpuThresholdPct`, `-GpuThresholdPct`, `-DiskQueueThreshold`, `-MatchToleranceSeconds`, and `-LongFrameMs`.
