@@ -1,8 +1,21 @@
 # Roblox Health (Windows) / Диагностика Roblox
 
-Two independent Windows PowerShell utilities, not loaded by Atlas. They do not change game state, close the client, trim RAM, inject code or transmit data. No administrator rights needed.
+Standalone Windows health tools, not loaded by Atlas. They do not change game state, close the client, trim RAM, inject code or transmit data. No administrator rights needed.
 
-## Первый тест (12 часов)
+## Быстрый запуск двойным щелчком (без команд PowerShell)
+
+Скачай/обнови **весь** репозиторий и распакуй ZIP, если скачивал архив. Открой в Проводнике папку `tools\roblox-health`.
+
+1. Открой Roblox, зайди в игру. Дважды щёлкни **`Start-Diagnostics.cmd`**. Он запустит диагностику каждые ~15 секунд, максимум на 12 часов. Новый CSV создаётся только при наличии работающего клиента; имя уникальное.
+2. Оставь окно открытым (можно свернуть). `Ctrl+C` останавливает только запись; игра не закрывается. При завершении исходной сессии Roblox наблюдение тоже прекращается.
+3. После остановки записи дважды щёлкни **`Analyze-Log.cmd`**. Он покажет точный путь к последнему диагностическому CSV из своей папки. Нажми Enter, затем введи Y и нажми Enter для подтверждения. Для другого файла можно ввести полный путь или перетащить CSV прямо в приглашение консоли и нажать Enter; путь будет показан перед подтверждением. Q или отказ отменяет анализ.
+4. Новый Markdown-отчёт (.md) появится рядом с CSV, ничего не перезаписывается. Оба окна остаются видимыми после завершения до нажатия любой клавиши.
+
+**Папка журналов и отчётов:** `%LOCALAPPDATA%\AtlasRobloxHealth\Logs`. Чтобы открыть её, введи этот путь в адресной строке Проводника или в Win+R. Программа также показывает точные имена файлов в своём окне. Отчёт и логи содержат времена сессии и показатели ресурсов; не публикуй их без проверки.
+
+Запускаторы работают через штатный Windows PowerShell без прав администратора. RemoteSigned задаётся только для дочерней сессии PowerShell, системная политика не меняется. Если локальная политика или пометка о загрузке из Интернета блокирует скрипт, изучи исходники и следуй инструкции в [Monitor](monitor.md); не отключай защиту. Никакого запуска Roblox, изменения игры, чистки/сброса RAM или кэша здесь нет. Анализ предполагает 15-секундные данные для диагностических логов своей папки; для ручного выбора других файлов используются обычные параметры анализатора.
+
+## Первый тест (12 часов) — вручную через PowerShell
 
 1. Запусти обычный клиент Roblox. Открой PowerShell в корне скачанной копии репозитория.
 2. Проверь один снимок:
@@ -51,4 +64,4 @@ Two independent Windows PowerShell utilities, not loaded by Atlas. They do not c
 
 Источники: [Windows memory monitoring](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/using-performance-monitor-to-find-a-user-mode-memory-leak), [Roblox support cache troubleshooting](https://en.help.roblox.com/hc/en-us/articles/41932984382356-Roblox-Error-Failed-to-Load-Library), [Roblox support performance tips](https://en.help.roblox.com/hc/en-us/articles/203314150-How-to-Reduce-Lag-and-Speed-Up-Play).
 
-Tests: synthetic monitor/CSV checks and 41 isolated cache fixtures passed in Windows PowerShell 5.1 and PowerShell 7. A real 12-hour session and FPS impact have not been tested; no real cache has been modified.
+Tests: synthetic monitor/CSV checks and 41 isolated cache fixtures passed in Windows PowerShell 5.1 and PowerShell 7. Launcher smoke tests cover the actual CMD commands with a short snapshot or isolated fixtures: no-client behavior, selecting and confirming/cancelling a local recording, and non-overwriting report creation. A real 12-hour session and FPS impact have not been tested; no real cache has been modified.
