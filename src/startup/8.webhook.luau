@@ -134,14 +134,19 @@ local function report()
 		end,
 	}, false)
 end
-local function send(graph, test)
-	local url = require("@s/integrations/discord_url")(if graph then S.webhook_graph_url else S.webhook_url)
+local function send(graph, test, analytics, customUrl)
+	local url =
+		require("@s/integrations/discord_url")(customUrl or (if graph then S.webhook_graph_url else S.webhook_url))
+	local retry = 0
 	local ok, result = pcall(function()
 		if not url then
 			return if graph then "Check Graph Settings URL" else "Check Webhook URL"
 		end
 		local body, mime, fallback
-		if graph then
+		if analytics then
+			body = Services.HttpService:JSONEncode(analytics)
+			mime = "application/json"
+		elseif graph then
 			if not S.webhook_session then
 				return "Enable Send Session Honey"
 			end
@@ -197,6 +202,16 @@ local function send(graph, test)
 				Body = Services.HttpService:JSONEncode(fallback),
 			})
 		end
+		if res.StatusCode == 429 then
+			retry =
+				math.max(60, tonumber(res.Headers and (res.Headers["Retry-After"] or res.Headers["retry-after"])) or 0)
+			local decoded, data = pcall(function()
+				return Services.HttpService:JSONDecode(res.Body)
+			end)
+			if decoded and type(data) == "table" then
+				retry = math.max(retry, tonumber(data.retry_after) or 0)
+			end
+		end
 		if res.StatusCode >= 200 and res.StatusCode < 300 then
 			return "Sent"
 		end
@@ -205,17 +220,22 @@ local function send(graph, test)
 	if (test or (graph and (not ok or result ~= "Sent"))) and State.Notify then
 		State.Notify("Discord", ok and result or "Request failed")
 	end
+	return if ok then result else "Request failed", retry
 end
+
 Config.OnChange("webhook_test", function()
 	task.spawn(send, false, true)
 end)
 Config.OnChange("webhook_graph_test", function()
 	task.spawn(send, true, true)
 end)
+local perf = require("@s/features/lag_monitor")(send)
 Tasks.Add("discord_reports", function()
 	local last = os.clock()
 	while true do
+		local started = os.clock()
 		sampleSession()
+		perf(os.clock() - started)
 		local now = os.clock()
 		if now - last >= 60 * math.clamp(tonumber(S.webhook_interval) or 3, 1, 60) then
 			last = now

@@ -27,6 +27,22 @@ const function DisconnectAll()
 	end
 end
 
+local registry = require("@s/features/lag_registry")
+registry.register("links", "connections", 0, 512, function()
+	return registry.count(list)
+end, function(_, _, limit)
+	local n = 0
+	for key, c in list do
+		if c.Connected == false then
+			Disconnect(key)
+			n += 1
+			if n >= limit then
+				break
+			end
+		end
+	end
+	return n
+end)
 return {
 	Add = Add,
 	Get = Get,

@@ -5,6 +5,12 @@ const Tasks = require("@s/core/tasks")
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
 
+local registry = require("@s/features/lag_registry")
+registry.register("tokens", "caches", 1, 512, function()
+	return registry.count(Items.TokensIdMap)
+end, function(now, ttl, limit)
+	return registry.expire(Items.TokensIdMap, now, ttl, limit)
+end)
 const expire_buckets = {
 	Items.Shower,
 	Items.Bubble,

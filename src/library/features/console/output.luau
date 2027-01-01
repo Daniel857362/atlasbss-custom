@@ -29,6 +29,22 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 	const label_pool: { TextLabel } = {}
 	const log_queue: { TextLabel } = {}
 
+	local registry = require("@s/features/lag_registry")
+	local written = {}
+	registry.register("logs", "logs", 1800, MAX_LOG_ROWS, function()
+		return #log_queue
+	end, function(now, ttl, limit)
+		local n = 0
+		while #log_queue > 0 and (#log_queue > limit or now - (written[log_queue[1]] or now) >= ttl) do
+			local old = table.remove(log_queue, 1)
+			written[old] = nil
+			old.Text = ""
+			old.Parent = nil
+			table.insert(label_pool, old)
+			n += 1
+		end
+		return n
+	end)
 	local status_label: TextLabel?
 	local status_text: string?
 	local status_print = false
@@ -72,6 +88,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 			table.insert(label_pool, label)
 		end
 		table.clear(log_queue)
+		table.clear(written)
 
 		if status_label then
 			status_label.Parent = nil
@@ -123,6 +140,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 
 			-- stylua: ignore
 			if not old then label.Parent = box end
+			written[label] = os.clock()
 			table.insert(log_queue, label)
 		end
 
@@ -180,7 +198,9 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 	--- `ignore = true` means the label will be replaced and will not be in history.
 	const function status(ignore: boolean?, ...: unknown)
 		const output = format_values(...)
-        if #output < 180 and not output:find("http") then State.WebhookStatus = output end
+		if #output < 180 and not output:find("http") then
+			State.WebhookStatus = output
+		end
 		if status_label and status_text == output then
 			status_print = not ignore
 			return
@@ -222,4 +242,3 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 		Status = status,
 	}
 end
-

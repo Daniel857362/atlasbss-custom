@@ -1,6 +1,13 @@
 const Types = require("@s/types")
 local folder: Folder?
 
+local registry = require("@s/features/lag_registry")
+local owned = setmetatable({}, { __mode = "k" })
+registry.register("markers", "visuals", 300, 128, function()
+	return registry.count(owned)
+end, function(now, ttl, limit)
+	return registry.pruneVisuals(owned, workspace, now, ttl, limit)
+end)
 const PATH_COLOR = Color3.fromRGB(170, 195, 235)
 const WAYPOINT_COLOR = Color3.fromRGB(170, 195, 235)
 const WAYPOINT_SIZE = Vector3.new(1.6, 1.6, 1.6)
@@ -30,6 +37,9 @@ const function part(parent: Folder, name: string, frame: CFrame, size: Vector3, 
 	part.Size = size
 	part.Color = color
 	part.Parent = parent
+	if name == "Waypoint" or name == "Segment" then
+		owned[part] = { time = os.clock(), route = parent }
+	end
 	return part
 end
 
