@@ -17,6 +17,7 @@ export type BuffToken = {
 	read Name: string,
 }
 export type Token = {
+	read Spawned: number?,
 	read End: number,
 	Bucket1: TokenBucket,
 	read Bucket2: TokenBucket?,
@@ -47,6 +48,7 @@ export type FieldBucket = {
 }
 
 export type TokensState = {
+	AwaitDrop: { field: string, admitUntil: number }?,
 	TokensIdMap: { [number]: Token? },
 	Field: { [string]: FieldBucket? },
 	Rare: { [number]: Vector3? },

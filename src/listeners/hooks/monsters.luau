@@ -15,6 +15,36 @@ const connection = getconnections(Events.ServerMonsterEvent.OnClientEvent)[1]
 const func = connection and connection.Function
 local original: (Types.MonsterEventData, ...unknown) -> ...unknown
 
+local function observeKill(data)
+	if
+		type(data) ~= "table"
+		or data.Action ~= "Kill"
+		or not StateConfig.autofarm
+		or not State.Active
+		or StateConfig.stop_everything
+	then
+		return
+	end
+	local observed, opened = pcall(
+		MobLoot.Observe,
+		data,
+		State,
+		StateHooks.Items,
+		StateConfig,
+		Field.Find,
+		os.clock(),
+		workspace:GetServerTimeNow()
+	)
+	if observed and opened then
+		Manager.CancelTask1("mob_loot")
+	end
+end
+-- Observe the event directly, even if the game's first handler isn't available.
+local signal = Events.ServerMonsterEvent.OnClientEvent
+local direct = signal.Connect
+if direct then
+	require("@s/core/listeners").Add("atlasMobDrops", signal:Connect(observeKill))
+end
 const function on_event(data: Types.MonsterEventData, ...: unknown): ...unknown
 	const action = data.Action
 
@@ -50,11 +80,8 @@ const function on_event(data: Types.MonsterEventData, ...: unknown): ...unknown
 		then
 			KillTimes[spawner] = kill_time
 		end
-		if ok and StateConfig.autofarm and State.Active then
-			-- A personal Kill event, not damage or despawn, opens generic loot.
-			-- Failure to associate a field must never break the game's handler.
-			local observed, opened = pcall(MobLoot.Observe, data, State, StateHooks.Items, StateConfig, Field.Find, os.clock(), now)
-			if observed and opened then Manager.CancelTask1("mob_loot") end
+		if ok and not direct then
+			observeKill(data)
 		end
 	elseif action == "Damage" and StateConfig.hide_main then
 		return

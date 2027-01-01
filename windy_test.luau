@@ -96,7 +96,7 @@ local deps = {
 		},
 	},
 	["@s/core/listeners"] = { Add = function() end },
-	["@s/services"] = { LocalPlayer = { UserId = 17 } },
+	["@s/services"] = { RunService={PreRender={Wait=function() end}}, LocalPlayer = { UserId = 17 } },
 }
 local world = {
 	GetServerTimeNow = function()
@@ -199,7 +199,7 @@ check(run({}) == "farm" and Control.last.field == "Rose", "active fight observed
 -- Field migration without kill event drains old field.
 token("Rose", "ItemToken", 10, 48, 30)
 token("Rose", "Sticker", 11, 58, 30)
-token("Rose", "TreatToken", 12, 45, 30)
+token("Rose", "TreatToken", 12, 47, 30)
 token("Clover", "ItemToken", 13, 125, 30)
 token("Rose", "Token", 14, 46, 30) -- ordinary ability, not loot
 b.Position = pos(150)
@@ -215,7 +215,7 @@ collect(10)
 check(loot({}) == false and Control.loot.target == 12, "treat follows confirmed item")
 collect(12)
 now = 1
-token("Rose", "ItemToken", 15, 44, 2)
+token("Rose", "ItemToken", 15, 48, 2)
 check(loot({}) == false and Control.loot.target == 15, "late drop admitted")
 now = 2.5
 check(loot({}) == false and not Control.loot.records[15], "expired token removed from pending set")
@@ -228,7 +228,7 @@ check(run({}) == "farm" and state.FieldName == "Clover", "resume next field")
 -- Active kill and knockback beyond field; pending loot survives.
 state.Root.Position = pos(143)
 run({})
-token("Clover", "ItemToken", 21, 148, 50)
+token("Clover", "ItemToken", 21, 145, 50)
 state.Root.Position = pos(205)
 h.FloorMaterial = "Air"
 now = 8

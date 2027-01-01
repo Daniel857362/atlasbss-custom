@@ -74,10 +74,10 @@ end
 
 -- The game token event has no owner/source field. Collect bounded observed loot
 -- from the previous combat field, not arbitrary future ability tokens.
-local normalBuckets = {"Sticker","ItemToken","TreatToken","PriorityToken","Token"}
-local mondoBuckets = {"Sticker","ItemToken","TreatToken","PriorityToken","Token","TokenLink","BuffToken"}
+local normalBuckets = { "Sticker", "ItemToken", "TreatToken", "PriorityToken", "Token", "TokenLink" }
+local mondoBuckets = { "Sticker", "ItemToken", "TreatToken", "PriorityToken", "Token", "TokenLink", "BuffToken" }
 local function tokenPosition(entry)
- return if type(entry)=="table" and entry.Pos then entry.Pos else entry
+	return if type(entry) == "table" and entry.Pos then entry.Pos else entry
 end
 function C.Capture(session, fields, tokenMap, now)
 	local field = fields[session.field]
@@ -86,22 +86,35 @@ function C.Capture(session, fields, tokenMap, now)
 	end
 	if now <= session.admitUntil then
 		local buckets = if session.mondo then mondoBuckets else normalBuckets
-  for index, name in buckets do
-
+		for index, name in buckets do
 			local bucket = field[name] or {}
 			for id, entry in bucket do
-    local pos=tokenPosition(entry)
+				local pos = tokenPosition(entry)
 				local record = tokenMap[id]
 				if record and type(record.End) == "number" and record.End > now and typeof(pos) == "Vector3" then
 					local priority = if index >= 4 then 2 else index
-     if index >= 4 and not (session.namedLoot and record.Name and session.namedLoot[record.Name]) then
-      if not session.mondo then continue end
-      -- Links can sweep the field. Keep abilities behind real drops.
-      priority = if name=="TokenLink" then 1 elseif name=="Token" then 4 else 5
-     end
+					if index >= 4 and not (session.namedLoot and record.Name and session.namedLoot[record.Name]) then
+						if name == "TokenLink" then
+							priority = 1
+						elseif session.mondo then
+							priority = if name == "Token" then 4 else 5
+						elseif
+							name == "Token"
+							and not record.Name
+							and record.Spawned
+							and record.Spawned >= session.start - 1.5
+						then
+							-- A fresh unlabelled collectible may be loot missing from EggTypes.
+							priority = 4
+						else
+							continue
+						end
+					end
 					if session.origin and session.radius then
-						local dx,dz=pos.X-session.origin.X,pos.Z-session.origin.Z
-						if dx*dx+dz*dz>session.radius*session.radius then continue end
+						local dx, dz = pos.X - session.origin.X, pos.Z - session.origin.Z
+						if dx * dx + dz * dz > session.radius * session.radius then
+							continue
+						end
 					end
 					local old = session.records[id]
 					if not old or old.record ~= record then
@@ -134,7 +147,7 @@ function C.LootTarget(session, position, now, speed)
 		if item.record.End > now then
 			pending = true
 		end
-		if item.retryAt and now < item.retryAt or item.record.End - now < d / math.max(speed, 1) then
+		if item.abandoned or item.retryAt and now < item.retryAt or item.record.End - now < d / math.max(speed, 1) then
 			continue
 		end
 		if not best or item.priority < best.priority or item.priority == best.priority and d < distance then

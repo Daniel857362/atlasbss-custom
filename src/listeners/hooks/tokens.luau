@@ -116,6 +116,7 @@ const function on_event(name: string, t: unknown): ...unknown
 			end
 
 			TokensIdMap[id] = {
+				Spawned = os.clock(),
 				End = os.clock() + dur,
 				Bucket1 = bucket1,
 				Bucket2 = bucket2,
@@ -125,7 +126,11 @@ const function on_event(name: string, t: unknown): ...unknown
 				NormalBucket = normal_bucket,
 				NormalValue = normal_value,
 			}
-			-- A fresh valuable token may wake the existing routine farm scheduler.
+			local waiting = Items.AwaitDrop
+   if waiting and waiting.field == field and os.clock() <= waiting.admitUntil and new_token then
+    Manager.CancelTask1("mob_loot")
+   end
+   -- A fresh valuable token may wake the existing routine farm scheduler.
 			-- Do not interrupt conversion, trips, precise/quest work, buffs, or danger handling.
 			local task_name = if bucket1 == field_bucket.TokenLink then "token_link"
 				elseif bucket1 == field_bucket.PriorityToken then "prio_token" else nil

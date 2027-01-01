@@ -161,4 +161,11 @@ for i,asset in {"1472135114","2028574353","1629547638"} do
  spawn(80+i,"https://www.roblox.com/asset/?id="..asset)
  check((if i==3 then buckets.TokenLink else buckets.TreatToken)[80+i]~=nil,"URL token "..asset)
 end
-print("Token priority checks: "..n.." passed")
+print("Token priority checks: "..n.." passed")local wakeups=0
+man.CancelTask1=function(name) assert(name=="mob_loot");wakeups+=1 end
+items.AwaitDrop={field="Rose Field",admitUntil=3}
+spawn(9001,"rbxassetid://987654321")
+check(wakeups==1 and items.TokensIdMap[9001].Spawned,"late drop wakes pending session")
+items.AwaitDrop.admitUntil=-1
+spawn(9002,"rbxassetid://987654321")
+check(wakeups==1,"expired drop window does not interrupt farming")

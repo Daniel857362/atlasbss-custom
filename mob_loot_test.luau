@@ -26,6 +26,7 @@ local function token(f,kind,id,x,expires,name)
 end
 local function collect(id)local r=items.TokensIdMap[id];if r then r.Bucket1[id]=nil;items.TokensIdMap[id]=nil end end
 local deps={
+ ["@s/services"]={RunService={PreRender={Wait=function() end}}},
  ["@s/core/manager"]=manager,["@s/core/config"]={State=settings},["@s/state"]=state,["@s/movement/field"]=field,
  ["@s/listeners/state"]={Items=items,List={}},["@s/features/windy_control"]=Control,["@s/features/mob_loot"]=MobLoot,["@s/features/mob_timer_core"]=Core,
  ["@s/features/boss_guard"]={current=function()return nil end},["@s/movement"]={Move=function(p)state.Root.Position=p;moved+=1;return true end},["@s/features/manual_pause"]=function()return false end,
@@ -43,7 +44,7 @@ check(loot({})==true,"empty queue does not block")
 event({Action="Damage",MonsterType="Scorpion",Spawner="RoseBush"});check(not MobLoot.Current(now) and cancel==0,"damage ignored")
 kill("Scorpion","RoseBush",serverNow-30);check(not MobLoot.Current(now),"stale replay ignored")
 kill("Scorpion","RoseBush",serverNow,0);check(not MobLoot.Current(now),"zero kills ignored")
-token("Rose Field","ItemToken",1,50,30);token("Rose Field","Sticker",2,55,30);token("Rose Field","TreatToken",3,53,30);token("Rose Field","Token",4,45,30,"Ticket");token("Rose Field","Token",5,52,30,"Haste");token("Clover Field","ItemToken",6,150,30)
+token("Rose Field","ItemToken",1,54,30);token("Rose Field","Sticker",2,55,30);token("Rose Field","TreatToken",3,53,30);token("Rose Field","Token",4,45,30,"Ticket");token("Rose Field","Token",5,52,30,"Haste");token("Clover Field","ItemToken",6,150,30)
 kill("Scorpion","RoseBush",serverNow);check(MobLoot.Current(now).field=="Rose Field" and cancel==1,"exact spawner chooses old field, even after player leaves")
 kill("Scorpion","RoseBush",serverNow);check(#MobLoot.queue==1 and cancel==1,"duplicate kill not reopening window")
 check(items.KillTime.RoseBush==serverNow,"mob timer confirmation retained")
@@ -53,10 +54,10 @@ collect(2);now=0.2;check(loot({})==false and MobLoot.Current(now).target==1,"ite
 now=0.3;check(loot({})==false and MobLoot.Current(now).target==4,"named ordinary loot recognized even without enabled priority");collect(4)
 now=0.4;check(loot({})==false and MobLoot.Current(now).target==3,"honey/treat drops collected");collect(3)
 now=1;token("Rose Field","ItemToken",7,57,9);check(loot({})==false and MobLoot.Current(now).target==7,"late token picked before quest resumes");collect(7)
-now=2;check(loot({})==false,"admission grace waits briefly")
+now=2;check(loot({})==true and MobLoot.Current(now),"empty window yields while still accepting late drops")
 now=7;check(loot({})==true and not MobLoot.Current(now) and items.TokensIdMap[5] and items.TokensIdMap[6],"ability and other field left untouched; quest resumes")
 -- Confirmed simultaneous kills merge, death preserves known-field loot.
-serverNow+=8;now=8;token("Rose Field","ItemToken",8,48,30);kill("Scorpion","RoseBush",serverNow);kill("Scorpion","RoseBush2",serverNow);check(#MobLoot.queue==1,"simultaneous same-field kills merged")
+serverNow+=8;now=8;token("Rose Field","ItemToken",8,46,30);kill("Scorpion","RoseBush",serverNow);kill("Scorpion","RoseBush2",serverNow);check(#MobLoot.queue==1,"simultaneous same-field kills merged")
 h.Health=0;check(loot({})==true and MobLoot.Current(now),"death retains known-field session")
 h.Health=100;state.Root.Position=pos(120);now=9;check(loot({})==false and find(state.Root.Position)=="Rose Field","respawn returns to known field")
 collect(8);now=16;check(loot({})==true,"resumes after both drops collected")
@@ -114,3 +115,37 @@ loot({})
 check(direction.X>0 and MobLoot.Current(now).target==111,"Mondo moves toward treats instead of waiting over a Link")
 settings.mondo_loot=false
 check(loot({})==true and not MobLoot.Current(now),"toggle releases Mondo")
+local strawberry="Strawberry Field"
+local berries=bucket()
+berries.TokenLink={}
+items.Field[strawberry]=berries
+field.FieldNames[strawberry]=true
+field.Find=function()return strawberry end
+state.Root.Position=pos(20)
+now=110
+serverNow+=30
+local callback
+deps["@s/core/listeners"]={Add=function(_,c)assert(c)end}
+deps["@s/remotes"].Events.ServerMonsterEvent.OnClientEvent.Connect=function(_,cb)callback=cb return {} end
+luau.load("local require,workspace,os,getconnections=...\n"..read("src/listeners/hooks/monsters.luau"))(req,{GetServerTimeNow=function()return serverNow end},{clock=function()return now end},function()return {} end)
+callback({Action="Kill",Spawner="Ladybug Bush 2",KillTime=serverNow})
+check(MobLoot.Current(now).field==strawberry,"direct kill listener recovers Ladybug from spawner")
+now+=0.6
+check(loot({}) and items.AwaitDrop,"does not idle for missing drop")
+token(strawberry,"Token",201,36,140)
+items.TokensIdMap[201].Spawned=now
+token(strawberry,"Token",202,24,140)
+items.TokensIdMap[202].Spawned=now-10
+token(strawberry,"TreatToken",203,20,140)
+check(not loot({}) and direction.X>0 and MobLoot.Current(now).target==201 and not MobLoot.Current(now).records[202],"skip token underfoot and old ability, move toward fresh unknown drop")
+token(strawberry,"TokenLink",204,10,140)
+now+=0.1
+check(not loot({}) and direction.X<0,"Link immediately takes precedence")
+collect(204)
+collect(203)
+now+=0.1
+loot({})
+token(strawberry,"Token",205,8,140)
+items.TokensIdMap[205].Spawned=now
+now+=1.2
+check(not loot({}) and direction.X<0 and MobLoot.Current(now).target==205,"stuck target yields within 1.2s")

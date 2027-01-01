@@ -1979,7 +1979,6 @@ return function(d)
 end
 end a.G=function()local c=a.cache.G if not c then c={c=b()}a.cache.G=c end return c.c end end do local function b()a.b()
 
-
 const function d()
 return {
 		Token = {},
@@ -1987,11 +1986,11 @@ return {
 		PriorityToken = {},
 		BuffToken = {},
 
-		Sticker = {},
+Sticker = {},
 		TreatToken = {},
 		ItemToken = {},
 
-		Petal = {},
+Petal = {},
 	}
 end
 
@@ -2001,7 +2000,7 @@ return function(e)
 		f[h.Name] = d()
 	end
 
-	e.Field = f
+e.Field = f
 	e.TokensIdMap = {}
 	e.Rare = {}
 	e.TaskPrioTokens = {}
@@ -50074,10 +50073,10 @@ if ak and ak ~= ai.field then
 	return false
 end
 
-local af = {"Sticker","ItemToken","TreatToken","PriorityToken","Token"}
-local ag = {"Sticker","ItemToken","TreatToken","PriorityToken","Token","TokenLink","BuffToken"}
+local af = { "Sticker", "ItemToken", "TreatToken", "PriorityToken", "Token", "TokenLink" }
+local ag = { "Sticker", "ItemToken", "TreatToken", "PriorityToken", "Token", "TokenLink", "BuffToken" }
 local function ah(ai)
- return if type(ai)=="table" and ai.Pos then ai.Pos else ai
+	return if type(ai) == "table" and ai.Pos then ai.Pos else ai
 end
 ab.Capture=function(ai, aj, ak, al)
 local am = aj[ai.field]
@@ -50086,22 +50085,35 @@ local am = aj[ai.field]
 	end
 	if al <= ai.admitUntil then
 		local an = if ai.mondo then ag else af
-  for b, c in an do
-
-local d = am[c] or {}
+		for b, c in an do
+			local d = am[c] or {}
 			for e, f in d do
-    local g=ah(f)
+				local g = ah(f)
 				local h = ak[e]
 				if h and type(h.End) == "number" and h.End > al and typeof(g) == "Vector3" then
 					local j = if b >= 4 then 2 else b
-     if b >= 4 and not (ai.namedLoot and h.Name and ai.namedLoot[h.Name]) then
-      if not ai.mondo then continue end
+					if b >= 4 and not (ai.namedLoot and h.Name and ai.namedLoot[h.Name]) then
+						if c == "TokenLink" then
+							j = 1
+						elseif ai.mondo then
+							j = if c == "Token" then 4 else 5
+						elseif
+							c == "Token"
+							and not h.Name
+							and h.Spawned
+							and h.Spawned >= ai.start - 1.5
+						then
 
-j = if c=="TokenLink" then 1 elseif c=="Token" then 4 else 5
-     end
+j = 4
+						else
+							continue
+						end
+					end
 					if ai.origin and ai.radius then
-						local k,l=g.X-ai.origin.X,g.Z-ai.origin.Z
-						if k*k+l*l>ai.radius*ai.radius then continue end
+						local k, l = g.X - ai.origin.X, g.Z - ai.origin.Z
+						if k * k + l * l > ai.radius * ai.radius then
+							continue
+						end
 					end
 					local k = ai.records[e]
 					if not k or k.record ~= h then
@@ -50134,7 +50146,7 @@ local am, an, b
 if e.record.End > ak then
 			c = true
 		end
-		if e.retryAt and ak < e.retryAt or e.record.End - ak < g / math.max(al, 1) then
+		if e.abandoned or e.retryAt and ak < e.retryAt or e.record.End - ak < g / math.max(al, 1) then
 			continue
 		end
 		if not am or e.priority < am.priority or e.priority == am.priority and g < b then
@@ -51671,102 +51683,163 @@ local ab = a.b9()
 local ac = a.ci()
 local ad = a.aI()
 local ae = { queue = {}, namedLoot = {} }
-for ag, ah in {ad.Loot, ad.Treats} do
-	for ai, aj in ah do ae.namedLoot[aj.Name] = true end
+for ag, ah in { ad.Loot, ad.Treats } do
+	for ai, aj in ah do
+		ae.namedLoot[aj.Name] = true
+	end
 end
 local ag, ah = {}, {}
-local function ai(aj,ak)
-	local am,an=aj.X-ak.X,aj.Z-ak.Z
-	return math.sqrt(am*am+an*an)
+local function ai(aj, ak)
+	local am, an = aj.X - ak.X, aj.Z - ak.Z
+	return math.sqrt(am * am + an * an)
 end
 local function aj(ak, am)
-	return type(ak)=="string" and am[ak]~=nil
+	return type(ak) == "string" and am[ak] ~= nil
 end
 local function ak(am, an, c, d)
-	local e = type(am.Spawner)=="string" and ac.Spawners[am.Spawner]
-	if e and aj(e.field, c.Field) then return e.field, nil end
+	local e = type(am.Spawner) == "string" and ac.Spawners[am.Spawner]
+	if e and aj(e.field, c.Field) then
+		return e.field, nil
+	end
 	local f = am.MonsterType
-	local g = if f:find("Coconut Crab",1,true) then "Coconut Field"
-		elseif f:find("Stump Snail",1,true) then "Stump Field"
-		elseif f:find("Mondo Chick",1,true) then "Mountain Top Field"
-		elseif f:find("Vicious Bee",1,true) and c.Vicious then c.Vicious.Field else nil
-	if aj(g, c.Field) then return g, nil end
+	local g = if f:find("Coconut Crab", 1, true)
+		then "Coconut Field"
+		elseif f:find("Stump Snail", 1, true) then "Stump Field"
+		elseif f:find("Mondo Chick", 1, true) then "Mountain Top Field"
+		elseif f:find("Vicious Bee", 1, true) and c.Vicious then c.Vicious.Field
+		else nil
+	if aj(g, c.Field) then
+		return g, nil
+	end
 
 local h = an.Root
-	if not h then return nil end
+	if not h then
+		return nil
+	end
 	local j = d(h.Position) or "None"
-	if aj(j,c.Field) then return j,h.Position end
+	if aj(j, c.Field) then
+		return j, h.Position
+	end
 	return nil
 end
 ae.Current=function(am)
-while ae.queue[1] and ae.queue[1].deadline<=am do table.remove(ae.queue,1) end
+while ae.queue[1] and ae.queue[1].deadline <= am do
+		table.remove(ae.queue, 1)
+	end
 	return ae.queue[1]
 end
 ae.Remove=function(am)
-local an=table.find(ae.queue,am)
-	if an then table.remove(ae.queue,an) end
+local an = table.find(ae.queue, am)
+	if an then
+		table.remove(ae.queue, an)
+	end
 end
 ae.Reset=function()
-table.clear(ae.queue);table.clear(ag);table.clear(ah)
+table.clear(ae.queue)
+	table.clear(ag)
+	table.clear(ah)
 end
 
 ae.OpenMondo=function(am, an)
 local c = "Mountain Top Field"
- if not am.Field[c] then return false end
- ae.Current(an)
- for d,e in ae.queue do
-  if e.mondo and e.deadline > an then
-   ab.Capture(e,am.Field,am.TokensIdMap,an)
-   return true
-  end
- end
- if #ae.queue>=8 then return false end
- local d=ab.NewLoot(c,an,"Mondo Chick")
- d.mondo=true
- d.namedLoot=ae.namedLoot
- d.deadline=an+40
- ab.Capture(d,am.Field,am.TokensIdMap,an)
- table.insert(ae.queue,1,d)
- return true
-end
-ae.Observe=function(am, an, c, d, e, f, g)
-if type(am)~="table" or am.Action~="Kill" or type(am.MonsterType)~="string" or am.MonsterType=="" then return false end
-	if am.Amount~=nil and (type(am.Amount)~="number" or am.Amount~=am.Amount or am.Amount<1 or am.Amount>100) then return false end
-
-local h=am.MonsterType=="Windy Bee" or am.MonsterType=="Wild Windy Bee"
-	if h and d.windy and (ab.loot or (ab.last and f-ab.last.at<15)) then return false end
-	local j,k=ak(am,an,c,e)
-	if not j then return false end
-	local l=tostring(am.Spawner or am.MonsterType)..":"..j
-	local m=am.KillTime
-	if m~=nil then
-		if not ac.ValidKill(m,g) or g-m>15 or (ag[l] and m<=ag[l]) then return false end
-		ag[l]=m
-	else
-		if ah[l] and f-ah[l]<0.75 then return false end
-		ah[l]=f
+	if not am.Field[c] then
+		return false
 	end
-	if d.mondo and am.MonsterType:find("Mondo Chick",1,true) then
-  return d.mondo_loot == true and ae.OpenMondo(c,f)
- end
- ae.Current(f)
-
-for n,o in ae.queue do
-		if not o.mondo and o.field==j and f<o.admitUntil and ((not o.origin and not k) or (o.origin and k and ai(o.origin,k)<=15)) then
-			o.admitUntil=math.min(o.start+6,math.max(o.admitUntil,f+3))
-			ab.Capture(o,c.Field,c.TokensIdMap,f)
+	ae.Current(an)
+	for d, e in ae.queue do
+		if e.mondo and e.deadline > an then
+			ab.Capture(e, am.Field, am.TokensIdMap, an)
 			return true
 		end
 	end
-	if #ae.queue>=8 then return false end
-	local n=ab.NewLoot(j,f,am.MonsterType,k,if k then 35 else nil)
-	n.namedLoot=ae.namedLoot
-	n.deadline = f + (if j=="None" then 15 else 25)
-	ab.Capture(n,c.Field,c.TokensIdMap,f)
-	table.insert(ae.queue,n)
+	if #ae.queue >= 8 then
+		return false
+	end
+	local d = ab.NewLoot(c, an, "Mondo Chick")
+	d.mondo = true
+	d.namedLoot = ae.namedLoot
+	d.deadline = an + 40
+	ab.Capture(d, am.Field, am.TokensIdMap, an)
+	table.insert(ae.queue, 1, d)
 	return true
 end
-return ae end a.cj=function()local ab=a.cache.cj if not ab then ab={c=aa()}a.cache.cj=ab end return ab.c end end do local function aa()a.b()
+ae.Observe=function(am, an, c, d, e, f, g)
+if type(am) ~= "table" or am.Action ~= "Kill" then
+		return false
+	end
+	if type(am.MonsterType) ~= "string" or am.MonsterType == "" then
+		local h = ac.Spawners[am.Spawner]
+		if not h then
+			return false
+		end
+		am = table.clone(am)
+		am.MonsterType = h.mob
+	end
+	if
+		am.Amount ~= nil
+		and (type(am.Amount) ~= "number" or am.Amount ~= am.Amount or am.Amount < 1 or am.Amount > 100)
+	then
+		return false
+	end
+
+local h = am.MonsterType == "Windy Bee" or am.MonsterType == "Wild Windy Bee"
+	if h and d.windy and (ab.loot or (ab.last and f - ab.last.at < 15)) then
+		return false
+	end
+	local j, k = ak(am, an, c, e)
+	if not j then
+		return false
+	end
+	local l = tostring(am.Spawner or am.MonsterType) .. ":" .. j
+	local m = am.KillTime
+	if m ~= nil then
+		if
+			not ac.ValidKill(m, g)
+			or g - m > 15
+			or (ag[l] and m <= ag[l])
+		then
+			return false
+		end
+		ag[l] = m
+	else
+		if ah[l] and f - ah[l] < 0.75 then
+			return false
+		end
+		ah[l] = f
+	end
+	if d.mondo and am.MonsterType:find("Mondo Chick", 1, true) then
+		return d.mondo_loot == true and ae.OpenMondo(c, f)
+	end
+	ae.Current(f)
+
+for n, o in ae.queue do
+		if
+			not o.mondo
+			and o.field == j
+			and f < o.admitUntil
+			and (
+				(not o.origin and not k)
+				or (o.origin and k and ai(o.origin, k) <= 15)
+			)
+		then
+			o.admitUntil = math.min(o.start + 6, math.max(o.admitUntil, f + 3))
+			ab.Capture(o, c.Field, c.TokensIdMap, f)
+			return true
+		end
+	end
+	if #ae.queue >= 8 then
+		return false
+	end
+	local n = ab.NewLoot(j, f, am.MonsterType, k, if k then 35 else nil)
+	n.namedLoot = ae.namedLoot
+	n.kill = true
+	n.deadline = f + (if j == "None" then 15 else 25)
+	ab.Capture(n, c.Field, c.TokensIdMap, f)
+	table.insert(ae.queue, n)
+	return true
+end
+return ae
+end a.cj=function()local ab=a.cache.cj if not ab then ab={c=aa()}a.cache.cj=ab end return ab.c end end do local function aa()a.b()
 
 const ac = a.h().State
 
@@ -51784,42 +51857,67 @@ const an = a.d()
 const c = getconnections(an.ServerMonsterEvent.OnClientEvent)[1]
 const d = c and c.Function
 local e
-const function f(g, ...)
-const h = g.Action
+local function f(g)
+	if
+		type(g) ~= "table"
+		or g.Action ~= "Kill"
+		or not ac.autofarm
+		or not aj.Active
+		or ac.stop_everything
+	then
+		return
+	end
+	local h, j = pcall(
+		ai.Observe,
+		g,
+		aj,
+		ad.Items,
+		ac,
+		ak.Find,
+		os.clock(),
+		workspace:GetServerTimeNow()
+	)
+	if h and j then
+		am.CancelTask1"mob_loot"
+end
+end
 
-	if h == "Kill" then
-		
+local g = an.ServerMonsterEvent.OnClientEvent
+local h = g.Connect
+if h then
+a.f()
+.Add("atlasMobDrops", g:Connect(f))
+end
+const function j(k, ...)	const l = k.Action
 
+if l == "Kill" then
 
-const j = g.Spawner
-		const k = g.KillTime
+const m = k.Spawner
+		const n = k.KillTime
 
-
-const l, m = pcall(workspace.GetServerTimeNow, workspace)
+const o, p = pcall(workspace.GetServerTimeNow, workspace)
 		if
-			l
-			and type(j) == "string"
-			and j ~= ""
-			and type(k) == "number"
-			and ah(k, m)
-			and k > (ag[j] or 0)
+			o
+			and type(m) == "string"
+			and m ~= ""
+			and type(n) == "number"
+			and ah(n, p)
+			and n > (ag[m] or 0)
 		then
-			ag[j] = k
+			ag[m] = n
 		end
-		if l and ac.autofarm and aj.Active then
-
-local n, o = pcall(ai.Observe, g, aj, ad.Items, ac, ak.Find, os.clock(), m)
-			if n and o then am.CancelTask1"mob_loot"end
+		if o and not h then
+			f(k)
 		end
-	elseif h == "Damage" and ac.hide_main then
+	elseif l == "Damage" and ac.hide_main then
 		return
 	end
 
-	return e(g, ...)
+return e(k, ...)
 end
 
 if d then
-	e = hookfunction(d, newcclosure(f))
+	e = hookfunction(d, newcclosure(j))
 	ae[d] = true
 end
 return nil
@@ -52518,6 +52616,7 @@ const M = h[z] == nil
 			end
 
 h[z] = {
+				Spawned = os.clock(),
 				End = os.clock() + x,
 				Bucket1 = E,
 				Bucket2 = F,
@@ -52527,14 +52626,18 @@ h[z] = {
 				NormalBucket = I,
 				NormalValue = J,
 			}
+			local N = f.AwaitDrop
+   if N and N.field == C and os.clock() <= N.admitUntil and M then
+    ah.CancelTask1"mob_loot"
+end
 
-local N = if E == D.TokenLink then "token_link"
+local O = if E == D.TokenLink then "token_link"
 				elseif E == D.PriorityToken then "prio_token" else nil
-			if B and ae.score(ad,"Sticker")==0 or N=="token_link" and ae.score(ad,"Token Link")==0 then N=nil end
- if M and N and ag.Root and ai(
-				ag, ad, ah, C, y, x, N, ak(ag.Root.Position), aj()
+			if B and ae.score(ad,"Sticker")==0 or O=="token_link" and ae.score(ad,"Token Link")==0 then O=nil end
+ if M and O and ag.Root and ai(
+				ag, ad, ah, C, y, x, O, ak(ag.Root.Position), aj()
 			) then
-				ah.CancelTask2(N)
+				ah.CancelTask2(O)
 			end
 		end
 
@@ -58321,126 +58424,176 @@ local ah = a.b9()
 local ai = a.cj()
 local aj = a.b8()
 local ak = a.ca()
-local am = a.o()
+local am = a.a()
+.RunService
+local an = a.o()
 
-local function an(c)
-	return ad.Root and ad.Humanoid and ad.Humanoid.Health > 0
-		and not c.Cancelled and not am() and not ac.stop_everything
-end
 local function c(d)
-	return ah.loot or ai.Current(d)
+	return ad.Root
+		and ad.Humanoid
+		and ad.Humanoid.Health > 0
+		and not d.Cancelled
+		and not an()
+		and not ac.stop_everything
 end
-local function d(e, f)
-	if ah.loot == e then ah.loot = nil else ai.Remove(e) end
-	return c(f) == nil
+local function d(e)
+	return ah.loot or ai.Current(e)
 end
-local function e(f,g)
-	local h,j=f.X-g.X,f.Z-g.Z
-	return h*h+j*j
-end
-
-ab.Add("mob_loot", function(f)
-	if not an(f) then return true end
-	local g = os.clock()
-	if ac.windy then ah.Transition(ag.WindyMob, ae.Find, g) elseif ah.loot then ah.Reset() end
-	local h = c(g)
-	if not h then return true end
-	if h.mondo and not (ac.mondo and ac.mondo_loot) then return d(h,g) end
- local j = h.field == "None"
-	if g >= h.deadline or (not j and not ae.FieldNames[h.field]) then
-		return d(h, g)
+local function e(f, g)
+	if ag.AwaitDrop == f then
+		ag.AwaitDrop = nil
 	end
-	h.namedLoot = ai.namedLoot
-	ah.Capture(h, ag.Field, ag.TokensIdMap, g)
-	local k, l = ad.Root, ad.Humanoid
-	local m = l.FloorMaterial ~= Enum.Material.Air
-	if not next(h.records) then
-		if g > h.admitUntil then return d(h, g) end
+	if ah.loot == f then
+		ah.loot = nil
+	else
+		ai.Remove(f)
+	end
+	return d(g) == nil
+end
+local function f(g, h)
+	local j, k = g.X - h.X, g.Z - h.Z
+	return j * j + k * k
+end
 
-if m then ah.Step(l, k.Position, k.Position) end
+ab.Add("mob_loot", function(g)
+	if not c(g) then
+		return true
+	end
+	local h = os.clock()
+	if ac.windy then
+		ah.Transition(ag.WindyMob, ae.Find, h)
+	elseif ah.loot then
+		ah.Reset()
+	end
+	local j = d(h)
+	if not j then
+		ag.AwaitDrop = nil
+		return true
+	end
+
+am.PreRender:Wait()
+	if not c(g) then
+		return true
+	end
+	h = os.clock()
+	if d(h) ~= j then
 		return false
 	end
-	local n = ae.Find(k.Position) or "None"
-	if j then
+	if j.mondo and not (ac.mondo and ac.mondo_loot) then
+		return e(j, h)
+	end
+	local k = j.field == "None"
+	if h >= j.deadline or (not k and not ae.FieldNames[j.field]) then
+		return e(j, h)
+	end
+	j.namedLoot = ai.namedLoot
+	ah.Capture(j, ag.Field, ag.TokensIdMap, h)
+	local l, m = ad.Root, ad.Humanoid
+	local n = m.FloorMaterial ~= Enum.Material.Air
+	if not next(j.records) then
+		if h > j.admitUntil then
+			return e(j, h)
+		end
+		if j.kill and h - j.start > 0.45 then
 
-if n ~= "None" or not h.origin or e(k.Position, h.origin) > (h.radius or 35)^2 then
-			return d(h, g)
+ag.AwaitDrop = j
+			return true
+		end
+
+if n then
+			ah.Step(m, l.Position, l.Position)
+		end
+		return false
+	end
+	ag.AwaitDrop = nil
+	local o = ae.Find(l.Position) or "None"
+	if k then
+
+if o ~= "None" or not j.origin or f(l.Position, j.origin) > (j.radius or 35) ^ 2 then
+			return e(j, h)
 		end
 	else
-		ae.Set(h.field)
+		ae.Set(j.field)
 	end
 	if ad.Console then
-		ad.Console.Status(true, "Collecting " .. (h.label or "mob") .. " loot in", if j then "local area" else h.field)
+		ad.Console.Status(
+			true,
+			"Collecting " .. (j.label or "mob") .. " loot in",
+			if k then "local area" else j.field
+		)
 	end
-	if not m then return false end
-	if n ~= h.field then
-		if g >= h.nextTravel and ad.FieldPosition then
-			h.nextTravel = g + 2
-			ak.Move(ad.FieldPosition, h.field)
+	if not n then
+		return false
+	end
+	if o ~= j.field then
+		if h >= j.nextTravel and ad.FieldPosition then
+			j.nextTravel = h + 2
+			ak.Move(ad.FieldPosition, j.field)
 		end
 		return false
 	end
-	local function o(p)
-		if j and h.origin and e(p,h.origin) > (h.radius or 35)^2 then return nil end
-		return ae.Find(p) or "None"
+	local function p(q)
+		if k and j.origin and f(q, j.origin) > (j.radius or 35) ^ 2 then
+			return nil
+		end
+		return ae.Find(q) or "None"
 	end
-	local p, q = ah.Escape(k.Position, ag.Avoid, h.field, o)
-	if q then
-		ah.Step(l, k.Position, p or k.Position)
-		return false
-	end
-	local r = if j then nil else aj.current(ad, ag, ac)
+	local q, r = ah.Escape(l.Position, ag.Avoid, j.field, p)
 	if r then
-		local s = aj.destination(r, k.Position)
-		if s then
-			ah.Step(l,k.Position,if ah.SafeRoute(k.Position,s,ag.Avoid) then s else k.Position)
+		ah.Step(m, l.Position, q or l.Position)
+		return false
+	end
+	local s = if k then nil else aj.current(ad, ag, ac)
+	if s then
+		local t = aj.destination(s, l.Position)
+		if t then
+			ah.Step(
+				m,
+				l.Position,
+				if ah.SafeRoute(l.Position, t, ag.Avoid) then t else l.Position
+			)
 			return false
 		end
 	end
-	local s, t, u = ah.LootTarget(h, k.Position, g, l.WalkSpeed)
-	if s then
-		if o(s.pos) ~= h.field or not ah.SafeRoute(k.Position,s.pos,ag.Avoid)
-			or (r and aj.blocked(r,k.Position,s.pos))
-		then
-			s.retryAt=g+0.8;h.target=nil
-			ah.Step(l,k.Position,k.Position)
-			return false
-		end
-		if h.target ~= t or h.targetRecord ~= s.record then
-			h.target, h.targetRecord, h.started, h.best = t, s.record, g, u
-		elseif u < h.best - 1 then
-			h.started, h.best = g, u
-		end
-		if h.mondo then
-   h.lastTargetAt=g
-  end
-  if h.mondo and u<=2 then
 
-s.retryAt=g+0.65
-   h.target=nil
-  elseif g - h.started >= (if h.mondo then 1.25 else 4) then
-			s.retryAt = g + 1.5
-			h.target = nil
-			local v = if u <= 2 then Vector3.new(4, 0, 0) else Vector3.zero
-			local w = k.Position + v
-			local x = o(w)==h.field and ah.SafeRoute(k.Position,w,ag.Avoid)
-				and (not r or not aj.blocked(r,k.Position,w))
-			ah.Step(l, k.Position, if x then w else k.Position)
+for t = 1, 8 do
+		local u, v, w = ah.LootTarget(j, l.Position, h, m.WalkSpeed)
+		if not u then
+			if h > j.admitUntil and h - (j.lastTargetAt or j.start) > 1 then
+				return e(j, h)
+			end
+			break
+		end
+		if
+			p(u.pos) ~= j.field
+			or not ah.SafeRoute(l.Position, u.pos, ag.Avoid)
+			or (s and aj.blocked(s, l.Position, u.pos))
+		then
+			u.retryAt = h + 0.5
+			continue
+		end
+		if j.target ~= v or j.targetRecord ~= u.record then
+			j.target, j.targetRecord, j.started, j.best = v, u.record, h, w
+		elseif w < j.best - 1 then
+			j.started, j.best = h, w
+		end
+		j.lastTargetAt = h
+		if w > 2 and h - j.started < 1.1 then
+			ah.Step(m, l.Position, u.pos)
 			return false
 		end
-		ah.Step(l,k.Position,if u<=2 then k.Position else s.pos)
-	else
-  if h.mondo and g > math.max(h.admitUntil, (h.lastTargetAt or h.start)+2) then
-   return d(h,g)
-  end
-  ah.Step(l,k.Position,k.Position)
- end
+		u.attempts = (u.attempts or 0) + 1
+		u.abandoned = u.attempts >= 3
+		u.retryAt = h + 0.5
+		j.target = nil
+	end
+	ah.Step(m, l.Position, l.Position)
 
 return false
 end)
 ab.EnabledTasks.mob_loot = true
-return nil end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local function aa()
 return nil
+end a.c7=function()local ab=a.cache.c7 if not ab then ab={c=aa()}a.cache.c7=ab end return ab.c end end do local function aa()return nil
 end a.c8=function()local ab=a.cache.c8 if not ab then ab={c=aa()}a.cache.c8=ab end return ab.c end end do local function aa()
 return nil
 end a.c9=function()local ab=a.cache.c9 if not ab then ab={c=aa()}a.cache.c9=ab end return ab.c end end do local function aa()
