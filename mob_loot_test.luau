@@ -71,4 +71,46 @@ collect(12);now=41;check(loot({})==true and not Control.loot,"Windy released")
 -- Non-acknowledged, uncollectable drop cannot indefinitely block the schedule.
 state.Root.Position=pos(40);now=42;serverNow+=8;token("Rose Field","ItemToken",13,60,1000);kill("Scorpion","RoseBush",serverNow);check(loot({})==false);now=68;check(loot({})==true and items.TokensIdMap[13],"hard deadline releases queue without fake collect")
 check(forwarded==11,"original server handler forwarded")
-print("Unified mob loot checks:",n)
+print("Unified mob loot checks:",n)-- Mondo: collect all ground token groups even when honey farming is off.
+local mountain="Mountain Top Field"
+local top=bucket()
+top.BuffToken={}
+top.TokenLink={}
+items.Field[mountain]=top
+settings.mondo=true
+settings.mondo_loot=true
+settings.honey_tokens=false
+now=80
+for i,k in {"Sticker","ItemToken","TreatToken","PriorityToken","Token","TokenLink","BuffToken"} do
+ token(mountain,k,100+i,20+i,105)
+end
+top.BuffToken[107]={Pos=pos(27),Name="Focus"}
+token(mountain,"Token",108,25,79)
+check(MobLoot.Observe({Action="Kill",MonsterType="Mondo Chick"},state,items,settings,find,now,serverNow),"Mondo event opens loot")
+MobLoot.OpenMondo(items,now)
+local session=MobLoot.Current(now)
+check(#MobLoot.queue==1 and session.mondo and not session.records[108],"Mondo deduplicated and expired token excluded")
+for id=101,107 do check(session.records[id] and session.records[id].pos.X==id-80,"Mondo group "..id) end
+check(session.records[106].priority < session.records[105].priority,"links before ordinary drops")
+for id=101,107 do collect(id) end
+Control.Capture(session,items.Field,items.TokensIdMap,now+1)
+check(not next(session.records),"collected items released")
+token(mountain,"Token",109,40,120)
+Control.Capture(session,items.Field,items.TokensIdMap,now+2)
+check(session.records[109],"late unclassified drop")
+collect(109)
+now+=7
+check(loot({})==true and not MobLoot.Current(now),"empty Mondo field releases before 40s")
+field.FieldNames[mountain]=true
+field.Find=function()return mountain end
+state.Root.Position=pos(20)
+now=90
+token(mountain,"TokenLink",110,20,120)
+token(mountain,"TreatToken",111,35,120)
+MobLoot.OpenMondo(items,now)
+loot({})
+now+=0.05
+loot({})
+check(direction.X>0 and MobLoot.Current(now).target==111,"Mondo moves toward treats instead of waiting over a Link")
+settings.mondo_loot=false
+check(loot({})==true and not MobLoot.Current(now),"toggle releases Mondo")

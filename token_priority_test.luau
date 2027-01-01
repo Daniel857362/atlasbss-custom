@@ -157,4 +157,8 @@ for _,icon in hookReq("@s/utils/constants/bear_morph") do
  checkAbility("Bear Morph",(icon:gsub("rbxassetid://","http://www.roblox.com/asset/?id=")))
 end
 checkAbility("Rage","rbxassetid://1442700745")
+for i,asset in {"1472135114","2028574353","1629547638"} do
+ spawn(80+i,"https://www.roblox.com/asset/?id="..asset)
+ check((if i==3 then buckets.TokenLink else buckets.TreatToken)[80+i]~=nil,"URL token "..asset)
+end
 print("Token priority checks: "..n.." passed")

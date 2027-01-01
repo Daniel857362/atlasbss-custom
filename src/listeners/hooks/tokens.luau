@@ -25,7 +25,7 @@ const token_names: { [string]: string? } = {}
 for _, list in { AbilityTokens, PriorityTokens.Ability, PriorityTokens.Loot, PriorityTokens.Treats } do
 	for _, token in list do
 		token_names[`rbxassetid://{token.Icon}`] = token.Name
-		token_names[`http://www.roblox.com/asset/?id={token.Icon}`] = token.Name
+
 	end
 end
 
@@ -36,7 +36,8 @@ end
 const item_icons: { [string]: boolean? } = {}
 for _, decal in require("@s/services").ReplicatedStorage.EggTypes:GetChildren() do
 	if decal:IsA("Decal") then
-		item_icons[decal.Texture] = true
+		local asset = string.match(decal.Texture, "%d+")
+		item_icons[asset or decal.Texture] = true
 	end
 end
 
@@ -44,8 +45,8 @@ const buff_tokens: { read [string]: string? } = {
 	["rbxassetid://1629649299"] = "Focus",
 	["rbxassetid://1472256444"] = "Baby Love",
 	["rbxassetid://4097473201"] = "Dark Heat",
-	["http://www.roblox.com/asset/?id=253828517"] = "Melody",
-	["http://www.roblox.com/asset/?id=4528208186"] = "Flame Fuel",
+	["rbxassetid://253828517"] = "Melody",
+	["rbxassetid://4528208186"] = "Flame Fuel",
 	["rbxassetid://8173559749"] = "Precision",
 	["rbxassetid://1442859163"] = "Red Boost",
 	["rbxassetid://1442863423"] = "Blue Boost",
@@ -80,17 +81,18 @@ const function on_event(name: string, t: unknown): ...unknown
 			local normal_bucket: Types.TokenBucket?
 			local normal_value: any
 
-			if icon == HONEY or icon == TREAT then
+			local asset = string.match(tostring(icon), "%d+")
+			local canonical = if asset then "rbxassetid://" .. asset else icon
+			if canonical == HONEY or canonical == TREAT then
 				bucket1 = field_bucket.TreatToken
-			elseif icon == TOKEN_LINK then
+			elseif canonical == TOKEN_LINK then
 				bucket1 = field_bucket.TokenLink
 			elseif rainbow then
 				bucket1 = field_bucket.PriorityToken
 				bucket2 = field_bucket.Sticker
 			else
-				const buff_name = buff_tokens[icon]
-				const asset = string.match(tostring(icon), "%d+")
-				token_name = token_names[icon] or (asset and token_names["rbxassetid://"..asset])
+				const buff_name = buff_tokens[canonical]
+				token_name = token_names[canonical]
 				if buff_name then
 					bucket1 = field_bucket.BuffToken
 					value = { Pos = pos, Name = buff_name }
@@ -102,7 +104,7 @@ const function on_event(name: string, t: unknown): ...unknown
 					end
 				end
 
-				if item_icons[icon] then
+				if item_icons[asset or icon] then
 					bucket2 = field_bucket.ItemToken
 				end
 			end

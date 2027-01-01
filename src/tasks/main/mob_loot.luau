@@ -31,7 +31,8 @@ Manager.Add("mob_loot", function(context)
 	if S.windy then Control.Transition(Items.WindyMob, Field.Find, now) elseif Control.loot then Control.Reset() end
 	local loot = pending(now)
 	if not loot then return true end
-	local outside = loot.field == "None"
+	if loot.mondo and not (S.mondo and S.mondo_loot) then return release(loot,now) end
+ local outside = loot.field == "None"
 	if now >= loot.deadline or (not outside and not Field.FieldNames[loot.field]) then
 		return release(loot, now)
 	end
@@ -97,7 +98,14 @@ Manager.Add("mob_loot", function(context)
 		elseif distance < loot.best - 1 then
 			loot.started, loot.best = now, distance
 		end
-		if now - loot.started >= 4 then
+		if loot.mondo then
+   loot.lastTargetAt=now
+  end
+  if loot.mondo and distance<=2 then
+   -- Keep the record until Collect, but move on to the next reachable drop.
+   item.retryAt=now+0.65
+   loot.target=nil
+  elseif now - loot.started >= (if loot.mondo then 1.25 else 4) then
 			item.retryAt = now + 1.5
 			loot.target = nil
 			local offset = if distance <= 2 then Vector3.new(4, 0, 0) else Vector3.zero
@@ -109,9 +117,12 @@ Manager.Add("mob_loot", function(context)
 		end
 		Control.Step(humanoid,root.Position,if distance<=2 then root.Position else item.pos)
 	else
-		Control.Step(humanoid,root.Position,root.Position)
-	end
-	-- No automatic local collection acknowledgement and no fallback farming.
+  if loot.mondo and now > math.max(loot.admitUntil, (loot.lastTargetAt or loot.start)+2) then
+   return release(loot,now)
+  end
+  Control.Step(humanoid,root.Position,root.Position)
+ end
+ -- No automatic local collection acknowledgement and no fallback farming.
 	-- Slot #4 is below RBC but above quest/reward/mob/field tasks.
 	return false
 end)

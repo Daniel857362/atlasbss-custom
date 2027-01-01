@@ -50074,101 +50074,113 @@ if ak and ak ~= ai.field then
 	return false
 end
 
-ab.Capture=function(af, ag, ah, ai)
-local aj = ag[af.field]
-	if not aj then
+local af = {"Sticker","ItemToken","TreatToken","PriorityToken","Token"}
+local ag = {"Sticker","ItemToken","TreatToken","PriorityToken","Token","TokenLink","BuffToken"}
+local function ah(ai)
+ return if type(ai)=="table" and ai.Pos then ai.Pos else ai
+end
+ab.Capture=function(ai, aj, ak, al)
+local am = aj[ai.field]
+	if not am then
 		return
 	end
-	if ai <= af.admitUntil then
-		for ak, al in { "Sticker", "ItemToken", "TreatToken", "PriorityToken", "Token" } do
-			local am = if ak >= 4 then 2 else ak
-			local an = aj[al] or {}
-			for b, c in an do
-				local d = ah[b]
-				if d and type(d.End) == "number" and d.End > ai and typeof(c) == "Vector3" then
-					if ak >= 4 and (not af.namedLoot or not d.Name or not af.namedLoot[d.Name]) then continue end
-					if af.origin and af.radius then
-						local e,f=c.X-af.origin.X,c.Z-af.origin.Z
-						if e*e+f*f>af.radius*af.radius then continue end
+	if al <= ai.admitUntil then
+		local an = if ai.mondo then ag else af
+  for b, c in an do
+
+local d = am[c] or {}
+			for e, f in d do
+    local g=ah(f)
+				local h = ak[e]
+				if h and type(h.End) == "number" and h.End > al and typeof(g) == "Vector3" then
+					local j = if b >= 4 then 2 else b
+     if b >= 4 and not (ai.namedLoot and h.Name and ai.namedLoot[h.Name]) then
+      if not ai.mondo then continue end
+
+j = if c=="TokenLink" then 1 elseif c=="Token" then 4 else 5
+     end
+					if ai.origin and ai.radius then
+						local k,l=g.X-ai.origin.X,g.Z-ai.origin.Z
+						if k*k+l*l>ai.radius*ai.radius then continue end
 					end
-					local e = af.records[b]
-					if not e or e.record ~= d then
-						af.records[b] = { record = d, bucket = an, pos = c, priority = am }
-						af.admitUntil =
-							math.min(af.start + ad, math.max(af.admitUntil, ai + 1.5))
-					elseif am < e.priority then
-						e.bucket, e.priority, e.pos = an, am, c
+					local k = ai.records[e]
+					if not k or k.record ~= h then
+						ai.records[e] = { record = h, bucket = d, pos = g, priority = j }
+						ai.admitUntil =
+							math.min(ai.start + ad, math.max(ai.admitUntil, al + 1.5))
+					elseif j < k.priority then
+						k.bucket, k.priority, k.pos = d, j, g
 					end
 				end
 			end
 		end
 	end
-	for ak, al in af.records do
-		if ah[ak] ~= al.record or al.record.End <= ai or not al.bucket[ak] then
-			af.records[ak] = nil
+	for an, b in ai.records do
+		if ak[an] ~= b.record or b.record.End <= al or not b.bucket[an] then
+			ai.records[an] = nil
 		else
-			al.pos = al.bucket[ak]
+			b.pos = ah(b.bucket[an])
 		end
 	end
 end
 
-ab.LootTarget=function(af, ag, ah, ai)
-local aj, ak, al
-	local am = false
-	for an, b in af.records do
-		local c = b.pos - ag
-		local d = Vector3.new(c.X, 0, c.Z).Magnitude
+ab.LootTarget=function(ai, aj, ak, al)
+local am, an, b
+	local c = false
+	for d, e in ai.records do
+		local f = e.pos - aj
+		local g = Vector3.new(f.X, 0, f.Z).Magnitude
 
-if b.record.End > ah then
-			am = true
+if e.record.End > ak then
+			c = true
 		end
-		if b.retryAt and ah < b.retryAt or b.record.End - ah < d / math.max(ai, 1) then
+		if e.retryAt and ak < e.retryAt or e.record.End - ak < g / math.max(al, 1) then
 			continue
 		end
-		if not aj or b.priority < aj.priority or b.priority == aj.priority and d < al then
-			aj, ak, al = b, an, d
+		if not am or e.priority < am.priority or e.priority == am.priority and g < b then
+			am, an, b = e, d, g
 		end
 	end
-	return aj, ak, al, am
+	return am, an, b, c
 end
 
-local function af(ag)
-	return Vector3.new(ag.X, 0, ag.Z)
+local function ai(aj)
+	return Vector3.new(aj.X, 0, aj.Z)
 end
 
-local function ag(ah)
-	if typeof(ah) == "Vector3" then
-		return ah
+local function aj(ak)
+	if typeof(ak) == "Vector3" then
+		return ak
 	end
-	if typeof(ah) == "Instance" and ah:IsA"BasePart"and ah.Parent then
-		return ah.Position
+	if typeof(ak) == "Instance" and ak:IsA"BasePart"and ak.Parent then
+		return ak.Position
 	end
 end
 
-local function ah(ai, aj)
-	local ak = math.huge
-	for al, am in aj do
-		local an = ag(al)
-		if an and type(am) == "number" and am > 0 then
-			ak = math.min(ak, (af(ai) - af(an)).Magnitude - am)
+local function ak(al, am)
+	local an = math.huge
+	for b, c in am do
+		local d = aj(b)
+		if d and type(c) == "number" and c > 0 then
+			an = math.min(an, (ai(al) - ai(d)).Magnitude - c)
 		end
 	end
-	return ak
+	return an
 end
 
-local function ai(aj, ak, al)
-	local am, an = af(aj), af(ak)
-	local b = an - am
-	local c = b:Dot(b)
-	for d, e in al do
-		local f = ag(d)
-		if not f or type(e) ~= "number" or e <= 0 then
+local function al(am, an, b)
+	local c, d = ai(am), ai(an)
+	local e = d - c
+	local f = e:Dot(e)
+	for g, h in b do
+		local j = aj(g)
+		if not j or type(h) ~= "number" or h <= 0 then
 			continue
 		end
-		local g = af(f)
-		if (am - g).Magnitude > e then
-			local h = if c > 0 then math.clamp((g - am):Dot(b) / c, 0, 1) else 0
-			if (am + b * h - g).Magnitude < e then
+		local k = ai(j)
+		if (c - k).Magnitude > h then
+			local l = if f > 0 then math.clamp((k - c):Dot(e) / f, 0, 1) else 0
+			if (c + e * l - k).Magnitude < h then
 				return true
 			end
 		end
@@ -50176,50 +50188,50 @@ local function ai(aj, ak, al)
 	return false
 end
 
-ab.SafeRoute=function(aj, ak, al)
-return not ai(aj, ak, al)
+ab.SafeRoute=function(am, an, b)
+return not al(am, an, b)
 end
 
-ab.Escape=function(aj, ak, al, am)
-local an = ah(aj, ak)
-	if an > 3 then
+ab.Escape=function(am, an, b, c)
+local d = ak(am, an)
+	if d > 3 then
 		return nil, false
 	end
-	local b, c
-	for d, e in { 8, 14, 20 } do
-		for f = 0, 15 do
-			local g = math.pi * 2 * f / 16
-			local h = aj + Vector3.new(math.cos(g) * e, 0, math.sin(g) * e)
-			if am(h) ~= al or ai(aj, h, ak) then
+	local e, f
+	for g, h in { 8, 14, 20 } do
+		for j = 0, 15 do
+			local k = math.pi * 2 * j / 16
+			local l = am + Vector3.new(math.cos(k) * h, 0, math.sin(k) * h)
+			if c(l) ~= b or al(am, l, an) then
 				continue
 			end
-			local j = ah(h, ak)
-			if j > an + 0.5 then
-				local k = math.min(j, 5) * 10 - e
-				if not c or k > c then
-					b, c = h, k
+			local m = ak(l, an)
+			if m > d + 0.5 then
+				local n = math.min(m, 5) * 10 - h
+				if not f or n > f then
+					e, f = l, n
 				end
 			end
 		end
 	end
-	return b, true
+	return e, true
 end
 
-ab.Knockback=function(aj, ak, al, am, an)
-if not aj then
+ab.Knockback=function(am, an, b, c, d)
+if not am then
 		return false
 	end
-	local b = af(aj)
-	if b.Magnitude <= math.max(20, ak * 1.6) then
+	local e = ai(am)
+	if e.Magnitude <= math.max(20, an * 1.6) then
 		return false
 	end
 
-return not al or (an ~= nil and b:Dot(af(am - an)) > 0)
+return not b or (d ~= nil and e:Dot(ai(c - d)) > 0)
 end
 
-ab.Step=function(aj, ak, al)
-local am = af(al - ak)
-	aj:Move(if am.Magnitude > 0.25 then am.Unit else Vector3.zero, false)
+ab.Step=function(am, an, b)
+local c = ai(b - an)
+	am:Move(if c.Magnitude > 0.25 then c.Unit else Vector3.zero, false)
 end
 
 return ab
@@ -51697,6 +51709,26 @@ end
 ae.Reset=function()
 table.clear(ae.queue);table.clear(ag);table.clear(ah)
 end
+
+ae.OpenMondo=function(am, an)
+local c = "Mountain Top Field"
+ if not am.Field[c] then return false end
+ ae.Current(an)
+ for d,e in ae.queue do
+  if e.mondo and e.deadline > an then
+   ab.Capture(e,am.Field,am.TokensIdMap,an)
+   return true
+  end
+ end
+ if #ae.queue>=8 then return false end
+ local d=ab.NewLoot(c,an,"Mondo Chick")
+ d.mondo=true
+ d.namedLoot=ae.namedLoot
+ d.deadline=an+40
+ ab.Capture(d,am.Field,am.TokensIdMap,an)
+ table.insert(ae.queue,1,d)
+ return true
+end
 ae.Observe=function(am, an, c, d, e, f, g)
 if type(am)~="table" or am.Action~="Kill" or type(am.MonsterType)~="string" or am.MonsterType=="" then return false end
 	if am.Amount~=nil and (type(am.Amount)~="number" or am.Amount~=am.Amount or am.Amount<1 or am.Amount>100) then return false end
@@ -51714,10 +51746,13 @@ local h=am.MonsterType=="Windy Bee" or am.MonsterType=="Wild Windy Bee"
 		if ah[l] and f-ah[l]<0.75 then return false end
 		ah[l]=f
 	end
-	ae.Current(f)
+	if d.mondo and am.MonsterType:find("Mondo Chick",1,true) then
+  return d.mondo_loot == true and ae.OpenMondo(c,f)
+ end
+ ae.Current(f)
 
 for n,o in ae.queue do
-		if o.field==j and f<o.admitUntil and ((not o.origin and not k) or (o.origin and k and ai(o.origin,k)<=15)) then
+		if not o.mondo and o.field==j and f<o.admitUntil and ((not o.origin and not k) or (o.origin and k and ai(o.origin,k)<=15)) then
 			o.admitUntil=math.min(o.start+6,math.max(o.admitUntil,f+3))
 			ab.Capture(o,c.Field,c.TokensIdMap,f)
 			return true
@@ -52392,8 +52427,8 @@ const k= {}
 for l, m in { an, c.Ability, c.Loot, c.Treats } do
 	for n, o in m do
 		k[`rbxassetid://{o.Icon}`] = o.Name
-		k[`http://www.roblox.com/asset/?id={o.Icon}`] = o.Name
-	end
+
+end
 end
 
 for l, m in am do
@@ -52404,7 +52439,8 @@ const l= {}
 for m, n in a.a()
 .ReplicatedStorage.EggTypes:GetChildren() do
 	if n:IsA"Decal"then
-		l[n.Texture] = true
+		local o = string.match(n.Texture, "%d+")
+		l[o or n.Texture] = true
 	end
 end
 
@@ -52412,8 +52448,8 @@ const m= {
 	["rbxassetid://1629649299"] = "Focus",
 	["rbxassetid://1472256444"] = "Baby Love",
 	["rbxassetid://4097473201"] = "Dark Heat",
-	["http://www.roblox.com/asset/?id=253828517"] = "Melody",
-	["http://www.roblox.com/asset/?id=4528208186"] = "Flame Fuel",
+	["rbxassetid://253828517"] = "Melody",
+	["rbxassetid://4528208186"] = "Flame Fuel",
 	["rbxassetid://8173559749"] = "Precision",
 	["rbxassetid://1442859163"] = "Red Boost",
 	["rbxassetid://1442863423"] = "Blue Boost",
@@ -52447,20 +52483,21 @@ local G= y
 local I
 local J
 
-if A == n or A == o then
+local K = string.match(tostring(A), "%d+")
+			local L = if K then "rbxassetid://" .. K else A
+			if L == n or L == o then
 				E = D.TreatToken
-			elseif A == p then
+			elseif L == p then
 				E = D.TokenLink
 			elseif B then
 				E = D.PriorityToken
 				F = D.Sticker
 			else
-				const K = m[A]
-				const L = string.match(tostring(A), "%d+")
-				H = k[A] or (L and k["rbxassetid://"..L])
-				if K then
+				const M = m[L]
+				H = k[L]
+				if M then
 					E = D.BuffToken
-					G = { Pos = y, Name = K }
+					G = { Pos = y, Name = M }
 				end
 				if H then
 					I, J = E, G
@@ -52469,12 +52506,12 @@ if A == n or A == o then
 					end
 				end
 
-if l[A] then
+if l[K or A] then
 					F = D.ItemToken
 				end
 			end
 
-const K = h[z] == nil
+const M = h[z] == nil
 			E[z] = G
 			if F then
 				F[z] = y
@@ -52491,13 +52528,13 @@ h[z] = {
 				NormalValue = J,
 			}
 
-local L = if E == D.TokenLink then "token_link"
+local N = if E == D.TokenLink then "token_link"
 				elseif E == D.PriorityToken then "prio_token" else nil
-			if B and ae.score(ad,"Sticker")==0 or L=="token_link" and ae.score(ad,"Token Link")==0 then L=nil end
- if K and L and ag.Root and ai(
-				ag, ad, ah, C, y, x, L, ak(ag.Root.Position), aj()
+			if B and ae.score(ad,"Sticker")==0 or N=="token_link" and ae.score(ad,"Token Link")==0 then N=nil end
+ if M and N and ag.Root and ai(
+				ag, ad, ah, C, y, x, N, ak(ag.Root.Position), aj()
 			) then
-				ah.CancelTask2(L)
+				ah.CancelTask2(N)
 			end
 		end
 
@@ -58304,7 +58341,8 @@ ab.Add("mob_loot", function(f)
 	if ac.windy then ah.Transition(ag.WindyMob, ae.Find, g) elseif ah.loot then ah.Reset() end
 	local h = c(g)
 	if not h then return true end
-	local j = h.field == "None"
+	if h.mondo and not (ac.mondo and ac.mondo_loot) then return d(h,g) end
+ local j = h.field == "None"
 	if g >= h.deadline or (not j and not ae.FieldNames[h.field]) then
 		return d(h, g)
 	end
@@ -58369,7 +58407,14 @@ if n ~= "None" or not h.origin or e(k.Position, h.origin) > (h.radius or 35)^2 t
 		elseif u < h.best - 1 then
 			h.started, h.best = g, u
 		end
-		if g - h.started >= 4 then
+		if h.mondo then
+   h.lastTargetAt=g
+  end
+  if h.mondo and u<=2 then
+
+s.retryAt=g+0.65
+   h.target=nil
+  elseif g - h.started >= (if h.mondo then 1.25 else 4) then
 			s.retryAt = g + 1.5
 			h.target = nil
 			local v = if u <= 2 then Vector3.new(4, 0, 0) else Vector3.zero
@@ -58381,8 +58426,11 @@ if n ~= "None" or not h.origin or e(k.Position, h.origin) > (h.radius or 35)^2 t
 		end
 		ah.Step(l,k.Position,if u<=2 then k.Position else s.pos)
 	else
-		ah.Step(l,k.Position,k.Position)
-	end
+  if h.mondo and g > math.max(h.admitUntil, (h.lastTargetAt or h.start)+2) then
+   return d(h,g)
+  end
+  ah.Step(l,k.Position,k.Position)
+ end
 
 return false
 end)
@@ -58619,11 +58667,8 @@ const o = not m.Parent and ad.mondo and os.clock() - h < d - 5
 	if o then
 		n.Log"Mondo Chick is dead"
 if ad.mondo_loot then
-			local p = os.clock() + 40
-			while os.clock() < p and ad.mondo and not ag.Cancelled do
-				an{ SkipConvert = true, SkipFlower = true, LootOnly = true }
-task.wait(0.1)
-			end
+a.cj()
+.OpenMondo(ak, os.clock())
 		end
 	end
 	return false
@@ -58637,8 +58682,7 @@ l()
 ac.OnChange("mondo", l)
 
 return nil
-end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local function aa()
-const ab = a.a()
+end a.dg=function()local ab=a.cache.dg if not ab then ab={c=aa()}a.cache.dg=ab end return ab.c end end do local function aa()const ab = a.a()
 const ac = `atlas/_vicious_{ab.LocalPlayer.UserId}.txt`
 
 

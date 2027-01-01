@@ -77,11 +77,7 @@ Manager.Add("mondo", function(context)
 	if killed then
 		console.Log("Mondo Chick is dead")
 		if StateConfig.mondo_loot then
-			local deadline = os.clock() + 40
-			while os.clock() < deadline and StateConfig.mondo and not Context.Cancelled do
-				Farm({ SkipConvert = true, SkipFlower = true, LootOnly = true })
-				task.wait(0.1)
-			end
+			require("@s/features/mob_loot").OpenMondo(Items, os.clock())
 		end
 	end
 	return false

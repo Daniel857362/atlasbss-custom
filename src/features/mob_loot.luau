@@ -42,6 +42,26 @@ end
 function M.Reset()
 	table.clear(M.queue);table.clear(seen);table.clear(recent)
 end
+-- Both the Kill event and model removal can signal the same loot burst.
+function M.OpenMondo(items, now)
+ local field = "Mountain Top Field"
+ if not items.Field[field] then return false end
+ M.Current(now)
+ for _,session in M.queue do
+  if session.mondo and session.deadline > now then
+   Control.Capture(session,items.Field,items.TokensIdMap,now)
+   return true
+  end
+ end
+ if #M.queue>=8 then return false end
+ local session=Control.NewLoot(field,now,"Mondo Chick")
+ session.mondo=true
+ session.namedLoot=M.namedLoot
+ session.deadline=now+40
+ Control.Capture(session,items.Field,items.TokensIdMap,now)
+ table.insert(M.queue,1,session)
+ return true
+end
 function M.Observe(data, state, items, settings, find, now, serverNow)
 	if type(data)~="table" or data.Action~="Kill" or type(data.MonsterType)~="string" or data.MonsterType=="" then return false end
 	if data.Amount~=nil and (type(data.Amount)~="number" or data.Amount~=data.Amount or data.Amount<1 or data.Amount>100) then return false end
@@ -60,10 +80,13 @@ function M.Observe(data, state, items, settings, find, now, serverNow)
 		if recent[key] and now-recent[key]<0.75 then return false end
 		recent[key]=now
 	end
-	M.Current(now)
-	-- Merge nearby simultaneous kills without extending a session indefinitely.
+	if settings.mondo and data.MonsterType:find("Mondo Chick",1,true) then
+  return settings.mondo_loot == true and M.OpenMondo(items,now)
+ end
+ M.Current(now)
+ -- Merge nearby simultaneous kills without extending a session indefinitely.
 	for _,session in M.queue do
-		if session.field==field and now<session.admitUntil and ((not session.origin and not origin) or (session.origin and origin and flatDistance(session.origin,origin)<=15)) then
+		if not session.mondo and session.field==field and now<session.admitUntil and ((not session.origin and not origin) or (session.origin and origin and flatDistance(session.origin,origin)<=15)) then
 			session.admitUntil=math.min(session.start+6,math.max(session.admitUntil,now+3))
 			Control.Capture(session,items.Field,items.TokensIdMap,now)
 			return true

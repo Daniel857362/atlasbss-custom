@@ -74,19 +74,31 @@ end
 
 -- The game token event has no owner/source field. Collect bounded observed loot
 -- from the previous combat field, not arbitrary future ability tokens.
+local normalBuckets = {"Sticker","ItemToken","TreatToken","PriorityToken","Token"}
+local mondoBuckets = {"Sticker","ItemToken","TreatToken","PriorityToken","Token","TokenLink","BuffToken"}
+local function tokenPosition(entry)
+ return if type(entry)=="table" and entry.Pos then entry.Pos else entry
+end
 function C.Capture(session, fields, tokenMap, now)
 	local field = fields[session.field]
 	if not field then
 		return
 	end
 	if now <= session.admitUntil then
-		for index, name in { "Sticker", "ItemToken", "TreatToken", "PriorityToken", "Token" } do
-			local priority = if index >= 4 then 2 else index
+		local buckets = if session.mondo then mondoBuckets else normalBuckets
+  for index, name in buckets do
+
 			local bucket = field[name] or {}
-			for id, pos in bucket do
+			for id, entry in bucket do
+    local pos=tokenPosition(entry)
 				local record = tokenMap[id]
 				if record and type(record.End) == "number" and record.End > now and typeof(pos) == "Vector3" then
-					if index >= 4 and (not session.namedLoot or not record.Name or not session.namedLoot[record.Name]) then continue end
+					local priority = if index >= 4 then 2 else index
+     if index >= 4 and not (session.namedLoot and record.Name and session.namedLoot[record.Name]) then
+      if not session.mondo then continue end
+      -- Links can sweep the field. Keep abilities behind real drops.
+      priority = if name=="TokenLink" then 1 elseif name=="Token" then 4 else 5
+     end
 					if session.origin and session.radius then
 						local dx,dz=pos.X-session.origin.X,pos.Z-session.origin.Z
 						if dx*dx+dz*dz>session.radius*session.radius then continue end
@@ -107,7 +119,7 @@ function C.Capture(session, fields, tokenMap, now)
 		if tokenMap[id] ~= item.record or item.record.End <= now or not item.bucket[id] then
 			session.records[id] = nil
 		else
-			item.pos = item.bucket[id]
+			item.pos = tokenPosition(item.bucket[id])
 		end
 	end
 end
