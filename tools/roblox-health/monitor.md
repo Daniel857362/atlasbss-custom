@@ -27,4 +27,30 @@ These are example thresholds, not universal targets. Note when stutters start an
 
 References: [Microsoft: process working set](https://learn.microsoft.com/en-us/windows/win32/procthread/process-working-set) and [monitoring a suspected user-mode leak](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/using-performance-monitor-to-find-a-user-mode-memory-leak).
 
+## Optional stall diagnostics
+
+Use this when diagnosing stuttering later in a long play session. Start when the client is already running. Example: one hour of observations about every 15 seconds (including the first point).
+
+~~~powershell
+.\tools\roblox-health\Measure-RobloxMemory.ps1 -Diagnostics -CsvPath .\roblox-15s.csv
+~~~
+
+Diagnostic mode defaults to 241 samples and a 15-second interval, independent of the regular 145 samples / 300 seconds. For a ~12-hour capture use `-Diagnostics -Samples 2881`. Intervals below ten seconds are refused; each sweep is sequential, with no overlapping queries or catch-up burst if a Windows provider responds slowly. Each row is stamped when the target process is sampled. System counters are read immediately afterwards and are not perfectly simultaneous.
+
+Diagnostic mode appends eight CSV fields:
+
+| Field | Reading |
+| --- | --- |
+| SystemCpuPct | Overall processor busy percentage reported by the Windows provider |
+| MaxCoreCpuPct | Highest logical-CPU busy percentage, not an average |
+| ProcessCpuPct | Roblox CPU seconds gained over elapsed monotonic time, normalized by logical CPUs visible to Windows (or to the monitor if the provider is unavailable). Empty on first sample or after missing samples. |
+| TotalSystemMiB | Physical memory visible to Windows |
+| PagesInputPerSec, PagesOutputPerSec | Pages read from or written to disk by system memory management per second |
+| DiskQueueLength | Current queue length across physical disks (system-wide) |
+| Gpu3dEnginePct | Highest reported 3D-engine utilization for that client PID (not a sum or device-wide GPU usage) |
+
+Unreliable or unavailable counters stay blank, not zero. CIM uses invariant Windows counter names without network access; a missing provider or driver does not stop the rest of the capture. A missing 3D engine cannot be interpreted as idle GPU. These are coarse samples, not frame events. Brief stalls between samples may be missed, memory paging and disk queue activity have several possible causes, and high CPU/GPU utilization alone does not establish a bottleneck or a leak.
+
+See [Microsoft: troubleshoot Windows performance](https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows) for how resource counters fit into a performance investigation.
+
 Developer smoke test: `.\tools\roblox-health\monitor-tests.ps1` uses synthetic readings and a temporary CSV; no game launch or admin rights required.
