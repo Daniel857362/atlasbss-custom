@@ -59,9 +59,13 @@ const accent_backgrounds: {
 	[GuiObject]: boolean?,
 } = setmetatable({}, { __mode = "k" })
 
+local decorate: ((GuiObject) -> ())?
 const function BindMainColor(instance: GuiObject)
 	instance.BackgroundColor3 = MAIN_COLOR
 	accent_backgrounds[instance] = true
+	if decorate then
+		decorate(instance)
+	end
 
 	instance.Destroying:Once(function()
 		accent_backgrounds[instance] = nil
@@ -73,7 +77,9 @@ const function SetMainColor(color: Color3)
 		MAIN_COLOR = color
 
 		for instance in accent_backgrounds do
-			instance.BackgroundColor3 = color
+			if not decorate then
+				instance.BackgroundColor3 = color
+			end
 		end
 	end
 end
@@ -97,6 +103,16 @@ return {
 	end,
 
 	SetMainColor = SetMainColor,
+	SetDecorator = function(fn: ((GuiObject) -> ())?)
+		decorate = fn
+		for obj in accent_backgrounds do
+			if fn then
+				fn(obj)
+			else
+				obj.BackgroundColor3 = MAIN_COLOR
+			end
+		end
+	end,
 	BindMainColor = BindMainColor,
 
 	AddCorner = AddCorner,

@@ -16,6 +16,7 @@ run("lune", {
 	"src/ui_modals/schema/blooms.luau",
 	"src/ui_modals/schema/duped_tokens.luau",
 	"src/ui_modals/schema/farm_priorities.luau",
+	"src/ui_modals/schema/gradient.luau",
 	"src/ui_modals/schema/lobs.luau",
 	"src/ui_modals/schema/materials.luau",
 	"src/ui_modals/schema/memory_match.luau",

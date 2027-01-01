@@ -36,6 +36,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.TextBox("Window Title", "window_title", ""),
 		UI.TextBox("Window Background", "window_background", ""),
 		UI.TextBox("Window Scale", "window_scale", nil, { Number = true }),
+		UI.Switch("Animated Gradient", "ui_gradient", false),
 		UI.ColorPicker("Configure Color", "color", `#{Utils.OriginalColor:ToHex()}`),
 	}, { Enabled_D = true }),
 

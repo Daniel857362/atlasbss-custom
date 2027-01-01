@@ -163,6 +163,7 @@ return function(title_text: string): Types.UI
 
 		const search_items = RenderSchema(self, schema)
 		search.SetItems(search_items)
+		require("@s/library/gradient").bind(screen, require("@s/core/config"), Utils)
 		require("@s/library/language").bind(screen, require("@s/core/config"))
 	end
 

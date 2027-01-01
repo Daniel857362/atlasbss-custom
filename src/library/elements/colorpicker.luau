@@ -73,6 +73,14 @@ return function(
 	local update_from_hsv: ((number, number, number, boolean?) -> ())?
 	local modal_frame: Frame?
 
+	local selected = id
+	if id == "color" then
+		instance.Destroying:Once(Config.Subscribe("ui_gradient", function()
+			if modal_frame then
+				modal_frame:Destroy()
+			end
+		end))
+	end
 	local current_color = initial_color
 	local current_h, current_s, current_v = initial_color:ToHSV()
 
@@ -100,6 +108,14 @@ return function(
 			update_from_hsv = nil
 		end)
 
+		selected = id
+		local choose, second
+		if id == "color" and Config.State.ui_gradient then
+			choose = CreateButton(modal.Box, "Primary Color")
+			second = CreateButton(modal.Box, "Secondary Color")
+			choose.Size = UDim2.new(1, -20, 0, 20)
+			second.Size = choose.Size
+		end
 		const inset = GuiService:GetGuiInset()
 		local hex_update: (Types.ConfigValue) -> ()
 		local rgb_update: (Types.ConfigValue) -> ()
@@ -189,7 +205,7 @@ return function(
 			rgb_update(format_rgb(color))
 
 			if notify and on_changed then
-				on_changed(id, hex)
+				on_changed(selected, hex)
 			end
 		end
 
@@ -204,19 +220,58 @@ return function(
 			end
 		end)
 
-		update_from_hsv(current_h, current_s, current_v)
+		local function selectColor(key)
+			selected = key
+			if choose then
+				choose.BackgroundTransparency = if key == id then 0 else 0.7
+				second.BackgroundTransparency = if key == id then 0.7 else 0
+			end
+			local ok, c = pcall(Color3.fromHex, Config.Values[key])
+			if update_from_hsv then
+				update_from_hsv((if ok then c else initial_color):ToHSV())
+			end
+		end
+		if choose then
+			choose.Activated:Connect(function()
+				selectColor(id)
+			end)
+			second.Activated:Connect(function()
+				selectColor("gradient_secondary")
+			end)
+			modal.Instance.Destroying:Once(Config.Subscribe("gradient_secondary", function(value)
+				if selected == "gradient_secondary" and value ~= "#" .. current_color:ToHex() then
+					selectColor(selected)
+				end
+			end))
+			for _, item in require("@s/ui_modals/schema/gradient").Children[1].Children do
+				if item.Kind == "slider" then
+					local control = CreateSlider(
+						modal.Box,
+						item.Title,
+						item.ID,
+						item.Min,
+						item.Max,
+						Config.Values[item.ID],
+						Config.Set,
+						item.Options
+					)
+					control.Size = UDim2.new(1, -20, 0, 20)
+				end
+			end
+		end
+		selectColor(id)
 		const reset_btn = CreateBarButton(modal.Bar, "Reset", UDim2.new(1, -155, 0, 3.5))
 
 		reset_btn.Activated:Connect(function()
 			if update_from_hsv then
-				const h, s, v = ORIGINAL:ToHSV()
+				const h, s, v = (if selected == id then ORIGINAL else Color3.fromHex(Config.Defaults[selected])):ToHSV()
 				update_from_hsv(h, s, v, true)
 			end
 		end)
 	end)
 
 	Config.GetEvents(id).Update = function(new_value)
-		if type(new_value) == "string" then
+		if selected == id and type(new_value) == "string" then
 			const ok, parsed_color = pcall(Color3.fromHex, new_value)
 
 			if ok and parsed_color:ToHex() ~= current_color:ToHex() then

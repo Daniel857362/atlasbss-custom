@@ -1105,4 +1105,12 @@ return {
 	["button"] = "Кнопка",
 	["label"] = "Подпись",
 	["slider"] = "Ползунок",
+	["Animated Gradient"] = "Анимированный градиент",
+	["Gradient"] = "Градиент",
+	["Primary Color"] = "Основной цвет",
+	["Secondary Color"] = "Дополнительный цвет",
+	["Primary intensity (%)"] = "Яркость основного (%)",
+	["Secondary intensity (%)"] = "Яркость второго (%)",
+	["Primary transition (ms)"] = "К основному (мс)",
+	["Secondary transition (ms)"] = "Ко второму (мс)",
 }

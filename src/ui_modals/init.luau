@@ -24,6 +24,7 @@ return {
 	),
 
 	Schemas = {
+		require("@s/ui_modals/schema/gradient"),
 		require("@s/ui_modals/schema/blooms"),
 		require("@s/ui_modals/schema/duped_tokens"),
 		require("@s/ui_modals/schema/farm_priorities"),
