@@ -61,3 +61,20 @@ for _, f in p.embeds[1].fields do
 	assert(#f.value <= 1024)
 end
 print("PASS emoji")
+local function checkExtras(map)
+	local fields = {
+		{ name = "Honey Per Hour:", value = "123B" },
+		{ name = "Session Honey:", value = "1T" },
+		{ name = "Beequips:", value = "0" },
+		{ name = "Dapper Shop:", value = "Thimble - 1.6 potential\nSweatband - 2.7 potential" },
+		{ name = "Items:", value = "Treat: 5" },
+	}
+	local payload = { embeds = { { fields = fields } } }
+	icons.apply(payload, {}, fields, map)
+	return payload.embeds[1].fields
+end
+local extra = icons.parse("<:bss_honey:123456789012345678> <:bss_beequip_case:123456789012345679>")
+local decorated = checkExtras(extra)
+assert(decorated[1].value == extra.honey .. " 123B" and decorated[2].value == extra.honey .. " 1T")
+assert(decorated[3].value == extra.beequipcase .. " 0")
+assert(checkExtras(ids)[1].value == "123B")

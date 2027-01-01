@@ -42,7 +42,11 @@ local function apply(payload, garden, original, ids)
 			end
 			return ""
 		end
-		if label == "Digital Bee Drives:" then
+		if label == "Honey Per Hour:" or label == "Session Honey:" then
+			lines[1] = prefix("Honey") .. lines[1]
+		elseif label == "Beequips:" then
+			lines[1] = prefix("Beequip Case") .. lines[1]
+		elseif label == "Digital Bee Drives:" then
 			local drives = string.split(f.value, " · ")
 			for j, line in string.split(old.value, " · ") do
 				drives[j] = prefix(line:match("^%a+") .. " Drive") .. drives[j]

@@ -55443,7 +55443,11 @@ local function ae(ag, ah, ai, aj)
 			end
 			return ""
 		end
-		if d == "Digital Bee Drives:" then
+		if d == "Honey Per Hour:" or d == "Session Honey:" then
+			e[1] = g"Honey".. e[1]
+		elseif d == "Beequips:" then
+			e[1] = g"Beequip Case".. e[1]
+		elseif d == "Digital Bee Drives:" then
 			local h = string.split(an.value, " · ")
 			for j, k in string.split(c.value, " · ") do
 				h[j] = g(k:match"^%a+".. " Drive") .. h[j]
