@@ -15,6 +15,7 @@ An unofficial, experimental build of [Atlas BSS](https://github.com/Chris12089/a
 - [Robo Bear Challenge](#robo-bear-challenge)
 - [Discord webhook reports](#discord-webhook-reports)
 - [Farm graphs and session statistics](#farm-graphs-and-session-statistics)
+- [Roblox Health (Windows)](tools/roblox-health/README.md)
 - [Current limitations](#current-limitations)
 - [Development and testing](#development-and-testing)
 - [Credits and license](#credits-and-license)
@@ -232,6 +233,9 @@ Graph delivery requires Send Session Honey and the graph settings to be active. 
 - Sticker and Beequip counts are sampled every two seconds and before reports. Reloading starts a new session.
 - Inventory numbers show net changes from startup, not necessarily independently verified drops.
 
+## Roblox Health (Windows)
+
+[Standalone diagnostics and cache utilities](tools/roblox-health/README.md): read-only process memory and available system RAM monitoring during a long session, plus an opt-in reversible desktop disk cache reset after closing Roblox. Neither modifies the game, claims an FPS increase, trims working sets, or runs inside Atlas. The default cache command is preview only; resetting the disk cache does not free live process RAM.
 ## Current limitations
 
 **Not yet implemented or not verified:**
