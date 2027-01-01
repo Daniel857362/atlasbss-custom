@@ -27,7 +27,8 @@ local function schemaWith(b)
  end)
 end
 schemaWith(builder)
-check(legacyCount==65 and prefCount==65 and flagCount==63,"legacy and distinct v2 keys per listed token")
+check(legacyCount==67 and prefCount==67 and flagCount==65,"legacy and distinct v2 keys per listed token")
+check(Levels.current(defaults,"Bear Morph")==50 and Levels.current(defaults,"Rage")==0)
 local state=table.clone(defaults);state.priority_tokens={Ticket=true,["Mythic Egg"]=true}
 check(Levels.display(state,"Ticket")==5 and Levels.display(state,"Sticker")==10 and Levels.display(state,"Token Link")==10)
 check(Levels.display(state,"Gold Egg")==0)

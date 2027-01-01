@@ -5,6 +5,8 @@ type Token = {
 }
 
 const ability: { Token } = {
+	{ Name = "Bear Morph", Icon = "1472425802", Default = true },
+	{ Name = "Rage", Icon = "1442700745" },
 	{ Name = "Impale", Icon = "2319083910" },
 	{ Name = "Festive Nymph Blessing", Icon = "6299503651" },
 	{ Name = "Festive Blessing", Icon = "2652424740", Default = true },

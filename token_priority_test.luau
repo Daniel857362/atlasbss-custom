@@ -119,7 +119,8 @@ local function hookReq(k)
  elseif k=="@s/utils/token_priority_interrupt" then return can
  elseif k=="@s/features/manual_pause" then return function() return false end
  elseif k=="@s/movement/field" then return {Find=function() return "Rose Field" end}
- elseif k=="@s/utils/constants/bear_morph" or k=="@s/utils/constants/priority/duped" then return {}
+ elseif k=="@s/utils/constants/bear_morph" then return luau.load(read("src/utils/constants/bear_morph.luau"))()
+ elseif k=="@s/utils/constants/priority/duped" then return {}
  elseif k=="@s/utils/constants/priority/tokens" then return defs
  elseif k=="@s/listeners/state" then return {Items=items,List={}}
  elseif k=="@s/services" then return {ReplicatedStorage={EggTypes={GetChildren=function() return {} end}}}
@@ -141,4 +142,19 @@ spawn(13,"rbxassetid://2");check(cancels==3 and buckets.Token[13]~=nil)
 spawn(14,"rbxassetid://1629547638",false,0.1);check(cancels==3)
 state.Task2.Name="convert";spawn(15,"rbxassetid://1629547638");check(cancels==3)
 event("Collect",{ID=12});check(items.TokensIdMap[12]==nil and buckets.Sticker[12]==nil and buckets.PriorityToken[12]==nil)
+local function checkAbility(name,icon)
+ conf.priority_tokens[name]=true
+ conf[Levels.liveKey(name)]=87
+ spawn(55,icon)
+ check(items.TokensIdMap[55].Name==name and buckets.PriorityToken[55]~=nil and Levels.rank(conf,name)==87,name)
+ conf.priority_tokens[name]=nil
+ Levels.refresh(items,conf,0)
+ check(buckets.Token[55]~=nil and not buckets.PriorityToken[55])
+ event("Collect",{ID=55})
+end
+for _,icon in hookReq("@s/utils/constants/bear_morph") do
+ checkAbility("Bear Morph",icon)
+ checkAbility("Bear Morph",(icon:gsub("rbxassetid://","http://www.roblox.com/asset/?id=")))
+end
+checkAbility("Rage","rbxassetid://1442700745")
 print("Token priority checks: "..n.." passed")

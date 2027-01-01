@@ -29,9 +29,8 @@ for _, list in { AbilityTokens, PriorityTokens.Ability, PriorityTokens.Loot, Pri
 	end
 end
 
-const icon_to_morph: { [string]: boolean? } = {}
 for _, icon in BearMorphIcons do
-	icon_to_morph[icon] = true
+	token_names[icon] = "Bear Morph"
 end
 
 const item_icons: { [string]: boolean? } = {}
@@ -88,8 +87,6 @@ const function on_event(name: string, t: unknown): ...unknown
 			elseif rainbow then
 				bucket1 = field_bucket.PriorityToken
 				bucket2 = field_bucket.Sticker
-			elseif icon_to_morph[icon] then
-				bucket1 = field_bucket.PriorityToken
 			else
 				const buff_name = buff_tokens[icon]
 				const asset = string.match(tostring(icon), "%d+")

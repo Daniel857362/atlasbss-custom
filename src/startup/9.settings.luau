@@ -190,4 +190,23 @@ hide_textures(StateConfig.hide_textures)
 
 Config.OnChange("hide_decorations", hide_decorations)
 hide_decorations(StateConfig.hide_decorations)
+
+local listeners = require("@s/core/listeners")
+local state = require("@s/state")
+local brake = require("@s/movement/anti_glide")
+local function syncBrake(enabled)
+	listeners.Disconnect("antiGlide")
+	if enabled then
+		listeners.Add(
+			"antiGlide",
+			require("@s/services").RunService.PreSimulation:Connect(function(dt)
+				if not StateConfig.stop_everything then
+					brake(state.Humanoid, state.Root, dt)
+				end
+			end)
+		)
+	end
+end
+Config.Subscribe("anti_glide", syncBrake)
+syncBrake(StateConfig.anti_glide)
 return nil
