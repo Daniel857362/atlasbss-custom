@@ -59,16 +59,23 @@ return function(
 	local text = if initial_value == nil then "" else tostring(initial_value)
 
 	const function render_text(editing: boolean)
+		local caption = if Config.State.ui_language == "Русский"
+			then require("@s/library/language").ru(placeholder)
+			else placeholder
 		textbox.Text = if editing
 			then text
-			elseif text == "" then placeholder
-			elseif Config.IsPrivate(id) then `{placeholder}: [hidden]`
-			else `{placeholder}: {text}`
+			elseif text == "" then caption
+			elseif Config.IsPrivate(id) then (if Config.State.ui_language == "Русский"
+				then `{caption}: [скрыто]`
+				else `{caption}: [hidden]`)
+			else `{caption}: {text}`
 	end
 
 	-- stylua: ignore start
 	render_text(false)
-	textbox.Focused:Connect(function() render_text(true) end)
+ local unsubscribe=Config.Subscribe("ui_language",function() if not textbox:IsFocused() then render_text(false) end end)
+ instance.Destroying:Once(unsubscribe)
+ textbox.Focused:Connect(function() render_text(true) end)
 	-- stylua: ignore end
 
 	textbox.FocusLost:Connect(function()

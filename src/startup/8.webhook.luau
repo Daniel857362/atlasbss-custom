@@ -144,6 +144,9 @@ local function send(graph, test, analytics, customUrl)
 		end
 		local body, mime, fallback
 		if analytics then
+			if S.ui_language == "Русский" then
+				require("@s/integrations/discord_ru")(analytics)
+			end
 			body = Services.HttpService:JSONEncode(analytics)
 			mime = "application/json"
 		elseif graph then
@@ -171,6 +174,9 @@ local function send(graph, test, analytics, customUrl)
 			local payload, garden = report()
 			if not payload then
 				return "No selected data to send"
+			end
+			if S.ui_language == "Русский" then
+				require("@s/integrations/discord_ru")(payload)
 			end
 			local built, upload, contentType =
 				pcall(require("@s/integrations/discord_garden"), payload, garden, Services.HttpService)

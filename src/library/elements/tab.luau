@@ -155,6 +155,7 @@ end
 
 return function(ui: Types.UI, title: string, icon: string?, use_right: boolean?, use_nav_bar: boolean?)
 	const button = clone_tab_button()
+	button.TextLabel:SetAttribute("AtlasLiteral", true)
 	button.TextLabel.Text = title
 	button.ImageLabel.Image = icon or ""
 	button.Parent = ui.TabButtons
@@ -263,6 +264,7 @@ return function(ui: Types.UI, title: string, icon: string?, use_right: boolean?,
 
 	const function AddNavGroup(group_title: string, group_folders: { Types.Folder2 })
 		const button = clone_nav_button()
+		button:SetAttribute("AtlasLiteral", true)
 		button.Text = group_title
 		button.Parent = row
 

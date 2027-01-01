@@ -350,7 +350,9 @@ return function(
 		is_open = open
 
 		if not open then
-			if multi_actions then multi_actions.Clear() end
+			if multi_actions then
+				multi_actions.Clear()
+			end
 			search_query = ""
 			search_box.Text = ""
 
@@ -405,8 +407,13 @@ return function(
 	end
 
 	if multiple and not clear then
-		multi_actions = MultiActions(box, id, function() return choices end, function() return current_value end,
-			function(value) set_value(value, true) end, blacklist)
+		multi_actions = MultiActions(box, id, function()
+			return choices
+		end, function()
+			return current_value
+		end, function(value)
+			set_value(value, true)
+		end, blacklist)
 		multi_actions.Row.Visible = false
 	end
 
@@ -416,7 +423,11 @@ return function(
 		if multiple then
 			const next_value = if type(current_value) == "table" then table.clone(current_value) else {}
 			next_value[value] = if blacklist == selected then true else nil
-			if multi_actions then multi_actions.Commit(next_value) else set_value(next_value, true) end
+			if multi_actions then
+				multi_actions.Commit(next_value)
+			else
+				set_value(next_value, true)
+			end
 		else
 			set_open(false)
 
@@ -433,7 +444,9 @@ return function(
 	if settings.Values or #choices > 8 then
 		search_box:GetPropertyChangedSignal("Text"):Connect(function()
 			if is_open then
-				search_query = string.lower(search_box.Text)
+				search_query = if Config.State and Config.State.ui_language
+					then require("@s/library/language").lower(search_box.Text)
+					else string.lower(search_box.Text)
 				apply_filter()
 				update_scroll(visible_count * 20, list.Size.Y.Offset)
 			end
@@ -494,6 +507,10 @@ return function(
 			for index, value in choices do
 				if has_search then
 					search_labels[index] = string.lower(value)
+					if Config.State and Config.State.ui_language then
+						local lang = require("@s/library/language")
+						search_labels[index] ..= " " .. lang.lower(lang.ru(value))
+					end
 				end
 
 				const old_option_btn = existing[value]
@@ -554,15 +571,23 @@ return function(
 
 	const update = function(new_value)
 		if not clear then
-			if multi_actions then multi_actions.External() end
+			if multi_actions then
+				multi_actions.External()
+			end
 			set_value(new_value)
 		end
 	end
-	const close = function() set_open(false) end
+	const close = function()
+		set_open(false)
+	end
 	events_map.Update, events_map.DropdownClose = update, close
 	instance.Destroying:Once(function()
-		if events_map.Update == update then events_map.Update = nil end
-		if events_map.DropdownClose == close then events_map.DropdownClose = nil end
+		if events_map.Update == update then
+			events_map.Update = nil
+		end
+		if events_map.DropdownClose == close then
+			events_map.DropdownClose = nil
+		end
 	end)
 
 	instance.Parent = parent

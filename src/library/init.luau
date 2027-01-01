@@ -96,6 +96,7 @@ return function(title_text: string): Types.UI
 
 	const title_bar = window.Bar
 	const title_label = title_bar.TextLabel
+	title_label:SetAttribute("AtlasLiteral", true)
 
 	const function SetTitle(value: string?)
 		--%S is non whitespace
@@ -162,6 +163,7 @@ return function(title_text: string): Types.UI
 
 		const search_items = RenderSchema(self, schema)
 		search.SetItems(search_items)
+		require("@s/library/language").bind(screen, require("@s/core/config"))
 	end
 
 	return {

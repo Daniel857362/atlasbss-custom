@@ -2,6 +2,7 @@ const UI = require("@s/ui_schema/builder")
 
 return UI.Tab("Home", "rbxassetid://10723415903", {
 	UI.Folder("Global Controls", {
+		UI.Dropdown("Language", "ui_language", { "English", "Русский" }, "English"),
 		UI.Switch("Stop Everything", "stop_everything", false),
 		UI.Switch("Check Field", "field_check", false),
 		UI.Slider(

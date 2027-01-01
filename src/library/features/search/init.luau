@@ -3,6 +3,7 @@ const State = require("@s/state")
 
 const Config = require("@s/core/config")
 const StateConfig = Config.Values
+local lang = require("@s/library/language")
 
 const UserInputService = require("@s/services").UserInputService
 const Listeners = require("@s/core/listeners")
@@ -107,7 +108,13 @@ return function(ui: Types.UI): Search
 		else
 			local total = 0
 			for _, item in items do
-				if not item.IsAvailable() or not item.SearchText:find(search_query, 1, true) then
+				if
+					not item.IsAvailable()
+					or not (
+						item.SearchText:find(search_query, 1, true)
+						or lang.lower(lang.ru(item.Title)):find(search_query, 1, true)
+					)
+				then
 					continue
 				end
 
@@ -242,7 +249,7 @@ return function(ui: Types.UI): Search
 			end
 		end
 
-		const query = string.lower(cleaned:match("^%s*(.-)%s*$") or "")
+		const query = lang.lower(cleaned:match("^%s*(.-)%s*$") or "")
 		if query ~= search_query then
 			search_query = query
 			refresh()

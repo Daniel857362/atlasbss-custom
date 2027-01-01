@@ -50,7 +50,12 @@ return function(payload, data, http)
 	local embed = table.clone(payload.embeds[1])
 	local fields = {}
 	for _, f in embed.fields do
-		if f.name ~= "Nectars:" and f.name ~= "Planters:" then
+		if
+			f.name ~= "Nectars:"
+			and f.name ~= "Planters:"
+			and f.name ~= "Нектары:"
+			and f.name ~= "Плантеры:"
+		then
 			table.insert(fields, f)
 		end
 	end

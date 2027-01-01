@@ -13,6 +13,7 @@ export type ConfigEvents = {
 
 -- src/core/config.types.luau
 export type StateConfig = {
+	ui_language: "English" | "Русский",
 	stop_everything: boolean,
 	field_check: boolean,
 	field_check_seconds: number,
