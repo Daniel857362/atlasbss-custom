@@ -37,7 +37,7 @@ for _, field in embed.fields do
 	assert(utf8.len(field.value) <= 1024)
 	chars += utf8.len(field.value) + utf8.len(field.name)
 end
-assert(chars < 5500 and embed.fields[5].value:find("GraphicsTexture") and embed.fields[5].value:find("Lua Heap"))
+assert(chars < 5500 and embed.fields[5].value:find("GraphicsTexture") and embed.fields[5].value:find("Lua heap grew"))
 assert(embed.fields[3].value:find("300"))
 print("PASS 12 hours, 300 slices, FPS lows, p95, thresholds, report limits", chars)
 local tokens = { [1] = { End = 20, Bucket1 = { true }, Bucket2 = { true } }, [2] = { End = 40, Bucket1 = { true } } }
@@ -148,7 +148,7 @@ callbacks.lag_enabled()
 local function tick()
 	local ok, msg = coroutine.resume(jobs.lag_tick)
 	assert(ok, msg)
-	assert(labels.lag_info ~= "Ошибка среза")
+	assert(labels.lag_info ~= "Sampling failed")
 end
 tick()
 for i = 1, 30 do

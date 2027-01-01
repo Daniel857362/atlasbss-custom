@@ -37,16 +37,16 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 		UI.Button("Send Test (Graph)", "webhook_graph_test"),
 	}),
 
-	UI.Folder("Аналитика лагов", {
-		UI.Switch("Мониторинг FPS", "lag_enabled", false),
-		UI.Slider("Интервал отслеживания (мин)", "lag_slice", 1, 30, 10),
-		UI.Slider("Частота отправки (мин)", "lag_period", 30, 300, 60),
-		UI.Slider("Статтер (мс)", "lag_stutter", 10, 200, 50),
-		UI.Slider("Фриз (мс)", "lag_freeze", 201, 2000, 250),
-		UI.Slider("Алерт ниже FPS (0 выкл.)", "lag_floor", 0, 240, 30),
-		UI.TextBox("Webhook URL (или основной)", "lag_url", ""),
-		UI.Button("Отправить отчёт сейчас", "lag_send"),
-		UI.Label("Мониторинг выключен", "lag_info"),
+	UI.Folder("Lag Analytics", {
+		UI.Switch("FPS Monitoring", "lag_enabled", false),
+		UI.Slider("Sample Interval (minutes)", "lag_slice", 1, 30, 10),
+		UI.Slider("Report Interval (minutes)", "lag_period", 30, 300, 60),
+		UI.Slider("Stutter Threshold (ms)", "lag_stutter", 10, 200, 50),
+		UI.Slider("Freeze Threshold (ms)", "lag_freeze", 201, 2000, 250),
+		UI.Slider("Low FPS Alert (0 = off)", "lag_floor", 0, 240, 30),
+		UI.TextBox("Webhook URL (optional)", "lag_url", ""),
+		UI.Button("Send Report Now", "lag_send"),
+		UI.Label("Monitoring disabled", "lag_info"),
 	}, { Right = true }),
 	UI.Folder("Dashboard", {
 		UI.Switch("Enable Dashboard", "dashboard", false),

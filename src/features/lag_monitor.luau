@@ -90,7 +90,7 @@ return function(send)
 	local lastClean = "—"
 	local function clean()
 		if S.stop_everything then
-			ui("status", "Статус: пауза")
+			ui("status", "Status: Paused")
 			return
 		end
 		cleanAt = os.clock()
@@ -98,28 +98,28 @@ return function(send)
 		local n, errors = registry.clean(S, cleanAt)
 		local after = memory()
 		lastClean = os.date("%H:%M:%S") .. " • Lua " .. pair(before.lua, after.lua) .. " MB"
-		ui("when", "Время: " .. os.date("%H:%M:%S"))
-		ui("removed", "Удалено: " .. n)
+		ui("when", "Time: " .. os.date("%H:%M:%S"))
+		ui("removed", "Removed: " .. n)
 		ui("heap", "Lua MB: " .. pair(before.lua, after.lua))
-		ui("total", "Всего MB: " .. pair(before.total, after.total))
-		ui("status", if errors > 0 then "Ошибок: " .. errors else "Статус: завершено")
+		ui("total", "Total MB: " .. pair(before.total, after.total))
+		ui("status", if errors > 0 then "Errors: " .. errors else "Status: Complete")
 	end
 	Config.OnChange("lag_clean", clean)
 	local function transmit(manual, alert)
 		if not w then
-			ui("info", "Включите мониторинг")
+			ui("info", "Enable FPS Monitoring first")
 			return
 		end
 		local now = os.clock()
 		if S.stop_everything or Tasks.Get("lag_upload") or now < blocked then
 			if manual then
-				ui("info", "Пауза или лимит отправки")
+				ui("info", "Paused or rate limited")
 			end
 			return
 		end
 		local custom = if S.lag_url and S.lag_url:match("%S") then S.lag_url else nil
 		if not manual and not (S.webhook or custom) then
-			ui("info", "Включите Webhook или задайте URL")
+			ui("info", "Enable Webhook or set a URL")
 			return
 		end
 		local rows, prev = metrics.list(h, math.max(lastSend, now - 18000 - 1))
@@ -132,13 +132,13 @@ return function(send)
 			end
 		end
 		if #rows == 0 then
-			ui("info", "Ожидание кадров")
+			ui("info", "Waiting for frames")
 			return
 		end
 
 		local runCount, deleted = registry.runs, registry.removed
 		local summary = string.format(
-			"Очисток %d • удалено %d • последняя %s",
+			"Cleanups: %d • Removed: %d • Last: %s",
 			runCount - runs,
 			deleted - removed,
 			lastClean
@@ -220,13 +220,13 @@ return function(send)
 					end
 				end)
 			)
-			ui("info", "Сбор данных")
+			ui("info", "Collecting data")
 		elseif not S.lag_enabled and w then
 			Connections.Disconnect("lag_frames")
 			Tasks.Cancel("lag_upload")
 			table.clear(h.rows)
 			w, h = nil, nil
-			ui("info", "Мониторинг выключен")
+			ui("info", "Monitoring disabled")
 		end
 		if not S.lag_auto and not w then
 			Tasks.Cancel("lag_tick")
@@ -239,7 +239,7 @@ return function(send)
 						break
 					end
 					if not pcall(tick) then
-						ui("info", "Ошибка среза")
+						ui("info", "Sampling failed")
 					end
 				end
 			end)

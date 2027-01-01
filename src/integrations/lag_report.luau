@@ -66,7 +66,7 @@ return function(rows, base, prev, growth, cleanup, alert, partial)
 		end)
 	end
 	add(
-		"Срезы • "
+		"Samples • "
 			.. (if partial and base == cur then "-" else clock(base.stamp))
 			.. " / "
 			.. clock(prev and prev.stamp)
@@ -113,13 +113,13 @@ return function(rows, base, prev, growth, cleanup, alert, partial)
 		end
 	end
 	add(
-		"Динамика • "
+		"Trend • "
 			.. #rows
-			.. " срезов • шаг "
+			.. " samples • step "
 			.. step
-			.. " • последний "
+			.. " • latest "
 			.. math.floor(cur.seconds)
-			.. " с",
+			.. " s",
 		code(timeline)
 	)
 	table.sort(peaks, function(a, b)
@@ -130,9 +130,9 @@ return function(rows, base, prev, growth, cleanup, alert, partial)
 		table.insert(p, clock(peaks[i].at) .. " " .. num(peaks[i].ms) .. " ms")
 	end
 	add(
-		"Пики за период",
+		"Frame time spikes",
 		string.format(
-			"Статтеры %d • %s ms %s\nФризы %d • %s ms %s\n%s",
+			"Stutters %d • %s ms %s\nFreezes %d • %s ms %s\n%s",
 			st,
 			num(stMax),
 			clock(stAt),
@@ -160,7 +160,7 @@ return function(rows, base, prev, growth, cleanup, alert, partial)
 	end
 	table.sort(sizes)
 	add(
-		"Память • MB (Δ к предыдущему)",
+		"Memory • MB (change since previous sample)",
 		"Lua "
 			.. num(cur.first.lua)
 			.. " → "
@@ -168,31 +168,31 @@ return function(rows, base, prev, growth, cleanup, alert, partial)
 			.. " • Δ "
 			.. num(delta(cur.first.lua, m.lua))
 			.. "\n"
-			.. (#tags > 0 and table.concat(tags, " · ") or "Теги недоступны")
+			.. (#tags > 0 and table.concat(tags, " · ") or "Memory tags unavailable")
 			.. "\nAtlas • "
 			.. table.concat(sizes, " · ")
 	)
 	if growth >= 3 then
 		table.insert(
 			why,
-			"Lua Heap растёт "
+			"Lua heap grew for "
 				.. growth
-				.. " срезов подряд. Δ от базы "
+				.. " consecutive samples. Change from baseline: "
 				.. num(delta(base.last.lua, m.lua))
 				.. " MB."
 		)
 	end
 	if jump >= 16 then
-		table.insert(why, tag .. " вырос на " .. num(jump) .. " MB за окно.")
+		table.insert(why, tag .. " grew by " .. num(jump) .. " MB since the previous sample.")
 	end
 	for _, k in { "workspace", "debris", "effects", "gui", "instances" } do
 		local d = delta(prev and prev.last[k], m[k])
 		if d and d >= 20 then
-			table.insert(why, k .. " +" .. d .. " за окно.")
+			table.insert(why, k .. " +" .. d .. " since the previous sample.")
 		end
 	end
 	if cur.period then
-		table.insert(why, "Серия пиков с интервалом около " .. num(cur.period) .. " с.")
+		table.insert(why, "Frame time spikes occurred roughly every " .. num(cur.period) .. " s.")
 	end
 	local n = #spikes
 	if n >= 4 then
@@ -205,38 +205,38 @@ return function(rows, base, prev, growth, cleanup, alert, partial)
 		then
 			table.insert(
 				why,
-				"Пики четырёх срезов повторялись примерно каждые "
+				"Peak freezes across four samples occurred roughly every "
 					.. num(gap)
-					.. " с."
+					.. " s."
 			)
 		end
 	end
 	if cur.fps < base.fps * 0.8 then
-		table.insert(why, "FPS ниже базы на " .. num(base.fps - cur.fps) .. ".")
+		table.insert(why, "FPS fell below baseline by " .. num(base.fps - cur.fps) .. ".")
 	end
 	if m.sizes.tokens and prev and prev.last.sizes.tokens and m.sizes.tokens - prev.last.sizes.tokens > 100 then
 		table.insert(
 			why,
-			"Записей токенов стало больше на "
+			"Token records increased by "
 				.. (m.sizes.tokens - prev.last.sizes.tokens)
 				.. "."
 		)
 	end
 	add(
-		"Возможные причины",
+		"Possible causes",
 		#why > 0 and table.concat(why, "\n")
-			or "Нет устойчивых признаков роста по доступным данным."
+			or "No sustained growth detected in available metrics."
 	)
-	add("Anti Лаг", cleanup)
+	add("Anti Lag", cleanup)
 	return {
 		allowed_mentions = { parse = {} },
 		embeds = {
 			{
-				author = { name = alert and "Atlas • Низкий FPS" or "Atlas • Аналитика лагов" },
+				author = { name = alert and "Atlas • Low FPS" or "Atlas • Lag Analytics" },
 				color = alert and 15105570 or 0x383B46,
 				fields = fields,
 				footer = {
-					text = "Δ к предыдущему срезу • * неполный срез • время клиента • Sample = сбор статистики Atlas",
+					text = "Delta vs previous sample • * partial sample • client time • Sample = Atlas stats collection",
 				},
 			},
 		},

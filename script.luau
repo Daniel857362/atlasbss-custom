@@ -11326,16 +11326,16 @@ ab.Folder("Graph Settings", {
 		ab.Button("Send Test (Graph)", "webhook_graph_test"),
 	}),
 
-ab.Folder("Аналитика лагов", {
-		ab.Switch("Мониторинг FPS", "lag_enabled", false),
-		ab.Slider("Интервал отслеживания (мин)", "lag_slice", 1, 30, 10),
-		ab.Slider("Частота отправки (мин)", "lag_period", 30, 300, 60),
-		ab.Slider("Статтер (мс)", "lag_stutter", 10, 200, 50),
-		ab.Slider("Фриз (мс)", "lag_freeze", 201, 2000, 250),
-		ab.Slider("Алерт ниже FPS (0 выкл.)", "lag_floor", 0, 240, 30),
-		ab.TextBox("Webhook URL (или основной)", "lag_url", ""),
-		ab.Button("Отправить отчёт сейчас", "lag_send"),
-		ab.Label("Мониторинг выключен", "lag_info"),
+ab.Folder("Lag Analytics", {
+		ab.Switch("FPS Monitoring", "lag_enabled", false),
+		ab.Slider("Sample Interval (minutes)", "lag_slice", 1, 30, 10),
+		ab.Slider("Report Interval (minutes)", "lag_period", 30, 300, 60),
+		ab.Slider("Stutter Threshold (ms)", "lag_stutter", 10, 200, 50),
+		ab.Slider("Freeze Threshold (ms)", "lag_freeze", 201, 2000, 250),
+		ab.Slider("Low FPS Alert (0 = off)", "lag_floor", 0, 240, 30),
+		ab.TextBox("Webhook URL (optional)", "lag_url", ""),
+		ab.Button("Send Report Now", "lag_send"),
+		ab.Label("Monitoring disabled", "lag_info"),
 	}, { Right = true }),
 	ab.Folder("Dashboard", {
 		ab.Switch("Enable Dashboard", "dashboard", false),
@@ -11345,22 +11345,22 @@ ab.Folder("Аналитика лагов", {
 })
 end a.bn=function()local ab=a.cache.bn if not ab then ab={c=aa()}a.cache.bn=ab end return ab.c end end do local function aa()
 local ab = a.aR()
-return ab.Tab("Anti Лаг", "rbxassetid://10723407389", {
-	ab.Folder("Очистка Atlas", {
-		ab.Switch("Автоочистка старых данных", "lag_auto", false),
-		ab.Slider("Интервал очистки (мин)", "lag_clean_min", 1, 180, 30),
-		ab.Switch("Старые логи и история", "lag_logs", true),
-		ab.Switch("Просроченные кэши", "lag_caches", true),
-		ab.Switch("Неактивные соединения", "lag_connections", true),
-		ab.Switch("Старые метки маршрута Atlas", "lag_visuals", false),
-		ab.Button("Очистить сейчас", "lag_clean"),
+return ab.Tab("Anti Lag", "rbxassetid://10723407389", {
+	ab.Folder("Atlas Cleanup", {
+		ab.Switch("Auto Cleanup", "lag_auto", false),
+		ab.Slider("Cleanup Interval (minutes)", "lag_clean_min", 1, 180, 30),
+		ab.Switch("Old Logs and History", "lag_logs", true),
+		ab.Switch("Expired Cache Entries", "lag_caches", true),
+		ab.Switch("Inactive Connections", "lag_connections", true),
+		ab.Switch("Old Atlas Route Markers", "lag_visuals", false),
+		ab.Button("Clean Now", "lag_clean"),
 	}, { Enabled = true }),
-	ab.Folder("Последняя очистка", {
-		ab.Label("Время: —", "lag_when"),
-		ab.Label("Удалено: —", "lag_removed"),
+	ab.Folder("Last Cleanup", {
+		ab.Label("Time: —", "lag_when"),
+		ab.Label("Removed: —", "lag_removed"),
 		ab.Label("Lua MB: —", "lag_heap"),
-		ab.Label("Всего MB: —", "lag_total"),
-		ab.Label("Статус: ожидание", "lag_status"),
+		ab.Label("Total MB: —", "lag_total"),
+		ab.Label("Status: Idle", "lag_status"),
 	}, { Enabled = true, Right = true }),
 })
 end a.bo=function()local ab=a.cache.bo if not ab then ab={c=aa()}a.cache.bo=ab end return ab.c end end do local function aa()
@@ -54116,7 +54116,7 @@ return function(ah, ai, aj, ak, am, an, c)
 		end)
 	end
 	g(
-		"Срезы • "
+		"Samples • "
 			.. (if c and ai == d then "-" else ad(ai.stamp))
 			.. " / "
 			.. ad(aj and aj.stamp)
@@ -54163,13 +54163,13 @@ return function(ah, ai, aj, ak, am, an, c)
 		end
 	end
 	g(
-		"Динамика • "
+		"Trend • "
 			.. #ah
-			.. " срезов • шаг "
+			.. " samples • step "
 			.. s
-			.. " • последний "
+			.. " • latest "
 			.. math.floor(d.seconds)
-			.. " с",
+			.. " s",
 		ag(k)
 	)
 	table.sort(l, function(u, v)
@@ -54180,9 +54180,9 @@ return function(ah, ai, aj, ak, am, an, c)
 		table.insert(u, ad(l[v].at) .. " " .. ab(l[v].ms) .. " ms")
 	end
 	g(
-		"Пики за период",
+		"Frame time spikes",
 		string.format(
-			"Статтеры %d • %s ms %s\nФризы %d • %s ms %s\n%s",
+			"Stutters %d • %s ms %s\nFreezes %d • %s ms %s\n%s",
 			m,
 			ab(o),
 			ad(q),
@@ -54210,7 +54210,7 @@ for A, B in ae(v.tags) do
 	end
 	table.sort(A)
 	g(
-		"Память • MB (Δ к предыдущему)",
+		"Memory • MB (change since previous sample)",
 		"Lua "
 			.. ab(d.first.lua)
 			.. " → "
@@ -54218,31 +54218,31 @@ for A, B in ae(v.tags) do
 			.. " • Δ "
 			.. ab(ac(d.first.lua, v.lua))
 			.. "\n"
-			.. (#w > 0 and table.concat(w, " · ") or "Теги недоступны")
+			.. (#w > 0 and table.concat(w, " · ") or "Memory tags unavailable")
 			.. "\nAtlas • "
 			.. table.concat(A, " · ")
 	)
 	if ak >= 3 then
 		table.insert(
 			x,
-			"Lua Heap растёт "
+			"Lua heap grew for "
 				.. ak
-				.. " срезов подряд. Δ от базы "
+				.. " consecutive samples. Change from baseline: "
 				.. ab(ac(ai.last.lua, v.lua))
 				.. " MB."
 		)
 	end
 	if y >= 16 then
-		table.insert(x, z .. " вырос на " .. ab(y) .. " MB за окно.")
+		table.insert(x, z .. " grew by " .. ab(y) .. " MB since the previous sample.")
 	end
 	for B, C in { "workspace", "debris", "effects", "gui", "instances" } do
 		local D = ac(aj and aj.last[C], v[C])
 		if D and D >= 20 then
-			table.insert(x, C .. " +" .. D .. " за окно.")
+			table.insert(x, C .. " +" .. D .. " since the previous sample.")
 		end
 	end
 	if d.period then
-		table.insert(x, "Серия пиков с интервалом около " .. ab(d.period) .. " с.")
+		table.insert(x, "Frame time spikes occurred roughly every " .. ab(d.period) .. " s.")
 	end
 	local B = #t
 	if B >= 4 then
@@ -54255,38 +54255,38 @@ for A, B in ae(v.tags) do
 		then
 			table.insert(
 				x,
-				"Пики четырёх срезов повторялись примерно каждые "
+				"Peak freezes across four samples occurred roughly every "
 					.. ab(C)
-					.. " с."
+					.. " s."
 			)
 		end
 	end
 	if d.fps < ai.fps * 0.8 then
-		table.insert(x, "FPS ниже базы на " .. ab(ai.fps - d.fps) .. ".")
+		table.insert(x, "FPS fell below baseline by " .. ab(ai.fps - d.fps) .. ".")
 	end
 	if v.sizes.tokens and aj and aj.last.sizes.tokens and v.sizes.tokens - aj.last.sizes.tokens > 100 then
 		table.insert(
 			x,
-			"Записей токенов стало больше на "
+			"Token records increased by "
 				.. (v.sizes.tokens - aj.last.sizes.tokens)
 				.. "."
 		)
 	end
 	g(
-		"Возможные причины",
+		"Possible causes",
 		#x > 0 and table.concat(x, "\n")
-			or "Нет устойчивых признаков роста по доступным данным."
+			or "No sustained growth detected in available metrics."
 	)
-	g("Anti Лаг", am)
+	g("Anti Lag", am)
 	return {
 		allowed_mentions = { parse = {} },
 		embeds = {
 			{
-				author = { name = an and "Atlas • Низкий FPS" or "Atlas • Аналитика лагов" },
+				author = { name = an and "Atlas • Low FPS" or "Atlas • Lag Analytics" },
 				color = an and 15105570 or 0x383B46,
 				fields = e,
 				footer = {
-					text = "Δ к предыдущему срезу • * неполный срез • время клиента • Sample = сбор статистики Atlas",
+					text = "Delta vs previous sample • * partial sample • client time • Sample = Atlas stats collection",
 				},
 			},
 		},
@@ -54385,7 +54385,7 @@ return function(j)
 	local t = "—"
 	local function u()
 		if ac.stop_everything then
-			g("status", "Статус: пауза")
+			g("status", "Status: Paused")
 			return
 		end
 		s = os.clock()
@@ -54393,28 +54393,28 @@ return function(j)
 		local w, x = aj.clean(ac, s)
 		local y = d()
 		t = os.date"%H:%M:%S".. " • Lua " .. h(v.lua, y.lua) .. " MB"
-		g("when", "Время: " .. os.date"%H:%M:%S")
-		g("removed", "Удалено: " .. w)
+		g("when", "Time: " .. os.date"%H:%M:%S")
+		g("removed", "Removed: " .. w)
 		g("heap", "Lua MB: " .. h(v.lua, y.lua))
-		g("total", "Всего MB: " .. h(v.total, y.total))
-		g("status", if x > 0 then "Ошибок: " .. x else "Статус: завершено")
+		g("total", "Total MB: " .. h(v.total, y.total))
+		g("status", if x > 0 then "Errors: " .. x else "Status: Complete")
 	end
 	ab.OnChange("lag_clean", u)
 	local function v(w, x)
 		if not k then
-			g("info", "Включите мониторинг")
+			g("info", "Enable FPS Monitoring first")
 			return
 		end
 		local y = os.clock()
 		if ac.stop_everything or ad.Get"lag_upload"or y < o then
 			if w then
-				g("info", "Пауза или лимит отправки")
+				g("info", "Paused or rate limited")
 			end
 			return
 		end
 		local z = if ac.lag_url and ac.lag_url:match"%S"then ac.lag_url else nil
 		if not w and not (ac.webhook or z) then
-			g("info", "Включите Webhook или задайте URL")
+			g("info", "Enable Webhook or set a URL")
 			return
 		end
 		local A, B = ai.list(l, math.max(m, y - 18000 - 1))
@@ -54427,13 +54427,13 @@ return function(j)
 			end
 		end
 		if #A == 0 then
-			g("info", "Ожидание кадров")
+			g("info", "Waiting for frames")
 			return
 		end
 
 local D, E = aj.runs, aj.removed
 		local F = string.format(
-			"Очисток %d • удалено %d • последняя %s",
+			"Cleanups: %d • Removed: %d • Last: %s",
 			D - p,
 			E - q,
 			t
@@ -54515,13 +54515,13 @@ local D, E = aj.runs, aj.removed
 					end
 				end)
 			)
-			g("info", "Сбор данных")
+			g("info", "Collecting data")
 		elseif not ac.lag_enabled and k then
 			ae.Disconnect"lag_frames"
 ad.Cancel"lag_upload"
 table.clear(l.rows)
 			k, l = nil, nil
-			g("info", "Мониторинг выключен")
+			g("info", "Monitoring disabled")
 		end
 		if not ac.lag_auto and not k then
 			ad.Cancel"lag_tick"
@@ -54534,7 +54534,7 @@ elseif not ad.Get"lag_tick"then
 break
 					end
 					if not pcall(w) then
-						g("info", "Ошибка среза")
+						g("info", "Sampling failed")
 					end
 				end
 			end)

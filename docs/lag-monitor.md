@@ -1,14 +1,14 @@
-# Аналитика лагов и Anti Лаг
+# Lag Analytics and Anti Lag
 
-Включите «Мониторинг FPS» в Webhook. Для автоматической отправки включите основной Webhook или заполните отдельный скрытый URL. Настройки интервалов независимы от Graph. «Отправить отчёт сейчас» включает неполный срез со звёздочкой и не сдвигает расписание. Остановка мониторинга сбрасывает историю. После перезахода начинается новая сессия.
+Open Webhook → Lag Analytics and turn on FPS Monitoring. Enable the main webhook or enter a separate Webhook URL. Send Report Now includes a partial sample marked with an asterisk and leaves the automatic schedule unchanged. Turning monitoring off or rejoining starts a new session.
 
-Первый завершённый срез служит базой. Таблица сравнивает его с предыдущим и текущим срезами. Delta означает изменение к предыдущему срезу. Длинные серии показываются с указанным шагом и последней строкой. Пики и счётчики учитывают все завершённые срезы за период, максимум пять часов. Кольцо содержит 302 записи, база сохраняется отдельно. При разных интервалах незаконченный срез попадёт в следующую плановую отправку.
+The first complete sample is the baseline. Delta compares the latest sample with the previous one. Long reports show selected rows with the sampling step and always include the latest row. Totals and peaks cover all complete samples in the reporting period, up to five hours. A ring buffer holds 302 samples and retains the baseline separately. Unfinished samples carry over to the next scheduled report.
 
-- FPS avg равен числу кадров, делённому на их суммарное время. Минимум и максимум вычисляются по отдельным кадрам. 1% low равен обратному среднему времени медленнейшего процента кадров. Для p95 и 1% low используется гистограмма с шагом 0,25 мс до секунды, 10 мс до двух секунд и общей корзиной выше. Максимум кадра точный.
-- Один медленный кадр считается одним событием. Фризы исключены из числа статтеров. Время пиков соответствует моменту возобновления рендеринга. Подсчёт включает кадры свёрнутого окна, если Roblox их выдаёт.
-- Алерт проверяется по среднему FPS завершённого среза, не чаще раза в 15 минут. При совпадении с отчётом уходит один отчёт. Общая пауза между отправками аналитики 15 секунд, после ошибки от минуты с учётом Retry-After.
-- Lua и total в MB. Instances — общий счётчик Stats. Для Workspace, PlayerGui, Effects (или Particles) и Debris учитываются только прямые дети. Дефис означает отсутствие данных. Sample — время вызовов sampleSession в Atlas. Рост памяти и совпадение пиков не доказывают утечку.
-- Anti Лаг работает независимо от мониторинга. По умолчанию автоматика выключена. Старые строки консоли возвращаются в пул через 30 минут. Срезы старше пяти часов удаляются с сохранением базы и последних двух срезов. Для кэша токенов действует срок End с секундой запаса. Действующие соединения остаются подключёнными. Визуальная очистка по умолчанию выключена и касается только собственных пустых маркеров отладки маршрута старше пяти минут.
-- Память измеряется непосредственно до и после очистки. Принудительного запуска GC нет. Показатель может вырасти или остаться прежним.
+- Average FPS is the frame count divided by elapsed frame time. Minimum and maximum FPS use individual frames. The 1% low is the reciprocal of the average duration of the slowest 1% of frames. A histogram estimates p95 and 1% low in 0.25 ms bins up to one second, 10 ms bins up to two seconds and one overflow bin. Maximum frame time is measured directly.
+- Each slow frame counts once. Freezes are excluded from stutters. Timestamps record when rendering resumed. Frames delivered while minimized are included.
+- Low FPS alerts use the average of each completed sample and run at most once every 15 minutes. A scheduled report takes precedence. Analytics sends are spaced at least 15 seconds apart. After an error, the minimum wait is one minute, extended by Retry-After.
+- Lua and total memory use MB. Instances is the global Stats count. Workspace, PlayerGui, Effects or Particles, and Debris include only direct children. A dash indicates missing data. Sample measures Atlas session stats collection time. Growth alone does not establish a leak.
+- Anti Lag runs independently. Auto Cleanup is off by default. Console rows return to the pool after 30 minutes. Cleanup preserves the baseline and latest two samples when removing history older than five hours. Token records expire one second after their End timestamp. Active connections are preserved. Optional visual cleanup only removes Atlas debug route markers older than five minutes without children.
+- Memory is sampled immediately before and after cleanup. Garbage collection is not forced, so readings may stay flat or rise.
 
-Локальные проверки запускаются командой `lune run lag_test`. Тесты используют синтетические данные и заглушки Discord.
+Run `lune run lag_test` for synthetic tests with a simulated Discord webhook.
